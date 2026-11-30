@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeStroke: Hyperacute Stroke Trials Lab (2023–2026)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>CodeStroke: Hyperacute Trials Lab</h1>
+          <p>Interactive Resident Curriculum • 2023–2026 Landmark AIS &amp; ICH Trials (ISC/ESOC Updated)</p>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <span class="pill-stat" id="header-stats">Cases: 0/8 • Cards: 0/14</span>
+        <button class="btn" id="btn-attending" title="Reveal Socratic rounds questions & chalk-talk prompts">👩‍⚕️ Attending Mode</button>
+        <button class="btn" id="btn-theme" title="Toggle Dark/Light Shift Mode">🌗 Night-Float Theme</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Learning Modules">
+      <button class="nav-tab active" data-tab="simulator">📟 1. Night-Float Pager Sim</button>
+      <button class="nav-tab" data-tab="matcher">🧭 2. Bedside Patient Matcher</button>
+      <button class="nav-tab" data-tab="explorer">📊 3. Trial Explorer &amp; Compare (20)</button>
+      <button class="nav-tab" data-tab="deck">🧠 4. Rounds Deck &amp; Quiz</button>
+      <button class="nav-tab" data-tab="matrix">🗺️ 5. Dogma vs. 2026 Matrix</button>
+    </nav>
+
+    <main id="app-view"></main>
+  </div>
+
+  <div class="modal-backdrop" id="trial-modal" role="dialog" aria-modal="true"></div>
+
+  <script src="trials-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1052 @@
+// CodeStroke: Hyperacute Stroke Trials Resident Learning Engine
+(function () {
+  const DATA = window.STROKE_DATA;
+
+  function safeGet(key, fallback) {
+    try {
+      const val = localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function safeSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch (_) {}
+  }
+
+  const state = {
+    tab: "simulator",
+    attendingMode: false,
+    dark: safeGet("cs_dark", "0") === "1",
+    // Simulator
+    caseIdx: 0,
+    stageIdx: 0,
+    selectedOpt: null,
+    solvedCases: JSON.parse(safeGet("cs_solved_cases", "{}")),
+    // Matcher
+    matcher: {
+      pathway: "ais", // ais | ich | ems
+      lkw: 3.5,
+      vessel: "lvo", // lvo | mevo | nonlvo | basilar
+      severity: "disabling", // disabling | minor
+      core: "small", // small | large | ultralarge
+      evtAccess: "yes", // yes | no
+      ichLoc: "lobar", // lobar | deep
+      ichWindow: "hyperacute", // ultra | hyperacute | early
+      ichOac: "none" // none | fxa
+    },
+    // Explorer
+    search: "",
+    category: "all",
+    verdictFilter: "all",
+    compareIds: ["timeless", "trace-3", "option"],
+    activePresetTakeaway: DATA.presets[0].takeaway,
+    // Flashcards & Quiz
+    deckMode: "flashcards", // flashcards | quiz
+    fcCategory: "All",
+    fcIdx: 0,
+    fcFlipped: false,
+    fcRatings: JSON.parse(safeGet("cs_fc_ratings", "{}")),
+    quizIdx: 0,
+    quizAnswers: {},
+    modalTrialId: null
+  };
+
+  if (state.dark) document.documentElement.classList.add("dark");
+
+  function saveProgress() {
+    safeSet("cs_solved_cases", JSON.stringify(state.solvedCases));
+    safeSet("cs_fc_ratings", JSON.stringify(state.fcRatings));
+  }
+
+  function calcNNT(intVal, ctrlVal) {
+    const diff = Math.abs(intVal - ctrlVal);
+    if (diff < 1.0) return null;
+    return Math.round(100 / diff);
+  }
+
+  function verdictBadge(verdict, label) {
+    const cls = verdict === "positive" ? "badge-pos" : verdict === "neutral" ? "badge-neu" : "badge-neg";
+    return `<span class="badge ${cls}">${label}</span>`;
+  }
+
+  // Custom SVG neuroimaging visualizers per clinical scenario
+  function renderImagingSVG(type) {
+    const configs = {
+      "large-core": {
+        caption: "Axial NCCT Schematic: Extensive R MCA hypoattenuation (ASPECTS 2) + Proximal R M1 Clot",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <ellipse cx="140" cy="78" rx="62" ry="58" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="140" y1="20" x2="140" y2="136" stroke="#64748b" stroke-dasharray="3,2"/>
+          <!-- Large dark ischemic core on radiological right (viewer left) -->
+          <path d="M84,52 Q98,32 134,42 L134,112 Q92,118 82,82 Z" fill="#090d16" opacity="0.88" stroke="#ef4444" stroke-width="1.5"/>
+          <circle cx="126" cy="76" r="5" fill="#ef4444"/>
+          <text x="16" y="24" fill="#f8fafc" font-size="11" font-weight="700">R</text>
+          <text x="254" y="24" fill="#94a3b8" font-size="11">L</text>
+          <text x="86" y="79" fill="#fca5a5" font-size="10" font-weight="700">ASPECTS 2</text>
+          <text x="150" y="146" fill="#38bdf8" font-size="10">R M1 Occlusion</text>
+        </svg>`
+      },
+      "mevo": {
+        caption: "CTA + CTP Schematic: Distal Left M3 Cortical Branch Clot • 28 mL Focal Wedge",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <ellipse cx="140" cy="78" rx="62" ry="58" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="140" y1="20" x2="140" y2="136" stroke="#64748b" stroke-dasharray="3,2"/>
+          <path d="M140,78 L168,72 L185,84 L194,96" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+          <path d="M178,78 Q200,74 198,104 Q182,108 174,88 Z" fill="#f59e0b" opacity="0.55"/>
+          <circle cx="185" cy="85" r="4.5" fill="#ef4444"/>
+          <text x="186" y="68" fill="#fde68a" font-size="10" font-weight="700">M3 MeVO</text>
+          <text x="16" y="144" fill="#94a3b8" font-size="10">Core 0 mL • Penumbra 28 mL</text>
+        </svg>`
+      },
+      "penumbra": {
+        caption: "Automated CTP Mismatch: Core 14 mL (Red) vs Salvageable Penumbra 92 mL (Green)",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <ellipse cx="95" cy="78" rx="50" ry="50" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M98,34 Q142,42 142,82 Q138,116 98,120 Z" fill="#10b981" opacity="0.5"/>
+          <circle cx="114" cy="76" r="11" fill="#ef4444"/>
+          <text x="160" y="54" fill="#f8fafc" font-size="11" font-weight="700">Mismatch 6.6x</text>
+          <rect x="160" y="66" width="18" height="10" rx="2" fill="#ef4444"/>
+          <text x="184" y="75" fill="#cbd5e1" font-size="10">Core: 14 mL</text>
+          <rect x="160" y="84" width="95" height="10" rx="2" fill="#10b981"/>
+          <text x="160" y="110" fill="#6ee7b7" font-size="10">Tmax&gt;6s: 92 mL</text>
+          <text x="160" y="128" fill="#f59e0b" font-size="10" font-weight="700">No EVT Access (&gt;8h)</text>
+        </svg>`
+      },
+      "macro-micro": {
+        caption: "Angiographic Macro-Reperfusion (eTICI 2c) vs Capillary Microthrombi ('No-Reflow')",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <path d="M35,80 L125,80" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+          <path d="M125,80 L185,48 M125,80 L195,80 M125,80 L185,112" stroke="#38bdf8" stroke-width="4"/>
+          <circle cx="212" cy="44" r="3.5" fill="#ef4444"/><circle cx="224" cy="54" r="3.5" fill="#ef4444"/>
+          <circle cx="222" cy="80" r="3.5" fill="#ef4444"/><circle cx="212" cy="115" r="3.5" fill="#ef4444"/>
+          <text x="32" y="62" fill="#7dd3fc" font-size="10" font-weight="700">Open M1 Trunk</text>
+          <text x="172" y="28" fill="#fca5a5" font-size="10" font-weight="700">Capillary Microthrombi</text>
+          <text x="32" y="142" fill="#cbd5e1" font-size="10">Target of Bridging TNK + Post-EVT IA Lysis</text>
+        </svg>`
+      },
+      "minor-clot": {
+        caption: "NIHSS 2 (Non-Disabling) • Distal R M2 Occlusion w/ Rich Pial Collaterals",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <ellipse cx="140" cy="78" rx="58" ry="54" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="102" cy="68" r="5" fill="#f59e0b"/>
+          <path d="M88,48 Q78,68 90,92" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="3,2"/>
+          <text x="16" y="30" fill="#fde68a" font-size="10.5" font-weight="700">NIHSS = 2 (Non-Disabling)</text>
+          <text x="16" y="142" fill="#6ee7b7" font-size="10">Strong Pial Collaterals • ASPECTS 10</text>
+        </svg>`
+      },
+      "ich-lobar": {
+        caption: "ED NCCT: 52 mL Superficial Right Parietal LOBAR Hyperdense ICH (30–80 mL Window)",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <ellipse cx="140" cy="78" rx="62" ry="58" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="145" y1="20" x2="145" y2="136" stroke="#64748b" stroke-dasharray="3,2"/>
+          <ellipse cx="102" cy="66" rx="22" ry="26" fill="#f8fafc" stroke="#ef4444" stroke-width="2.5"/>
+          <text x="86" y="70" fill="#dc2626" font-size="10" font-weight="800">52 mL</text>
+          <text x="16" y="143" fill="#fca5a5" font-size="10" font-weight="700">Superficial Lobar ICH • Trans-Sulcal Access</text>
+        </svg>`
+      },
+      "ich-deep": {
+        caption: "Factor Xa-Associated Deep Left Thalamic ICH (22 mL) w/ CTA 'Spot Sign'",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <ellipse cx="140" cy="78" rx="62" ry="58" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+          <ellipse cx="158" cy="80" rx="14" ry="16" fill="#f8fafc" stroke="#f59e0b" stroke-width="2"/>
+          <circle cx="162" cy="77" r="3.5" fill="#ef4444"/>
+          <text x="16" y="28" fill="#fde68a" font-size="10.5" font-weight="700">Apixaban 4h Ago • Spot Sign (+)</text>
+          <text x="16" y="143" fill="#cbd5e1" font-size="10">Deep Thalamic Location • Reversal Trade-Off</text>
+        </svg>`
+      },
+      "prevention": {
+        caption: "Intrinsic FXIa Amplification (Thrombosis) vs Extrinsic TF-VIIa (Hemostasis)",
+        svg: `<svg viewBox="0 0 280 155" width="100%" height="150">
+          <rect width="280" height="155" rx="10" fill="#0f172a"/>
+          <rect x="18" y="32" width="112" height="86" rx="8" fill="#1e293b" stroke="#ef4444"/>
+          <text x="28" y="54" fill="#fca5a5" font-size="10.5" font-weight="700">FXIa Loop Blocked</text>
+          <text x="28" y="74" fill="#cbd5e1" font-size="10">Pathologic Clot</text>
+          <text x="28" y="92" fill="#6ee7b7" font-size="10" font-weight="700">-26% Recurrent AIS</text>
+          <rect x="150" y="32" width="112" height="86" rx="8" fill="#1e293b" stroke="#10b981"/>
+          <text x="160" y="54" fill="#6ee7b7" font-size="10.5" font-weight="700">TF / VIIa Spared</text>
+          <text x="160" y="74" fill="#cbd5e1" font-size="10">Hemostatic Plug</text>
+          <text x="160" y="92" fill="#38bdf8" font-size="10" font-weight="700">No Excess Bleed!</text>
+        </svg>`
+      }
+    };
+    const cfg = configs[type] || configs["large-core"];
+    return `<div>${cfg.svg}<div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">${cfg.caption}</div></div>`;
+  }
+
+  // Bedside Matcher Logic Engine
+  function evaluateMatcher() {
+    const m = state.matcher;
+    const recs = [];
+    const trialIds = new Set();
+
+    if (m.pathway === "ems") {
+      recs.push({
+        tone: "neg",
+        title: "HOLD Aggressive Ambulance BP Lowering (Wait for CT!)",
+        detail: "In undifferentiated suspected stroke without Mobile Stroke Unit CT, lowering SBP to 130–140 mmHg HARMS acute ischemic stroke (OR 1.30) while helping ICH (OR 0.75). Treat prehospital BP only if extreme (e.g., >220/120 mmHg or systemic emergency)."
+      });
+      trialIds.add("interact4");
+      return { recs, trialIds: Array.from(trialIds) };
+    }
+
+    if (m.pathway === "ich") {
+      recs.push({
+        tone: "pos",
+        title: "Activate <1-Hour Hyperacute ICH Care Bundle Immediately",
+        detail: "Target SBP 130–140 mmHg within 60 min (avoid <130), strict glucose control, temperature ≤37.5°C, and urgent anticoagulation reversal (INTERACT3: cOR 0.86, NNT ≈ 35)."
+      });
+      trialIds.add("interact3");
+      if (m.ichWindow === "ultra") trialIds.add("interact4");
+
+      if (m.ichLoc === "lobar") {
+        recs.push({
+          tone: "pos",
+          title: "Urgent Neurosurgery Consult for <24h Minimally Invasive Evacuation (MIPS)",
+          detail: "For 30–80 mL supratentorial LOBAR ICH, ENRICH proved trans-sulcal MIPS within 24h significantly improves 180-day functional outcomes (+0.127 UW-mRS in lobar)."
+        });
+        trialIds.add("enrich");
+      } else {
+        recs.push({
+          tone: "neu",
+          title: "Avoid Routine Evacuation for Deep Basal Ganglia / Thalamic ICH",
+          detail: "ENRICH stopped anterior basal ganglia enrollment early for futility; focus on the INTERACT3 medical bundle and EVD if obstructive hydrocephalus develops."
+        });
+        trialIds.add("enrich");
+      }
+
+      if (m.ichOac === "fxa") {
+        recs.push({
+          tone: "neu",
+          title: "Factor Xa Reversal Nuance: Hemostasis vs Thrombotic Rebound",
+          detail: "ANNEXA-I showed Andexanet alfa beat usual care/4F-PCC on 12h hemostatic efficacy (67.0% vs 53.1%) when <15h from last dose, BUT doubled thrombotic events (10.3% vs 5.6%) with no 30d mRS gain. Weigh baseline thrombotic history."
+        });
+        trialIds.add("annexa-i");
+      }
+      return { recs, trialIds: Array.from(trialIds) };
+    }
+
+    // AIS Pathway
+    if (m.severity === "minor") {
+      recs.push({
+        tone: "neg",
+        title: "Avoid Routine IV Tenecteplase & EVT in Truly Non-Disabling Minor Stroke (NIHSS 0–5)",
+        detail: "Even WITH a visible intracranial occlusion on CTA, TEMPO-2 proved routine IV TNK failed to improve recovery (72% vs 75%) and raised sICH (2.0% vs 0.4%) & mortality. Load DAPT + monitor Q1h for any clinical worsening."
+      });
+      trialIds.add("tempo-2");
+      trialIds.add("oceanic-stroke");
+      return { recs, trialIds: Array.from(trialIds) };
+    }
+
+    // Disabling AIS — IV Thrombolysis check
+    if (m.lkw <= 4.5) {
+      if (m.vessel === "lvo" && m.evtAccess === "yes") {
+        recs.push({
+          tone: "pos",
+          title: "Bridge with IV Tenecteplase (0.25 mg/kg) -> Do NOT Skip for Direct EVT!",
+          detail: "BRIDGE-TNK (NEJM 2025) proved IV TNK + EVT significantly increased 90d mRS 0–2 over Direct EVT alone (52.9% vs 44.1%, p=0.04) without delaying puncture."
+        });
+        trialIds.add("bridge-tnk");
+      } else {
+        recs.push({
+          tone: "pos",
+          title: "Standard <4.5h IV Tenecteplase (0.25 mg/kg single bolus)",
+          detail: "First-line medical reperfusion for disabling ischemic stroke within 4.5 hours (especially critical in MeVO where distal EVT is unhelpful)."
+        });
+      }
+    } else {
+      // 4.5 to 24h IVT
+      if (m.vessel === "lvo" && m.evtAccess === "no") {
+        recs.push({
+          tone: "pos",
+          title: "Extended-Window (4.5–24h) CTP-Guided IV Tenecteplase Recommended!",
+          detail: "Without timely EVT access, TRACE-III proved IV TNK (with favorable perfusion mismatch) boosts 90d mRS 0–1 from 24.2% to 33.0% (RR 1.37)."
+        });
+        trialIds.add("trace-3");
+      } else if (m.vessel === "lvo" && m.evtAccess === "yes") {
+        recs.push({
+          tone: "neu",
+          title: "Prioritize Rapid EVT; Late Pre-EVT IV TNK Safe but Neutral Overall",
+          detail: "TIMELESS showed 4.5–24h IV TNK before rapid EVT did not raise sICH (3.2% vs 2.3%) though overall mRS shift was neutral (acOR 1.13). Useful if inter-facility transfer delay is expected."
+        });
+        trialIds.add("timeless");
+        trialIds.add("trace-3");
+      } else if (m.vessel === "nonlvo" || m.vessel === "mevo") {
+        recs.push({
+          tone: "pos",
+          title: "Consider CTP-Guided Late-Window IV Tenecteplase (OPTION 2026)",
+          detail: "For 4.5–24h non-LVO / MeVO stroke with salvageable penumbra on CTP, OPTION (JAMA 2026) showed IV TNK raised 90d mRS 0–1 (43.6% vs 34.2%, p=0.007; sICH 2.8% vs 0%)."
+        });
+        trialIds.add("option");
+      }
+    }
+
+    // Disabling AIS — Thrombectomy check
+    if (m.vessel === "mevo" || m.vessel === "nonlvo") {
+      recs.push({
+        tone: "neg",
+        title: "Avoid Routine Mechanical Thrombectomy for Medium/Distal Occlusions",
+        detail: "ESCAPE-MeVO, DISTAL, and DISCOUNT (2025) unanimously showed NO disability benefit from routine MeVO/DVO thrombectomy, with higher sICH and higher 90d mortality (13.3% vs 8.4% in ESCAPE-MeVO)."
+      });
+      trialIds.add("escape-mevo");
+      trialIds.add("distal");
+      trialIds.add("discount");
+    } else if (m.vessel === "lvo" || m.vessel === "basilar") {
+      if (m.core === "small") {
+        recs.push({
+          tone: "pos",
+          title: "Proceed Urgently to Mechanical Thrombectomy + Consider Post-EVT Micro-Reperfusion",
+          detail: "Class I indication. If presenting 4.5–24h (no prior IVT) and achieving eTICI ≥2b50, ANGEL-TNK & CHOICE-2 (2026) show adjunct intra-arterial thrombolysis clears capillary no-reflow (+14–15% mRS 0–1)."
+        });
+        trialIds.add("angel-tnk");
+        trialIds.add("choice-2");
+      } else if (m.core === "large") {
+        recs.push({
+          tone: "pos",
+          title: "Large Core (ASPECTS 3–5) Is Class I EVT Eligible! (No CTP Needed <12h)",
+          detail: "SELECT2, ANGEL-ASPECT, and TENSION proved large-core EVT doubles/triples independence and reduces mortality. Per TENSION, routine NCCT ASPECTS 3–5 suffices within 12h without waiting for CTP."
+        });
+        trialIds.add("select2");
+        trialIds.add("angel-aspect");
+        trialIds.add("tension");
+        trialIds.add("tesla");
+      } else if (m.core === "ultralarge") {
+        if (m.lkw <= 6.5) {
+          recs.push({
+            tone: "pos",
+            title: "Early Window (<6.5h) ASPECTS 0–2 Still Benefits from EVT! (LASTE)",
+            detail: "In LASTE (56% ASPECTS 0–2, <6.5h), EVT cut 90-day mortality from 55.5% to 36.1% and nearly tripled mRS 0–3 ambulation (33.5% vs 12.2%)."
+          });
+          trialIds.add("laste");
+        } else {
+          recs.push({
+            tone: "neu",
+            title: "Caution in Late (>6.5h) ASPECTS 0–2: Individualize by Clinical-Core / Flap",
+            detail: "LASTE enrolled <6.5h; TESLA (NCCT ASPECTS 2–5 <24h) showed attenuated 90d gain in frank hypodense cores though 1-year recovery favored EVT. Avoid EVT in pan-hemispheric frank dark demarcated necrosis."
+          });
+          trialIds.add("laste");
+          trialIds.add("tesla");
+        }
+      }
+    }
+
+    return { recs, trialIds: Array.from(trialIds) };
+  }
+
+  function renderSimulator() {
+    const c = DATA.cases[state.caseIdx];
+    const stg = c.stages[state.stageIdx];
+    const solvedCount = Object.keys(state.solvedCases).length;
+
+    return `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${DATA.cases.map((item, i) => {
+          const done = state.solvedCases[item.id] ? "✓ " : "";
+          const active = i === state.caseIdx ? "active" : "";
+          return `<button class="chip ${active}" data-action="pick-case" data-idx="${i}">${done}Case ${i + 1}: ${item.tag}</button>`;
+        }).join("")}
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="badge badge-info">${c.difficulty}</span>
+            <span style="font-size:12px;color:var(--text-muted);">Stage ${state.stageIdx + 1} of ${c.stages.length} • ${solvedCount}/${DATA.cases.length} Cases Completed</span>
+          </div>
+          <h2 style="margin:0 0 10px;font-size:17px;">${c.title}</h2>
+          <div class="pager-banner">📟 ${c.pager}</div>
+          <div class="vitals-strip">
+            <div class="vital-box"><span>Last Known Well</span><strong>${c.vitals.lkw}</strong></div>
+            <div class="vital-box"><span>NIHSS</span><strong>${c.vitals.nihss}</strong></div>
+            <div class="vital-box"><span>Blood Pressure</span><strong>${c.vitals.bp}</strong></div>
+            <div class="vital-box"><span>Home Meds</span><strong>${c.vitals.meds}</strong></div>
+          </div>
+          ${renderImagingSVG(c.imagingType)}
+          <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--surface-alt);font-size:12.5px;">
+            <strong>Imaging Readout:</strong> ${c.imagingSummary}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;font-size:14.5px;margin-bottom:12px;">${stg.prompt}</div>
+          <div>
+            ${stg.options.map((opt, idx) => {
+              let cls = "";
+              if (state.selectedOpt !== null) {
+                if (opt.correct) cls = "correct";
+                else if (idx === state.selectedOpt) cls = "wrong";
+              }
+              return `<button class="option-btn ${cls}" ${state.selectedOpt !== null ? "disabled" : ""} data-action="answer-case" data-idx="${idx}">
+                <strong>${String.fromCharCode(65 + idx)}.</strong> ${opt.label}
+              </button>`;
+            }).join("")}
+          </div>
+
+          ${state.selectedOpt !== null ? `
+            <div style="margin-top:12px;padding:12px 14px;border-radius:10px;background:${stg.options[state.selectedOpt].correct ? "var(--success-soft)" : "var(--danger-soft)"};border:1px solid var(--border);">
+              <div style="font-weight:700;margin-bottom:4px;">
+                ${stg.options[state.selectedOpt].correct ? "✅ Strong Call!" : "⚠️ Teaching Moment — Review the Trial Signal:"}
+              </div>
+              <div style="font-size:13px;">${stg.options[state.selectedOpt].feedback}</div>
+              <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Inspect Anchor Trials:</span>
+                ${stg.linkedTrials.map(tid => {
+                  const t = DATA.trials.find(x => x.id === tid);
+                  return t ? `<button class="btn" style="padding:4px 9px;font-size:11.5px;" data-action="open-modal" data-tid="${t.id}">📊 ${t.name} (${t.year})</button>` : "";
+                }).join("")}
+              </div>
+            </div>
+
+            ${state.attendingMode ? `<div class="attending-callout"><strong>👩‍⚕️ Attending Rounds Prompt:</strong> ${c.attendingNote}</div>` : ""}
+
+            <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+              ${state.stageIdx < c.stages.length - 1
+                ? `<button class="btn btn-primary" data-action="next-stage">Continue to Stage ${state.stageIdx + 2} →</button>`
+                : `<button class="btn btn-primary" data-action="next-case">Next Pager Case →</button>`
+              }
+            </div>
+          ` : `
+            ${state.attendingMode ? `<div class="attending-callout"><strong>👩‍⚕️ Attending Facilitator Tip:</strong> Have a PGY-2 commit to an option aloud before clicking, then ask which 2024–2026 trial backs their choice. (${c.attendingNote})</div>` : ""}
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMatcher() {
+    const m = state.matcher;
+    const { recs, trialIds } = evaluateMatcher();
+    const winBadge = m.lkw <= 4.5 ? "<4.5h Standard Window" : m.lkw <= 6.5 ? "4.5–6.5h Early-Extended" : m.lkw <= 12 ? "6.5–12h Mid-Extended" : "12–24h Late Window";
+
+    return `
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin:0 0 4px;font-size:16.5px;">🧭 Bedside Patient-to-Trial Configurator</h2>
+          <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-muted);">Dial in your patient's real-time presentation to synthesize 2023–2026 RCT guidance.</p>
+
+          <div style="margin-bottom:14px;">
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">1. Clinical Scenario Pathway</label>
+            <div class="chip-group">
+              <button class="chip ${m.pathway === "ais" ? "active" : ""}" data-action="set-matcher" data-key="pathway" data-val="ais">Acute Ischemic Stroke (AIS)</button>
+              <button class="chip ${m.pathway === "ich" ? "active" : ""}" data-action="set-matcher" data-key="pathway" data-val="ich">Intracerebral Hemorrhage (ICH)</button>
+              <button class="chip ${m.pathway === "ems" ? "active" : ""}" data-action="set-matcher" data-key="pathway" data-val="ems">Prehospital Ambulance (No CT)</button>
+            </div>
+          </div>
+
+          ${m.pathway === "ais" ? `
+            <div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;background:var(--surface-alt);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label style="font-size:12px;font-weight:700;">2. Time from Last Known Well: <span style="color:var(--primary);">${m.lkw} hrs</span></label>
+                <span class="badge badge-info">${winBadge}</span>
+              </div>
+              <input type="range" min="0.5" max="24" step="0.5" value="${m.lkw}" id="lkw-slider" style="width:100%;accent-color:var(--primary);" />
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">3. Deficit Severity</label>
+              <div class="chip-group">
+                <button class="chip ${m.severity === "disabling" ? "active" : ""}" data-action="set-matcher" data-key="severity" data-val="disabling">Disabling Deficit (NIHSS ≥ 6 or disabling)</button>
+                <button class="chip ${m.severity === "minor" ? "active" : ""}" data-action="set-matcher" data-key="severity" data-val="minor">Minor Non-Disabling (NIHSS 0–5)</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">4. CTA Occlusion Territory</label>
+              <div class="chip-group">
+                <button class="chip ${m.vessel === "lvo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="lvo">Proximal LVO (ICA / M1)</button>
+                <button class="chip ${m.vessel === "mevo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="mevo">Medium/Distal (M2/M3/A2/P2)</button>
+                <button class="chip ${m.vessel === "nonlvo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="nonlvo">Non-LVO w/ CTP Penumbra</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">5. Baseline Ischemic Core (ASPECTS)</label>
+              <div class="chip-group">
+                <button class="chip ${m.core === "small" ? "active" : ""}" data-action="set-matcher" data-key="core" data-val="small">Small/Mod (ASPECTS 6–10)</button>
+                <button class="chip ${m.core === "large" ? "active" : ""}" data-action="set-matcher" data-key="core" data-val="large">Large Core (ASPECTS 3–5)</button>
+                <button class="chip ${m.core === "ultralarge" ? "active" : ""}" data-action="set-matcher" data-key="core" data-val="ultralarge">Ultra-Large (ASPECTS 0–2)</button>
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">6. Thrombectomy Access</label>
+              <div class="chip-group">
+                <button class="chip ${m.evtAccess === "yes" ? "active" : ""}" data-action="set-matcher" data-key="evtAccess" data-val="yes">Mothership / Rapid EVT Available</button>
+                <button class="chip ${m.evtAccess === "no" ? "active" : ""}" data-action="set-matcher" data-key="evtAccess" data-val="no">Spoke Without Timely EVT Access</button>
+              </div>
+            </div>
+          ` : m.pathway === "ich" ? `
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">2. Hematoma Location (30–80 mL)</label>
+              <div class="chip-group">
+                <button class="chip ${m.ichLoc === "lobar" ? "active" : ""}" data-action="set-matcher" data-key="ichLoc" data-val="lobar">Supratentorial LOBAR</button>
+                <button class="chip ${m.ichLoc === "deep" ? "active" : ""}" data-action="set-matcher" data-key="ichLoc" data-val="deep">Deep Basal Ganglia / Thalamus</button>
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">3. Time from Symptom Onset</label>
+              <div class="chip-group">
+                <button class="chip ${m.ichWindow === "ultra" ? "active" : ""}" data-action="set-matcher" data-key="ichWindow" data-val="ultra">&lt; 2 Hours</button>
+                <button class="chip ${m.ichWindow === "hyperacute" ? "active" : ""}" data-action="set-matcher" data-key="ichWindow" data-val="hyperacute">2 – 6 Hours</button>
+                <button class="chip ${m.ichWindow === "early" ? "active" : ""}" data-action="set-matcher" data-key="ichWindow" data-val="early">6 – 24 Hours</button>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">4. Anticoagulation Status</label>
+              <div class="chip-group">
+                <button class="chip ${m.ichOac === "none" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="none">Spontaneous (No OAC)</button>
+                <button class="chip ${m.ichOac === "fxa" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="fxa">Oral Factor Xa Inhibitor (&lt;15h)</button>
+              </div>
+            </div>
+          ` : `
+            <div style="padding:12px;border-radius:10px;background:var(--surface-alt);font-size:13px;">
+              <strong>Scenario:</strong> Paramedics are evaluating a patient with acute focal motor deficit (SBP 192/104 mmHg) 40 minutes from symptom onset in a standard ambulance without onboard CT imaging.
+            </div>
+          `}
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">⚡ Real-Time Evidence Synthesis</h3>
+          ${recs.map(r => {
+            const bg = r.tone === "pos" ? "var(--success-soft)" : r.tone === "neu" ? "var(--warning-soft)" : "var(--danger-soft)";
+            const col = r.tone === "pos" ? "var(--success)" : r.tone === "neu" ? "var(--warning)" : "var(--danger)";
+            return `<div style="padding:12px 14px;border-radius:10px;background:${bg};border-left:4px solid ${col};margin-bottom:10px;">
+              <div style="font-weight:700;color:${col};margin-bottom:3px;">${r.title}</div>
+              <div style="font-size:12.8px;">${r.detail}</div>
+            </div>`;
+          }).join("")}
+
+          <div style="margin-top:14px;">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;">Matched Landmark Trials (Click to Inspect Data)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${trialIds.map(id => {
+                const t = DATA.trials.find(x => x.id === id);
+                if (!t) return "";
+                return `<button class="btn" data-action="open-modal" data-tid="${t.id}">
+                  <strong>${t.name}</strong> <span style="color:var(--text-muted);">(${t.journal})</span>
+                </button>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTrialCard(t) {
+    const isCompared = state.compareIds.includes(t.id);
+    const nnt = calcNNT(t.metrics.intVal, t.metrics.ctrlVal);
+    const diff = (t.metrics.intVal - t.metrics.ctrlVal).toFixed(1);
+    const sign = diff > 0 ? "+" : "";
+
+    return `
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+            <div>
+              <span style="font-size:16px;font-weight:800;">${t.name}</span>
+              <span style="font-size:12px;color:var(--text-muted);margin-left:6px;">${t.journal} • N=${t.n}</span>
+            </div>
+            ${verdictBadge(t.verdict, t.verdictLabel)}
+          </div>
+          <div style="font-size:11.5px;color:var(--primary);font-weight:600;margin-bottom:6px;">⏱ Window: ${t.window}</div>
+          <p style="margin:0 0 10px;font-size:13px;font-weight:500;">${t.headline}</p>
+
+          <div style="padding:10px 12px;border-radius:9px;background:var(--surface-alt);margin-bottom:10px;">
+            <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;">
+              <span>${t.metrics.primaryLabel}</span>
+              <span>${sign}${diff}% ${nnt && t.verdict === "positive" ? `(NNT ≈ ${nnt})` : ""}</span>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Intervention</span><strong>${t.metrics.intVal}%</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, t.metrics.intVal)}%;background:var(--primary);"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Control</span><strong>${t.metrics.ctrlVal}%</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, t.metrics.ctrlVal)}%;background:var(--text-muted);"></div></div>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+              ${t.metrics.effectStat}
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);">
+              <span>sICH: <strong>${t.metrics.sichInt}%</strong> vs ${t.metrics.sichCtrl}%</span>
+              <span>Mortality: <strong>${t.metrics.mortInt}%</strong> vs ${t.metrics.mortCtrl}%</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          ${state.attendingMode ? `<div class="attending-callout" style="margin-bottom:10px;"><strong>👩‍⚕️ Ask Resident:</strong> ${t.socraticPrompt}</div>` : ""}
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <button class="btn" style="flex:1;justify-content:center;" data-action="open-modal" data-tid="${t.id}">Full PICO & Pearl</button>
+            <button class="btn ${isCompared ? "btn-primary" : ""}" data-action="toggle-compare" data-tid="${t.id}">
+              ${isCompared ? "✓ Comparing" : "+ Compare"}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderExplorer() {
+    const q = state.search.trim().toLowerCase();
+    const filtered = DATA.trials.filter(t => {
+      if (state.category !== "all" && t.category !== state.category) return false;
+      if (state.verdictFilter !== "all" && t.verdict !== state.verdictFilter) return false;
+      if (q && !(t.name.toLowerCase().includes(q) || t.headline.toLowerCase().includes(q) || t.pearl.toLowerCase().includes(q) || t.pico.p.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    const comparedTrials = state.compareIds.map(id => DATA.trials.find(t => t.id === id)).filter(Boolean);
+
+    return `
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px;">🔥 One-Click Morning Report Showdowns (Compare Side-by-Side)</div>
+        <div class="chip-group" style="margin-bottom:12px;">
+          ${DATA.presets.map(p => `<button class="chip" data-action="load-preset" data-pid="${p.id}">⚡ ${p.label}</button>`).join("")}
+        </div>
+
+        ${comparedTrials.length > 0 ? `
+          <div style="padding:12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>Side-by-Side Trial Comparator (${comparedTrials.length}/3 selected)</strong>
+              <button class="btn" style="padding:3px 8px;font-size:11.5px;" data-action="clear-compare">Clear</button>
+            </div>
+            ${state.activePresetTakeaway ? `<div style="font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--primary-soft);margin-bottom:10px;"><strong>Synthesis Takeaway:</strong> ${state.activePresetTakeaway}</div>` : ""}
+            <div style="overflow-x:auto;">
+              <table class="matrix">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    ${comparedTrials.map(ct => `<th>${ct.name} (${ct.year})</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Window & Cohort</strong></td>${comparedTrials.map(ct => `<td><strong>${ct.window}</strong> — ${ct.pico.p}</td>`).join("")}</tr>
+                  <tr><td><strong>Primary Outcome</strong></td>${comparedTrials.map(ct => `<td><strong>${ct.metrics.intVal}% vs ${ct.metrics.ctrlVal}%</strong><br><span style="font-size:11.5px;color:var(--text-muted);">${ct.metrics.effectStat}</span></td>`).join("")}</tr>
+                  <tr><td><strong>Safety (sICH / Death)</strong></td>${comparedTrials.map(ct => `<td>sICH: ${ct.metrics.sichInt}% vs ${ct.metrics.sichCtrl}%<br>Death: ${ct.metrics.mortInt}% vs ${ct.metrics.mortCtrl}%</td>`).join("")}</tr>
+                  <tr><td><strong>Key Pearl</strong></td>${comparedTrials.map(ct => `<td style="font-size:12px;">${ct.pearl}</td>`).join("")}</tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ""}
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="chip-group">
+          ${DATA.categories.map(c => `<button class="chip ${state.category === c.id ? "active" : ""}" data-action="set-cat" data-cat="${c.id}">${c.label}</button>`).join("")}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="verdict-select" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:12.5px;">
+            <option value="all" ${state.verdictFilter === "all" ? "selected" : ""}>All Verdicts</option>
+            <option value="positive" ${state.verdictFilter === "positive" ? "selected" : ""}>Positive Only</option>
+            <option value="neutral" ${state.verdictFilter === "neutral" ? "selected" : ""}>Neutral / Bidirectional</option>
+            <option value="negative" ${state.verdictFilter === "negative" ? "selected" : ""}>Negative / Harm Signal</option>
+          </select>
+          <input type="search" id="trial-search" placeholder="Search trial, vessel, TNK, ASPECTS..." value="${state.search}" style="padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:12.5px;min-width:220px;" />
+        </div>
+      </div>
+
+      <div class="grid-trials">
+        ${filtered.map(renderTrialCard).join("")}
+      </div>
+    `;
+  }
+
+  function renderFlashcardsAndQuiz() {
+    const fcCategories = ["All", ...new Set(DATA.flashcards.map(f => f.category))];
+    const deck = state.fcCategory === "All" ? DATA.flashcards : DATA.flashcards.filter(f => f.category === state.fcCategory);
+    const card = deck[state.fcIdx % deck.length];
+    const masteredCount = Object.values(state.fcRatings).filter(v => v === "mastered").length;
+
+    if (state.deckMode === "quiz") {
+      const qObj = DATA.quizQuestions[state.quizIdx];
+      const chosen = state.quizAnswers[state.quizIdx];
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      const correctCount = Object.entries(state.quizAnswers).filter(([i, ans]) => DATA.quizQuestions[i].answer === ans).length;
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div class="chip-group">
+            <button class="chip" data-action="set-deck-mode" data-mode="flashcards">🗂 Spaced-Repetition Flashcards (${DATA.flashcards.length})</button>
+            <button class="chip active" data-action="set-deck-mode" data-mode="quiz">⏱ Rapid Morning-Report Quiz (${DATA.quizQuestions.length} Qs)</button>
+          </div>
+          <span class="pill-stat">Score: ${correctCount} / ${answeredCount}</span>
+        </div>
+
+        <div class="card" style="max-width:780px;margin:0 auto;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span class="badge badge-info">${qObj.domain}</span>
+            <span style="font-size:12px;color:var(--text-muted);">Question ${state.quizIdx + 1} of ${DATA.quizQuestions.length}</span>
+          </div>
+          <h3 style="margin:0 0 14px;font-size:16px;">${qObj.q}</h3>
+          ${qObj.choices.map((ch, idx) => {
+            let cls = "";
+            if (chosen !== undefined) {
+              if (idx === qObj.answer) cls = "correct";
+              else if (idx === chosen) cls = "wrong";
+            }
+            return `<button class="option-btn ${cls}" ${chosen !== undefined ? "disabled" : ""} data-action="answer-quiz" data-idx="${idx}">
+              <strong>${String.fromCharCode(65 + idx)}.</strong> ${ch}
+            </button>`;
+          }).join("")}
+
+          ${chosen !== undefined ? `
+            <div style="margin-top:12px;padding:12px;border-radius:9px;background:var(--surface-alt);font-size:13px;">
+              <strong>${chosen === qObj.answer ? "✅ Correct!" : "❌ Key Distinction:"}</strong> ${qObj.explain}
+            </div>
+          ` : ""}
+
+          <div style="display:flex;justify-content:space-between;margin-top:14px;">
+            <button class="btn" data-action="prev-quiz" ${state.quizIdx === 0 ? "disabled" : ""}>← Previous</button>
+            <div style="display:flex;gap:8px;">
+              <button class="btn" data-action="reset-quiz">Reset Quiz</button>
+              <button class="btn btn-primary" data-action="next-quiz">${state.quizIdx < DATA.quizQuestions.length - 1 ? "Next Question →" : "Restart from Q1"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const curRating = state.fcRatings[card.id] || "unseen";
+    return `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div class="chip-group">
+          <button class="chip active" data-action="set-deck-mode" data-mode="flashcards">🗂 Spaced-Repetition Flashcards (${DATA.flashcards.length})</button>
+          <button class="chip" data-action="set-deck-mode" data-mode="quiz">⏱ Rapid Morning-Report Quiz (${DATA.quizQuestions.length} Qs)</button>
+        </div>
+        <span class="pill-stat">Mastered: ${masteredCount} / ${DATA.flashcards.length} Cards</span>
+      </div>
+
+      <div class="chip-group" style="margin-bottom:14px;">
+        ${fcCategories.map(cat => `<button class="chip ${state.fcCategory === cat ? "active" : ""}" data-action="set-fc-cat" data-cat="${cat}">${cat}</button>`).join("")}
+      </div>
+
+      <div class="card" style="max-width:740px;margin:0 auto;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span class="badge badge-info">${card.category}</span>
+            <span style="font-size:12px;color:var(--text-muted);">Card ${(state.fcIdx % deck.length) + 1} of ${deck.length} • Status: <strong>${curRating.toUpperCase()}</strong></span>
+          </div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:14px;">Q: ${card.q}</div>
+          ${state.fcFlipped ? `
+            <div style="padding:14px;border-radius:10px;background:var(--primary-soft);border-left:4px solid var(--primary);font-size:14px;">
+              <strong>Answer:</strong> ${card.a}
+            </div>
+          ` : `
+            <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" data-action="flip-card">Show Evidence Answer (or press Space)</button>
+          `}
+        </div>
+
+        <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="display:flex;gap:6px;">
+            <button class="btn" data-action="prev-fc">← Prev</button>
+            <button class="btn" data-action="next-fc">Next →</button>
+          </div>
+          ${state.fcFlipped ? `
+            <div style="display:flex;gap:6px;">
+              <button class="btn" style="border-color:var(--danger);color:var(--danger);" data-action="rate-fc" data-rate="review">1 • Review Again</button>
+              <button class="btn" style="border-color:var(--warning);color:var(--warning);" data-action="rate-fc" data-rate="good">2 • Almost</button>
+              <button class="btn" style="border-color:var(--success);color:var(--success);" data-action="rate-fc" data-rate="mastered">3 • Mastered ✓</button>
+            </div>
+          ` : `<span style="font-size:12px;color:var(--text-muted);">Active recall before rounds builds permanent trial retention.</span>`}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMatrix() {
+    return `
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;font-size:17px;">🗺️ Hyperacute Stroke Paradigm Shifts: Old Dogma vs. 2026 Evidence</h2>
+            <p style="margin:2px 0 0;font-size:12.5px;color:var(--text-muted);">Pocket orientation table for residents starting Stroke Consults, Night Float, or Neuro-ICU.</p>
+          </div>
+          <button class="btn no-print" onclick="window.print()">🖨️ Print Pocket Sheet</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th style="width:18%;">Clinical Domain</th>
+                <th style="width:27%;">Legacy Dogma (Pre-2023)</th>
+                <th style="width:37%;">2026 Evidence-Based Standard</th>
+                <th style="width:18%;">Anchor RCTs</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DATA.paradigmShifts.map(row => `
+                <tr>
+                  <td><strong>${row.domain}</strong></td>
+                  <td style="color:var(--text-muted);">${row.oldDogma}</td>
+                  <td>
+                    ${row.modernRule}
+                    ${state.attendingMode ? `<div class="attending-callout" style="margin-top:6px;">👩‍⚕️ ${row.prompt}</div>` : ""}
+                  </td>
+                  <td>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                      ${row.trials.map(tName => {
+                        const found = DATA.trials.find(x => x.name === tName);
+                        return found
+                          ? `<button class="btn" style="padding:3px 7px;font-size:11px;" data-action="open-modal" data-tid="${found.id}">${tName}</button>`
+                          : `<span class="badge badge-info">${tName}</span>`;
+                      }).join("")}
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderModal() {
+    const backdrop = document.getElementById("trial-modal");
+    if (!state.modalTrialId) {
+      backdrop.classList.remove("open");
+      backdrop.innerHTML = "";
+      return;
+    }
+    const t = DATA.trials.find(x => x.id === state.modalTrialId);
+    if (!t) return;
+    backdrop.classList.add("open");
+    backdrop.innerHTML = `
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;font-size:20px;">${t.name} <span style="font-size:13px;font-weight:500;color:var(--text-muted);">(${t.journal} • N=${t.n})</span></h2>
+            <div style="font-size:12px;color:var(--primary);font-weight:600;margin-top:2px;">Window: ${t.window}</div>
+          </div>
+          <button class="btn" data-action="close-modal">✕ Close</button>
+        </div>
+        <div style="margin-bottom:12px;">${verdictBadge(t.verdict, t.verdictLabel)}</div>
+        <p style="font-size:14px;font-weight:600;margin:0 0 12px;">${t.headline}</p>
+
+        <div style="padding:12px;border-radius:10px;background:var(--surface-alt);margin-bottom:12px;font-size:13px;">
+          <div style="margin-bottom:5px;"><strong>Population (P):</strong> ${t.pico.p}</div>
+          <div style="margin-bottom:5px;"><strong>Intervention (I):</strong> ${t.pico.i}</div>
+          <div style="margin-bottom:5px;"><strong>Comparator (C):</strong> ${t.pico.c}</div>
+          <div><strong>Primary Outcome (O):</strong> ${t.pico.o} -> <strong>${t.metrics.intVal}% vs ${t.metrics.ctrlVal}%</strong> (${t.metrics.effectStat})</div>
+        </div>
+
+        <div style="padding:11px 13px;border-radius:9px;background:var(--success-soft);margin-bottom:10px;font-size:13px;">
+          <strong>💎 Morning Report Pearl:</strong> ${t.pearl}
+        </div>
+        <div style="padding:11px 13px;border-radius:9px;background:var(--warning-soft);margin-bottom:10px;font-size:13px;">
+          <strong>⚠️ Clinical Caveat / Pitfall:</strong> ${t.pitfall}
+        </div>
+        <div class="attending-callout">
+          <strong>👩‍⚕️ Socratic Rounds Question:</strong> ${t.socraticPrompt}
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const solvedCasesCount = Object.keys(state.solvedCases).length;
+    const masteredFcCount = Object.values(state.fcRatings).filter(v => v === "mastered").length;
+
+    document.getElementById("header-stats").textContent =
+      `Cases: ${solvedCasesCount}/${DATA.cases.length} • Cards Mastered: ${masteredFcCount}/${DATA.flashcards.length}`;
+
+    const attBtn = document.getElementById("btn-attending");
+    attBtn.className = "btn " + (state.attendingMode ? "btn-active-attending" : "");
+    attBtn.textContent = state.attendingMode ? "👩‍⚕️ Attending Prompts: ON" : "👩‍⚕️ Attending Mode";
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === state.tab);
+    });
+
+    const view = document.getElementById("app-view");
+    if (state.tab === "simulator") view.innerHTML = renderSimulator();
+    else if (state.tab === "matcher") view.innerHTML = renderMatcher();
+    else if (state.tab === "explorer") view.innerHTML = renderExplorer();
+    else if (state.tab === "deck") view.innerHTML = renderFlashcardsAndQuiz();
+    else if (state.tab === "matrix") view.innerHTML = renderMatrix();
+
+    const lkwSlider = document.getElementById("lkw-slider");
+    if (lkwSlider) {
+      lkwSlider.addEventListener("input", e => {
+        state.matcher.lkw = parseFloat(e.target.value);
+        render();
+      });
+    }
+    const trialSearch = document.getElementById("trial-search");
+    if (trialSearch) {
+      trialSearch.addEventListener("input", e => {
+        const pos = e.target.selectionStart;
+        state.search = e.target.value;
+        render();
+        const el = document.getElementById("trial-search");
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      });
+    }
+    const verdictSelect = document.getElementById("verdict-select");
+    if (verdictSelect) {
+      verdictSelect.addEventListener("change", e => {
+        state.verdictFilter = e.target.value;
+        render();
+      });
+    }
+
+    renderModal();
+  }
+
+  document.addEventListener("click", e => {
+    const target = e.target.closest("[data-action], .nav-tab");
+    if (!target) return;
+
+    if (target.classList.contains("nav-tab")) {
+      state.tab = target.dataset.tab;
+      render();
+      return;
+    }
+
+    const act = target.dataset.action;
+    if (act === "pick-case") {
+      state.caseIdx = parseInt(target.dataset.idx, 10);
+      state.stageIdx = 0;
+      state.selectedOpt = null;
+      render();
+    } else if (act === "answer-case") {
+      const idx = parseInt(target.dataset.idx, 10);
+      state.selectedOpt = idx;
+      const c = DATA.cases[state.caseIdx];
+      if (c.stages[state.stageIdx].options[idx].correct && state.stageIdx === c.stages.length - 1) {
+        state.solvedCases[c.id] = true;
+        saveProgress();
+      }
+      render();
+    } else if (act === "next-stage") {
+      state.stageIdx += 1;
+      state.selectedOpt = null;
+      render();
+    } else if (act === "next-case") {
+      state.caseIdx = (state.caseIdx + 1) % DATA.cases.length;
+      state.stageIdx = 0;
+      state.selectedOpt = null;
+      render();
+    } else if (act === "set-matcher") {
+      state.matcher[target.dataset.key] = target.dataset.val;
+      render();
+    } else if (act === "set-cat") {
+      state.category = target.dataset.cat;
+      render();
+    } else if (act === "toggle-compare") {
+      const tid = target.dataset.tid;
+      state.activePresetTakeaway = "";
+      if (state.compareIds.includes(tid)) {
+        state.compareIds = state.compareIds.filter(x => x !== tid);
+      } else if (state.compareIds.length < 3) {
+        state.compareIds.push(tid);
+      } else {
+        state.compareIds = [state.compareIds[1], state.compareIds[2], tid];
+      }
+      render();
+    } else if (act === "load-preset") {
+      const p = DATA.presets.find(x => x.id === target.dataset.pid);
+      if (p) {
+        state.compareIds = [...p.trialIds];
+        state.activePresetTakeaway = p.takeaway;
+        render();
+      }
+    } else if (act === "clear-compare") {
+      state.compareIds = [];
+      state.activePresetTakeaway = "";
+      render();
+    } else if (act === "open-modal") {
+      state.modalTrialId = target.dataset.tid;
+      renderModal();
+    } else if (act === "close-modal") {
+      state.modalTrialId = null;
+      renderModal();
+    } else if (act === "set-deck-mode") {
+      state.deckMode = target.dataset.mode;
+      render();
+    } else if (act === "set-fc-cat") {
+      state.fcCategory = target.dataset.cat;
+      state.fcIdx = 0;
+      state.fcFlipped = false;
+      render();
+    } else if (act === "flip-card") {
+      state.fcFlipped = !state.fcFlipped;
+      render();
+    } else if (act === "prev-fc") {
+      state.fcIdx = Math.max(0, state.fcIdx - 1);
+      state.fcFlipped = false;
+      render();
+    } else if (act === "next-fc") {
+      state.fcIdx += 1;
+      state.fcFlipped = false;
+      render();
+    } else if (act === "rate-fc") {
+      const deck = state.fcCategory === "All" ? DATA.flashcards : DATA.flashcards.filter(f => f.category === state.fcCategory);
+      const card = deck[state.fcIdx % deck.length];
+      state.fcRatings[card.id] = target.dataset.rate;
+      saveProgress();
+      state.fcIdx += 1;
+      state.fcFlipped = false;
+      render();
+    } else if (act === "answer-quiz") {
+      state.quizAnswers[state.quizIdx] = parseInt(target.dataset.idx, 10);
+      render();
+    } else if (act === "prev-quiz") {
+      state.quizIdx = Math.max(0, state.quizIdx - 1);
+      render();
+    } else if (act === "next-quiz") {
+      state.quizIdx = (state.quizIdx + 1) % DATA.quizQuestions.length;
+      render();
+    } else if (act === "reset-quiz") {
+      state.quizAnswers = {};
+      state.quizIdx = 0;
+      render();
+    }
+  });
+
+  document.getElementById("trial-modal").addEventListener("click", () => {
+    state.modalTrialId = null;
+    renderModal();
+  });
+
+  document.getElementById("btn-attending").addEventListener("click", () => {
+    state.attendingMode = !state.attendingMode;
+    render();
+  });
+
+  document.getElementById("btn-theme").addEventListener("click", () => {
+    state.dark = !state.dark;
+    document.documentElement.classList.toggle("dark", state.dark);
+    safeSet("cs_dark", state.dark ? "1" : "0");
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && state.modalTrialId) {
+      state.modalTrialId = null;
+      renderModal();
+    }
+    if (state.tab === "deck" && state.deckMode === "flashcards" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+      if (e.code === "Space") {
+        e.preventDefault();
+        state.fcFlipped = !state.fcFlipped;
+        render();
+      }
+    }
+  });
+
+  render();
+})();

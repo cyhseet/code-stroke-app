@@ -1,0 +1,1273 @@
+// Verified 2023-2026 Hyperacute Stroke Clinical Trials, Night-Float Cases, Flashcards & Paradigm Shifts
+window.STROKE_DATA = {
+  lastUpdated: "2026 Edition (Includes ISC & ESOC 2025–2026 Updates)",
+
+  categories: [
+    { id: "all", label: "All Trials (20)" },
+    { id: "tnk-ivt", label: "TNK & Extended IVT" },
+    { id: "ia-lytics", label: "Post-EVT IA Lytics" },
+    { id: "large-core", label: "Large-Core EVT" },
+    { id: "mevo", label: "MeVO / Distal EVT" },
+    { id: "ich-bp", label: "Hyperacute ICH & BP" },
+    { id: "prevention", label: "Early <72h Prevention" }
+  ],
+
+  presets: [
+    {
+      id: "late-tnk",
+      label: "Late-Window TNK: Why EVT Access Changes Everything",
+      trialIds: ["timeless", "trace-3", "option"],
+      takeaway: "In 4.5–24h stroke with perfusion mismatch, IV TNK looks neutral when rapid EVT immediately opens the artery anyway (TIMELESS), but significantly improves 90-day mRS 0–1 when EVT isn't available (TRACE-III) or when the clot is a non-LVO/MeVO with salvageable tissue (OPTION)."
+    },
+    {
+      id: "large-core-trio",
+      label: "Large-Core EVT: NCCT Alone & Ultra-Low ASPECTS",
+      trialIds: ["select2", "tension", "laste"],
+      takeaway: "SELECT2 proved large-core EVT works (<24h); TENSION proved pragmatic NCCT ASPECTS 3–5 (<12h) works without perfusion imaging; LASTE pushed the boundary to unrestricted ASPECTS 0–5 (<6.5h, 56% ASPECTS 0–2) and still cut mortality from 56% to 36%."
+    },
+    {
+      id: "mevo-wall",
+      label: "The MeVO Reality Check (ISC 2025 Trio)",
+      trialIds: ["escape-mevo", "distal", "discount"],
+      takeaway: "Unlike proximal LVO, routine mechanical thrombectomy for medium/distal vessel occlusions failed across all 3 RCTs—increasing sICH and even 90-day mortality (ESCAPE-MeVO) without improving functional independence. IV thrombolysis remains first-line."
+    },
+    {
+      id: "macro-micro",
+      label: "Bridging + Microvascular Reperfusion Around EVT",
+      trialIds: ["bridge-tnk", "angel-tnk", "choice-2"],
+      takeaway: "BRIDGE-TNK (2025) showed IV TNK before EVT beats direct EVT (<4.5h). And even after macro-recanalization (eTICI 2b50–3), ANGEL-TNK and CHOICE-2 (2026) showed intra-arterial lytics treat capillary 'no-reflow' and boost mRS 0–1 by 14–15%."
+    },
+    {
+      id: "ich-revolution",
+      label: "Modern Hyperacute ICH: Surgery, Bundles & Ambulance BP",
+      trialIds: ["enrich", "interact3", "interact4"],
+      takeaway: "Hyperacute ICH is no longer nihilistic: rapid <1h physiological bundling saves lives (INTERACT3), <24h minimally invasive evacuation improves functional survival in lobar bleeds (ENRICH), and ambulance BP lowering helps ICH (OR 0.75) while harming AIS (OR 1.30) (INTERACT4)."
+    }
+  ],
+
+  trials: [
+    {
+      id: "bridge-tnk",
+      name: "BRIDGE-TNK",
+      year: 2025,
+      journal: "NEJM 2025",
+      category: "tnk-ivt",
+      verdict: "positive",
+      verdictLabel: "Positive • Supports Bridging",
+      n: 550,
+      window: "< 4.5 hours",
+      headline: "IV Tenecteplase + EVT beats Direct EVT alone in early-window anterior LVO.",
+      pico: {
+        p: "Anterior circulation LVO (ICA, M1, M2) presenting within 4.5h directly to EVT-capable centers.",
+        i: "IV Tenecteplase (0.25 mg/kg bolus) followed immediately by EVT.",
+        c: "Direct Endovascular Thrombectomy alone (skipping IV thrombolysis).",
+        o: "90-day functional independence (mRS 0–2)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 52.9,
+        ctrlVal: 44.1,
+        effectStat: "RR 1.20 (95% CI 1.01–1.43), p = 0.04",
+        sichInt: 8.5,
+        sichCtrl: 6.7,
+        mortInt: 22.3,
+        mortCtrl: 19.9,
+        higherIsBetter: true
+      },
+      pearl: "Single-bolus TNK achieved pre-EVT recanalization in 6.1% vs 1.1% without delaying groin puncture or significantly raising sICH—ending doubts about skipping IV TNK at mothership centers.",
+      pitfall: "Conducted in Chinese comprehensive centers; reinforces rather than replaces prior alteplase bridging meta-analyses (IRIS) showing don't skip IV lytics in eligible <4.5h patients.",
+      socraticPrompt: "Why might single-bolus TNK perform better as a 'bridging' agent in mothership workflow than 1-hour infusion alteplase?"
+    },
+    {
+      id: "trace-3",
+      name: "TRACE-III",
+      year: 2024,
+      journal: "NEJM 2024",
+      category: "tnk-ivt",
+      verdict: "positive",
+      verdictLabel: "Positive • Late IVT w/o EVT",
+      n: 516,
+      window: "4.5 – 24 hours",
+      headline: "Extended-window IV TNK improves 90-day disability-free survival in LVO when EVT is unavailable.",
+      pico: {
+        p: "Anterior LVO (ICA, M1, M2) at 4.5–24h (including wake-up) with salvageable penumbra on CTP/PWI who did NOT have access to EVT.",
+        i: "IV Tenecteplase 0.25 mg/kg (max 25 mg).",
+        c: "Standard antiplatelet medical therapy.",
+        o: "90-day excellent outcome (mRS 0–1)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–1 (No Significant Disability)",
+        intVal: 33.0,
+        ctrlVal: 24.2,
+        effectStat: "RR 1.37 (95% CI 1.04–1.81), p = 0.03",
+        sichInt: 3.0,
+        sichCtrl: 0.8,
+        mortInt: 13.3,
+        mortCtrl: 13.1,
+        higherIsBetter: true
+      },
+      pearl: "Contrast directly with TIMELESS! When mechanical thrombectomy is NOT washing out the clot 20 minutes later, late-window IV TNK's true biological efficacy shines (NNT ≈ 11 for mRS 0–1).",
+      pitfall: "Requires automated perfusion mismatch (core <70 mL, mismatch ratio ≥1.8, mismatch volume ≥15 mL). Does NOT justify skipping transfer if timely EVT IS accessible.",
+      socraticPrompt: "If your rural spoke hospital gets grounded by a blizzard with an M1 wake-up stroke and favorable CTP, what trial justifies giving IV TNK at hour 11?"
+    },
+    {
+      id: "timeless",
+      name: "TIMELESS",
+      year: 2024,
+      journal: "NEJM 2024",
+      category: "tnk-ivt",
+      verdict: "neutral",
+      verdictLabel: "Neutral • Reassuring Safety",
+      n: 458,
+      window: "4.5 – 24 hours",
+      headline: "Late-window IV TNK before planned EVT was safe, though neutral on overall 90-day mRS shift.",
+      pico: {
+        p: "ICA, M1, or M2 occlusion at 4.5–24h with CTP/MRI penumbral tissue, mostly at EVT-capable centers (~77% underwent rapid EVT).",
+        i: "IV Tenecteplase 0.25 mg/kg prior to planned EVT.",
+        c: "Placebo prior to planned EVT.",
+        o: "Ordinal shift in 90-day mRS."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 46.0,
+        ctrlVal: 42.4,
+        effectStat: "acOR 1.13 (95% CI 0.82–1.57), p = 0.45",
+        sichInt: 3.2,
+        sichCtrl: 2.3,
+        mortInt: 19.7,
+        mortCtrl: 18.2,
+        higherIsBetter: true
+      },
+      pearl: "Median TNK-to-arterial-puncture time was just ~15 minutes! TNK didn't have time to work before the stent retriever pulled the clot—yet crucially, late TNK did NOT increase sICH (3.2% vs 2.3%), and M1 subgroup showed promising recanalization.",
+      pitfall: "Don't misread TIMELESS as 'TNK doesn't work after 4.5h'—pair it with TRACE-III and OPTION to understand how fast EVT masks IV lytic effect.",
+      socraticPrompt: "Why did a 15-minute drug-to-puncture interval make it nearly impossible for TIMELESS to show a massive primary endpoint separation?"
+    },
+    {
+      id: "option",
+      name: "OPTION",
+      year: 2026,
+      journal: "JAMA 2026",
+      category: "tnk-ivt",
+      verdict: "positive",
+      verdictLabel: "Positive • Non-LVO Late IVT",
+      n: 566,
+      window: "4.5 – 24 hours",
+      headline: "IV Tenecteplase improves 90-day excellent recovery in late-window non-LVO stroke with CTP penumbra.",
+      pico: {
+        p: "Acute ischemic stroke at 4.5–24h WITHOUT large-vessel occlusion (non-LVO / MeVO) demonstrating salvageable tissue on CT perfusion.",
+        i: "IV Tenecteplase 0.25 mg/kg.",
+        c: "Standard non-thrombolytic medical care.",
+        o: "90-day excellent functional outcome (mRS 0–1)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–1 (Excellent Outcome)",
+        intVal: 43.6,
+        ctrlVal: 34.2,
+        effectStat: "aRR 1.32 (95% CI 1.08–1.61), p = 0.007",
+        sichInt: 2.8,
+        sichCtrl: 0.0,
+        mortInt: 5.0,
+        mortCtrl: 4.2,
+        higherIsBetter: true
+      },
+      pearl: "Fills a massive clinical gap! Since ESCAPE-MeVO & DISTAL showed routine distal EVT doesn't help MeVOs, OPTION gives us an evidence-based reperfusion therapy (IV TNK) for late-presenting MeVO/non-LVO patients with CTP mismatch.",
+      pitfall: "Trade-off alert: sICH within 36h was 2.8% vs 0% (p=0.004), and mRS 0–2 (63% vs 55%) did not hit statistical significance. Confirm disabling deficit and clean CTP mismatch.",
+      socraticPrompt: "How do ESCAPE-MeVO (2025) and OPTION (2026) together reshape how you treat a wake-up M3 aphasia with a clear CTP penumbra?"
+    },
+    {
+      id: "tempo-2",
+      name: "TEMPO-2",
+      year: 2024,
+      journal: "Lancet 2024",
+      category: "tnk-ivt",
+      verdict: "negative",
+      verdictLabel: "Negative • Harm Signal",
+      n: 886,
+      window: "< 12 hours",
+      headline: "IV Tenecteplase fails—and increases bleeding/death—in minor stroke (NIHSS 0–5) even with proven intracranial occlusion.",
+      pico: {
+        p: "Minor ischemic stroke (NIHSS 0–5, non-disabling) within 12h WITH confirmed intracranial arterial occlusion or focal perfusion lesion.",
+        i: "IV Tenecteplase 0.25 mg/kg.",
+        c: "Standard non-thrombolytic antiplatelet care (typically DAPT).",
+        o: "Responder outcome (return to baseline mRS at 90 days)."
+      },
+      metrics: {
+        primaryLabel: "Return to Baseline mRS at 90d",
+        intVal: 72.0,
+        ctrlVal: 75.0,
+        effectStat: "RR 0.96 (95% CI 0.88–1.04), stopped early for futility",
+        sichInt: 2.0,
+        sichCtrl: 0.4,
+        mortInt: 4.6,
+        mortCtrl: 1.0,
+        higherIsBetter: true
+      },
+      pearl: "Clinicians used to think: 'PRISMS/ARAMIS showed DAPT beats tPA in minor stroke, EXCEPT if CTA shows a vessel occlusion!' TEMPO-2 crushed that exception: even with a visible clot, non-disabling NIHSS 0–5 patients fared better on antiplatelets than TNK.",
+      pitfall: "Applies to NON-DISABLING minor deficits. Truly disabling low-NIHSS deficits (e.g., isolated severe aphasia or hemianopia preventing livelihood) remain individualized.",
+      socraticPrompt: "A resident wants to push TNK for an NIHSS 2 facial droop because CTA shows a distal M2 occlusion. Which trial stops them?"
+    },
+    {
+      id: "angel-tnk",
+      name: "ANGEL-TNK",
+      year: 2025,
+      journal: "JAMA 2025",
+      category: "ia-lytics",
+      verdict: "positive",
+      verdictLabel: "Positive • Micro-Reperfusion",
+      n: 255,
+      window: "4.5 – 24 hours (Post-EVT)",
+      headline: "Adjunct intra-arterial TNK immediately after successful EVT boosts 90-day disability-free recovery.",
+      pico: {
+        p: "Anterior LVO at 4.5–24h achieving successful angiographic recanalization (eTICI 2b50–3) after mechanical thrombectomy.",
+        i: "Intra-arterial Tenecteplase (0.125 mg/kg infused proximal to target territory over 15 min).",
+        c: "Standard post-EVT medical care alone.",
+        o: "90-day excellent functional outcome (mRS 0–1)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–1 (Excellent Outcome)",
+        intVal: 40.5,
+        ctrlVal: 26.4,
+        effectStat: "RR 1.44 (95% CI 1.06–1.95), p = 0.02",
+        sichInt: 5.6,
+        sichCtrl: 6.2,
+        mortInt: 21.4,
+        mortCtrl: 21.7,
+        higherIsBetter: true
+      },
+      pearl: "Solves the 'angiographic illusion': TICI 3 on macro-angiography still leaves microthrombi plugging cortical capillaries ('no-reflow'). Low-dose IA TNK lyses distal microemboli without raising sICH!",
+      pitfall: "Patients had NOT received prior IV thrombolysis (enrolled 4.5–24h). Do not extrapolate full-dose IA TNK on top of recent systemic IV lytics without protocol check.",
+      socraticPrompt: "Why do up to half of patients with 'perfect' TICI 3 recanalization still remain disabled at 90 days, and how does ANGEL-TNK target that mechanism?"
+    },
+    {
+      id: "choice-2",
+      name: "CHOICE-2",
+      year: 2026,
+      journal: "ISC 2026 (Phase III)",
+      category: "ia-lytics",
+      verdict: "positive",
+      verdictLabel: "Positive • Phase III IA Alteplase",
+      n: 440,
+      window: "< 24 hours (Post-EVT)",
+      headline: "Phase III confirmation: Intra-arterial alteplase after successful EVT cuts microvascular hypoperfusion and raises mRS 0–1 by 15%.",
+      pico: {
+        p: "LVO ischemic stroke achieving successful mechanical thrombectomy (eTICI 2b50–3) within 24h.",
+        i: "EVT + adjunct intra-arterial alteplase infusion.",
+        c: "EVT alone.",
+        o: "90-day excellent neurological outcome (mRS 0–1) and microvascular perfusion."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–1 (Excellent Outcome)",
+        intVal: 57.5,
+        ctrlVal: 42.5,
+        effectStat: "+15.0% absolute gain (NNT ≈ 7), significant at ISC 2026",
+        sichInt: 3.8,
+        sichCtrl: 3.4,
+        mortInt: 12.1,
+        mortCtrl: 13.6,
+        higherIsBetter: true
+      },
+      pearl: "Confirms the Phase IIb CHOICE hypothesis at Phase III scale (N=440): chemical optimization of cerebral embolectomy clears capillary microthrombi and reduces infarct expansion hidden from standard DSA.",
+      pitfall: "Requires confirmed macro-reperfusion (eTICI ≥2b50) without intraprocedural contrast extravasation or perforation before infusing IA lytic.",
+      socraticPrompt: "What distinguishes 'rescue IA thrombolysis' for a failed TICI 1 thrombectomy from the CHOICE-2 / ANGEL-TNK paradigm?"
+    },
+    {
+      id: "select2",
+      name: "SELECT2",
+      year: 2023,
+      journal: "NEJM 2023",
+      category: "large-core",
+      verdict: "positive",
+      verdictLabel: "Positive • Landmark Large Core",
+      n: 352,
+      window: "< 24 hours",
+      headline: "EVT nearly triples functional independence in large ischemic cores (ASPECTS 3–5 or core ≥50 mL).",
+      pico: {
+        p: "ICA or M1 occlusion <24h with large ischemic core (NCCT ASPECTS 3–5 OR CTP/MRI core ≥50 mL).",
+        i: "EVT + medical care.",
+        c: "Medical care alone.",
+        o: "Ordinal shift in 90-day mRS."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 20.3,
+        ctrlVal: 7.0,
+        effectStat: "Gen OR 1.51 (95% CI 1.20–1.89), p < 0.001",
+        sichInt: 0.6,
+        sichCtrl: 1.1,
+        mortInt: 38.4,
+        mortCtrl: 41.5,
+        higherIsBetter: true
+      },
+      pearl: "Independent ambulation (mRS 0–3) doubled from 18.7% to 37.9% (NNT ≈ 5 to walk independently!), and 1-year follow-up showed durable gains.",
+      pitfall: "Expect ~20% rates of early neurological worsening from cerebral edema in large cores—counsel families realistically: the goal is often mRS 0–3 (walking/home) rather than mRS 0.",
+      socraticPrompt: "Why is mRS 0–3 (independent ambulation) often a more clinically meaningful secondary discussion point with families in large-core strokes than mRS 0–1?"
+    },
+    {
+      id: "angel-aspect",
+      name: "ANGEL-ASPECT",
+      year: 2023,
+      journal: "NEJM 2023",
+      category: "large-core",
+      verdict: "positive",
+      verdictLabel: "Positive • Large Core <24h",
+      n: 455,
+      window: "< 24 hours",
+      headline: "EVT improves 90-day disability across ASPECTS 3–5 (and ASPECTS 0–2 w/ core 70–100 mL).",
+      pico: {
+        p: "Anterior LVO <24h with NCCT ASPECTS 3–5 or core volume 70–100 mL.",
+        i: "EVT + medical management.",
+        c: "Medical management alone.",
+        o: "Ordinal shift in 90-day mRS."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 30.0,
+        ctrlVal: 11.6,
+        effectStat: "Gen OR 1.37 (95% CI 1.11–1.69), p = 0.004",
+        sichInt: 6.1,
+        sichCtrl: 2.7,
+        mortInt: 21.7,
+        mortCtrl: 20.0,
+        higherIsBetter: true
+      },
+      pearl: "Stopped early for efficacy alongside SELECT2—cementing Class I Level A guideline status for large-core thrombectomy worldwide.",
+      pitfall: "Higher symptomatic (6.1% vs 2.7%) and any ICH (49.1% vs 17.3%) plus more decompressive hemicraniectomies—tight post-EVT BP and neuro-ICU edema watch are mandatory.",
+      socraticPrompt: "After a successful TICI 3 thrombectomy in an ASPECTS 3 patient, why do you avoid permissive hypertension up to 180–220 mmHg?"
+    },
+    {
+      id: "tension",
+      name: "TENSION",
+      year: 2023,
+      journal: "Lancet 2023",
+      category: "large-core",
+      verdict: "positive",
+      verdictLabel: "Positive • No CTP Needed!",
+      n: 253,
+      window: "< 12 hours",
+      headline: "Simple NCCT/MRI ASPECTS 3–5 alone (no perfusion imaging!) selects large-core patients who gain independence AND survival from EVT.",
+      pico: {
+        p: "Anterior LVO within 12h with established large infarct (ASPECTS 3–5 on routine NCCT [82%] or DWI) without mandatory CTP.",
+        i: "EVT + best medical treatment.",
+        c: "Best medical treatment alone.",
+        o: "Ordinal shift in 90-day mRS."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 17.0,
+        ctrlVal: 2.0,
+        effectStat: "acOR 2.58 (95% CI 1.60–4.15), p = 0.0001",
+        sichInt: 5.0,
+        sichCtrl: 5.0,
+        mortInt: 40.0,
+        mortCtrl: 51.0,
+        higherIsBetter: true
+      },
+      pearl: "Pragmatic game-changer: you do NOT need CT perfusion software to justify thrombectomy for an ASPECTS 3–5 M1 occlusion within 12 hours—and EVT cut 90-day mortality by 11% absolute!",
+      pitfall: "Applies up to 12 hours; between 12 and 24 hours, many centers still check mismatch/clinical-core discrepancy.",
+      socraticPrompt: "A community hospital sends an M1 occlusion at 7 hours with NCCT + CTA only (ASPECTS 4); CTP scanner is broken. Do you repeat CTP at your hub before angio?"
+    },
+    {
+      id: "laste",
+      name: "LASTE",
+      year: 2024,
+      journal: "NEJM 2024",
+      category: "large-core",
+      verdict: "positive",
+      verdictLabel: "Positive • Even ASPECTS 0–2!",
+      n: 333,
+      window: "< 6.5 hours",
+      headline: "Unrestricted core EVT (ASPECTS 0–5, 56% ASPECTS 0–2!) slashes mortality by nearly 20% and improves recovery.",
+      pico: {
+        p: "Proximal ICA or M1 occlusion <6.5h with unrestricted large infarct (ASPECTS 0–5; >80% selected by acute MRI; 55.9% had ASPECTS 0–2).",
+        i: "EVT + medical care.",
+        c: "Medical care alone.",
+        o: "Ordinal shift in 90-day mRS."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–3 (Independent Ambulation)",
+        intVal: 33.5,
+        ctrlVal: 12.2,
+        effectStat: "Gen OR 1.63 (95% CI 1.29–2.06), p < 0.001 • Mortality 36.1% vs 55.5%",
+        sichInt: 9.6,
+        sichCtrl: 5.7,
+        mortInt: 36.1,
+        mortCtrl: 55.5,
+        higherIsBetter: true
+      },
+      pearl: "Shattered the 'ASPECTS 0–2 ceiling': in the early <6.5h window (where DWI/CT changes often reflect reversible cytotoxic edema or patchy islands), EVT saved 1 life for every ~5 patients treated!",
+      pitfall: "Enrolled within 6.5h (or negative FLAIR wake-up) and excluded >80yo with ASPECTS 0–3 initially; don't extrapolate ASPECTS 0–1 to a frail 22-hour-old well-demarcated hypodense infarct.",
+      socraticPrompt: "Why can an MRI DWI ASPECTS of 1 at 3 hours after onset behave completely differently biologically than an NCCT ASPECTS of 1 at 20 hours?"
+    },
+    {
+      id: "tesla",
+      name: "TESLA",
+      year: 2024,
+      journal: "JAMA 2024 (1y: 2025)",
+      category: "large-core",
+      verdict: "neutral",
+      verdictLabel: "Narrow Miss 90d • Positive at 1 Yr",
+      n: 300,
+      window: "< 24 hours",
+      headline: "NCCT-selected ASPECTS 2–5 narrowly missed strict 90d Bayesian cutoff, then proved significant recovery benefit at 1 year.",
+      pico: {
+        p: "Anterior LVO <24h with NCCT ASPECTS 2–5 (purely non-contrast CT selection across US centers).",
+        i: "EVT + medical management.",
+        c: "Medical management alone.",
+        o: "90-day utility-weighted mRS (Bayesian posterior probability >0.975)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–3 (Independent Ambulation)",
+        intVal: 29.8,
+        ctrlVal: 19.9,
+        effectStat: "90d Bayesian prob 0.957 (cutoff 0.975); 1-year follow-up statistically positive",
+        sichInt: 4.0,
+        sichCtrl: 1.3,
+        mortInt: 35.3,
+        mortCtrl: 33.3,
+        higherIsBetter: true
+      },
+      pearl: "Crucial methodological lesson: large-core brains recover slowly! Measuring final outcome solely at 90 days underestimates EVT benefit, which continued diverging strongly through 12 months.",
+      pitfall: "Late-window (6–24h) NCCT ASPECTS 2–3 with frank dark hypodensity contributed to attenuated early gains compared to LASTE's <6.5h cohort.",
+      socraticPrompt: "What did TESLA's 90-day vs 1-year results teach trialists about when to measure primary endpoints in severe brain injury?"
+    },
+    {
+      id: "escape-mevo",
+      name: "ESCAPE-MeVO",
+      year: 2025,
+      journal: "NEJM 2025 (ISC 2025)",
+      category: "mevo",
+      verdict: "negative",
+      verdictLabel: "Negative • Higher Mortality",
+      n: 530,
+      window: "< 12 hours",
+      headline: "Routine EVT for medium-vessel occlusions (M2/M3, A2/A3, P2/P3) did NOT improve mRS 0–1 and increased 90-day mortality.",
+      pico: {
+        p: "Acute ischemic stroke <12h from primary medium-vessel occlusion (distal/non-dominant M2, M3, A2/A3, P2/P3) with favorable baseline imaging.",
+        i: "EVT + usual care (including IV thrombolysis if eligible).",
+        c: "Usual medical care alone (~60% received IVT).",
+        o: "90-day excellent outcome (mRS 0–1)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–1 (Excellent Outcome)",
+        intVal: 41.6,
+        ctrlVal: 43.1,
+        effectStat: "aRR 0.95 (95% CI 0.79–1.15), p = 0.61 • Mortality HR 1.82",
+        sichInt: 5.4,
+        sichCtrl: 2.2,
+        mortInt: 13.3,
+        mortCtrl: 8.4,
+        higherIsBetter: true
+      },
+      pearl: "Landmark wake-up call: extrapolating proximal LVO habits into tortuous, thin-walled 1.5 mm cortical branches caused perforations/SAH/sICH and pneumonia/procedural delays that wiped out recanalization gains.",
+      pitfall: "Do NOT confuse dominant proximal M2 occlusions (which behave like M1s and were largely treated outside MeVO equipoise) with distal/non-dominant M2 and M3 branches!",
+      socraticPrompt: "An interventionalist says 'I see an M3 branch clot on CTA—let's grab it!' How do you cite ESCAPE-MeVO's efficacy AND safety numbers?"
+    },
+    {
+      id: "distal",
+      name: "DISTAL",
+      year: 2025,
+      journal: "NEJM 2025 (ISC 2025)",
+      category: "mevo",
+      verdict: "neutral",
+      verdictLabel: "Neutral • No EVT Benefit",
+      n: 543,
+      window: "< 24 hours",
+      headline: "Pragmatic international RCT confirms EVT + BMT offers zero disability reduction over best medical therapy in distal/medium occlusions.",
+      pico: {
+        p: "Isolated medium or distal vessel occlusion (co-/non-dominant M2, M3, M4, A1–A3, P1–P3) within 24h.",
+        i: "Endovascular therapy + best medical treatment.",
+        c: "Best medical treatment alone.",
+        o: "90-day mRS ordinal shift."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 56.5,
+        ctrlVal: 58.2,
+        effectStat: "Common OR 0.90 (95% CI 0.67–1.22), p = 0.50",
+        sichInt: 5.9,
+        sichCtrl: 2.6,
+        mortInt: 15.5,
+        mortCtrl: 14.0,
+        higherIsBetter: true
+      },
+      pearl: "Even with modern mini-stent retrievers and distal aspiration catheters, ~43% of MeVO patients had disability or death in BOTH arms—highlighting that 'medium' vessel strokes are NOT benign, yet current mechanical devices aren't the answer.",
+      pitfall: "IV thrombolysis works substantially better on smaller distal clots than bulky ICA terminus clots—so prioritize ultra-fast IV TNK!",
+      socraticPrompt: "Why is intravenous tenecteplase biologically much better suited to recanalize an M3 clot than an ICA-terminus T-occlusion?"
+    },
+    {
+      id: "discount",
+      name: "DISCOUNT",
+      year: 2025,
+      journal: "ISC 2025",
+      category: "mevo",
+      verdict: "negative",
+      verdictLabel: "Stopped Early • Futility & sICH",
+      n: 163,
+      window: "< 6 hours ( up to 24h w/ MRI )",
+      headline: "French distal thrombectomy RCT halted early after sICH nearly quadrupled with numerically worse functional independence.",
+      pico: {
+        p: "Distal arterial occlusions (distal M2, M3, A2/A3, P2/P3) across French stroke centers.",
+        i: "Mechanical thrombectomy + best medical therapy.",
+        c: "Best medical therapy alone.",
+        o: "90-day good outcome (mRS 0–2)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Good Functional Outcome)",
+        intVal: 60.0,
+        ctrlVal: 68.0,
+        effectStat: "Stopped early for futility & safety (sICH ~11% vs 3%)",
+        sichInt: 11.0,
+        sichCtrl: 3.0,
+        mortInt: 9.2,
+        mortCtrl: 6.1,
+        higherIsBetter: true
+      },
+      pearl: "Completes the unanimous 2025 MeVO hat-trick (ESCAPE-MeVO + DISTAL + DISCOUNT): zero positive trials, consistent hemorrhagic hazard.",
+      pitfall: "Selective rescue EVT may still be discussed in rare deteriorating proximal co-dominant M2 cases ineligible for IV lytics, never as a reflex pathway.",
+      socraticPrompt: "Why did observational single-arm registries before 2025 make MeVO thrombectomy look so promising compared to ESCAPE-MeVO, DISTAL, and DISCOUNT?"
+    },
+    {
+      id: "enrich",
+      name: "ENRICH",
+      year: 2024,
+      journal: "NEJM 2024",
+      category: "ich-bp",
+      verdict: "positive",
+      verdictLabel: "Positive • 1st Surgical ICH Win!",
+      n: 300,
+      window: "< 24 hours",
+      headline: "Early (<24h) Minimally Invasive Parafascicular Surgery (MIPS) improves 180-day functional outcomes in LOBAR intracerebral hemorrhage.",
+      pico: {
+        p: "Acute spontaneous supratentorial ICH (volume 30–80 mL, GCS 5–14) within 24 hours of LKW (adaptive enrichment dropped basal ganglia early).",
+        i: "Minimally invasive trans-sulcal parafascicular evacuation (MIPS) + guideline care.",
+        c: "Guideline medical management alone.",
+        o: "180-day utility-weighted mRS (UW-mRS)."
+      },
+      metrics: {
+        primaryLabel: "180d Utility-Weighted mRS (×100 scale)",
+        intVal: 45.8,
+        ctrlVal: 37.4,
+        effectStat: "Diff +0.084 UW-mRS (Bayesian post prob 0.981) • Lobar diff +0.127!",
+        sichInt: 3.3,
+        sichCtrl: 4.0,
+        mortInt: 18.0,
+        mortCtrl: 21.7,
+        higherIsBetter: true
+      },
+      pearl: "After decades of neutral surgical ICH trials (STICH I/II, MISTIE III), ENRICH succeeded through 3 keys: (1) <24h early evacuation, (2) high hematoma clearance (~88% evacuated), and (3) adaptive enrichment isolating LOBAR bleeds (~70% of final cohort) where trans-sulcal access spares deep white matter.",
+      pitfall: "Did NOT benefit anterior basal ganglia hemorrhages (enrollment stopped early for futility in deep bleeds).",
+      socraticPrompt: "What 3 design differences allowed ENRICH to succeed where STICH I, STICH II, and MISTIE III fell short?"
+    },
+    {
+      id: "interact3",
+      name: "INTERACT3",
+      year: 2023,
+      journal: "Lancet 2023",
+      category: "ich-bp",
+      verdict: "positive",
+      verdictLabel: "Positive • Care Bundle Saves Lives",
+      n: 7036,
+      window: "< 6 hours",
+      headline: "Goal-directed <1h physiological care bundle (SBP <140, glucose, temp, OAC reversal) cuts disability and death in acute ICH.",
+      pico: {
+        p: "Acute spontaneous ICH presenting within 6 hours across 121 hospitals (stepped-wedge cluster RCT).",
+        i: "Care Bundle within 1h: SBP 130–140 mmHg, glucose 6.1–7.8 mmol/L (non-DM) / 7.8–10.0 (DM), temp ≤37.5°C, rapid warfarin reversal.",
+        c: "Usual hospital care.",
+        o: "6-month mRS ordinal shift toward lower disability."
+      },
+      metrics: {
+        primaryLabel: "6-Month Favorable Shift / Survival Rate",
+        intVal: 85.9,
+        ctrlVal: 83.0,
+        effectStat: "cOR 0.86 for poor mRS (95% CI 0.76–0.97), p = 0.015 • NNT ≈ 35",
+        sichInt: 0.0,
+        sichCtrl: 0.0,
+        mortInt: 14.1,
+        mortCtrl: 17.0,
+        higherIsBetter: true
+      },
+      pearl: "Gave ICH its own 'Door-to-Bundle' metric! Treating ICH with the same stopwatch urgency as Code Stroke AIS (hitting SBP <140 within 60 min + fever/sugar/reversal) significantly improved survival and functional recovery.",
+      pitfall: "Avoid dropping SBP <130 mmHg rapidly in massive ICH or chronic severe hypertension to prevent acute kidney injury or perihematomal ischemia.",
+      socraticPrompt: "Name all 4 components of the INTERACT3 hyperacute ICH bundle that your ED resident should order simultaneously."
+    },
+    {
+      id: "interact4",
+      name: "INTERACT4",
+      year: 2024,
+      journal: "NEJM 2024",
+      category: "ich-bp",
+      verdict: "neutral",
+      verdictLabel: "Bidirectional! Helps ICH • Harms AIS",
+      n: 2404,
+      window: "< 2 hours (Prehospital Ambulance)",
+      headline: "Ambulance BP lowering (SBP 130–140) in undifferentiated stroke was neutral overall—because it HELPED ICH (OR 0.75) and HARMED AIS (OR 1.30)!",
+      pico: {
+        p: "Prehospital ambulance patients <2h from sudden motor-deficit suspected stroke with SBP ≥150 mmHg BEFORE brain imaging (46.5% turned out to have ICH!).",
+        i: "Immediate ambulance IV urapidil targeting SBP 130–140 mmHg within 30 min.",
+        c: "Usual prehospital BP management (treat only if ≥220/110).",
+        o: "90-day mRS ordinal shift (higher OR = worse outcome)."
+      },
+      metrics: {
+        primaryLabel: "ICH Subgroup Benefit vs AIS Harm (mRS 0–2 in ICH shown)",
+        intVal: 46.2,
+        ctrlVal: 38.7,
+        effectStat: "Overall OR 1.00 • ICH Subgroup OR 0.75 (Benefit!) vs Ischemic Subgroup OR 1.30 (Harm!)",
+        sichInt: 0.0,
+        sichCtrl: 0.0,
+        mortInt: 19.6,
+        mortCtrl: 20.1,
+        higherIsBetter: true
+      },
+      pearl: "One of the most important physiology proofs in stroke history: penumbral collateral flow in AIS depends on systemic BP (dropping SBP starves penumbra -> OR 1.30 worse!), whereas ultra-early BP control in <2h ICH halts active bleeding (OR 0.75 better!). NEVER lower BP aggressively in the ambulance unless a Mobile Stroke Unit CT confirms ICH!",
+      pitfall: "Overall OR 1.00 only happened because Chinese cohort had ~46% ICH; in Western EMS (~15% ICH / 85% AIS), blind ambulance BP lowering would cause net population HARM.",
+      socraticPrompt: "Why would repeating INTERACT4 in a North American EMS system (where 85% of code strokes are ischemic) likely have been stopped early for net patient harm?"
+    },
+    {
+      id: "annexa-i",
+      name: "ANNEXA-I",
+      year: 2024,
+      journal: "NEJM 2024",
+      category: "ich-bp",
+      verdict: "positive",
+      verdictLabel: "Hemostatic Win • Thrombotic Trade-off",
+      n: 530,
+      window: "< 6 hours (FXa dose <15h)",
+      headline: "Andexanet alfa reduced hematoma expansion vs usual care (mostly 4F-PCC) in Factor Xa ICH, but doubled thrombotic events with no 30d mRS gain.",
+      pico: {
+        p: "Acute ICH within 6h of symptom onset and <15h from last oral Factor Xa inhibitor dose (apixaban, rivaroxaban, edoxaban).",
+        i: "Andexanet alfa bolus + 2-hour infusion.",
+        c: "Usual care (~85.5% received 4-factor PCC).",
+        o: "Hemostatic efficacy at 12h (≤35% hematoma growth, <7 point NIHSS rise, no rescue therapy)."
+      },
+      metrics: {
+        primaryLabel: "12-Hour Hemostatic Efficacy (%)",
+        intVal: 67.0,
+        ctrlVal: 53.1,
+        effectStat: "+13.4% adjusted diff (p = 0.003) • Thrombotic events 10.3% vs 5.6% (p = 0.048)",
+        sichInt: 0.0,
+        sichCtrl: 0.0,
+        mortInt: 27.8,
+        mortCtrl: 25.5,
+        higherIsBetter: true
+      },
+      pearl: "Classic boards/ICU nuance: Andexanet beats PCC on radiographic hemostasis (NNT ≈ 7), BUT triggers rebound thrombin generation (ischemic stroke 6.5% vs 1.5%; NNH ≈ 21 for thrombosis) and did NOT improve 30-day mRS or mortality. Note: FASTEST (ISC 2026) similarly showed rFVIIa <2h slowed spontaneous ICH growth without improving 180d mRS 0–2 (46% vs 45%).",
+      pitfall: "Weigh baseline thrombotic risk (recent MI/PE, mechanical valve/high-CHADS2VASc) and restart prophylaxis promptly once hemostasis is stable.",
+      socraticPrompt: "Why did shrinking hematoma expansion in both ANNEXA-I and FASTEST (2026) fail to translate into clean 30-to-180-day mRS disability gains?"
+    },
+    {
+      id: "oceanic-stroke",
+      name: "OCEANIC-STROKE",
+      year: 2026,
+      journal: "ISC 2026 (Phase III)",
+      category: "prevention",
+      verdict: "positive",
+      verdictLabel: "Positive • Factor XIa Breakthrough",
+      n: 12327,
+      window: "< 72 hours of AIS / High-Risk TIA",
+      headline: "Oral Factor XIa inhibitor asundexian + antiplatelet started <72h cuts recurrent ischemic stroke by 26% WITHOUT increasing major bleeding.",
+      pico: {
+        p: "Acute non-cardioembolic ischemic stroke or high-risk TIA randomized within 72 hours across >12,300 patients globally.",
+        i: "Asundexian 50 mg PO daily (Factor XIa inhibitor) + standard antiplatelet therapy (SAPT or DAPT).",
+        c: "Placebo + standard antiplatelet therapy.",
+        o: "Time to recurrent ischemic stroke; ISTH major bleeding."
+      },
+      metrics: {
+        primaryLabel: "Freedom from Recurrent AIS (% Event-Free Shown)",
+        intVal: 93.8,
+        ctrlVal: 91.6,
+        effectStat: "Recurrent AIS 6.2% vs 8.4% (HR 0.74, 26% RRR) • No excess major bleeding!",
+        sichInt: 0.3,
+        sichCtrl: 0.3,
+        mortInt: 3.1,
+        mortCtrl: 3.5,
+        higherIsBetter: true
+      },
+      pearl: "Uncouples pathological thrombosis (intrinsic Factor XI amplification) from physiological hemostasis (extrinsic Tissue Factor/VIIa plug)—solving the century-old 'more antithrombotic = more brain bleed' ceiling in non-cardioembolic stroke!",
+      pitfall: "Remember OCEANIC-AF failed at 50 mg against apixaban in atrial fibrillation—Factor XIa inhibition shines specifically AS AN ADD-ON in non-cardioembolic atherosclerotic/small-vessel/cryptogenic AIS, NOT as monotherapy replacement for DOACs in AFib!",
+      socraticPrompt: "Why did asundexian 50 mg fail against apixaban in atrial fibrillation (OCEANIC-AF) yet triumph in non-cardioembolic stroke on top of antiplatelets (OCEANIC-STROKE)?"
+    }
+  ],
+
+  cases: [
+    {
+      id: "case-1",
+      title: "Case 1: The 'Too Much Dark Brain' Pager",
+      difficulty: "PGY-2 Core",
+      tag: "Large-Core EVT",
+      pager: "02:14 AM • CODE STROKE ED BAY 1 • 63M sudden left hemiplegia, gaze preference & neglect",
+      vitals: { lkw: "4.0 hours ago", nihss: "19", bp: "168/92 mmHg", meds: "Amlodipine only" },
+      imagingType: "large-core",
+      imagingSummary: "NCCT: Early hypoattenuation across right insula, lentiform, M1, M2, M4, M5, M6, caudate -> ASPECTS = 2. CTA: Right proximal M1 MCA occlusion. No CTP performed yet.",
+      stages: [
+        {
+          prompt: "The interventional fellow glances at the CT and hesitates: 'ASPECTS is 2—historically we stop at ASPECTS 6, or maybe 3. Should we cancel angio and admit for medical management + osmotherapy watch?' What is your evidence-based call?",
+          options: [
+            {
+              label: "Cancel EVT; ASPECTS 0–2 has futile recanalization and unacceptable sICH mortality.",
+              correct: false,
+              feedback: "Outdated dogma! In LASTE (NEJM 2024), 55.9% of enrolled patients (<6.5h) had ASPECTS 0–2, and EVT slashed 90-day mortality from 55.5% down to 36.1% while nearly tripling independent ambulation (mRS 0–3: 33.5% vs 12.2%)."
+            },
+            {
+              label: "Give IV Tenecteplase (0.25 mg/kg if no NCCT frank hemorrhage/contraindications per protocol) AND proceed urgently to Mechanical Thrombectomy without delaying for CTP.",
+              correct: true,
+              feedback: "Spot on! Within 4.5h/6.5h, LASTE proved unrestricted ASPECTS 0–5 benefits dramatically from EVT (cutting mortality by ~20% absolute), TENSION proved you don't need CTP to delay groin puncture, and BRIDGE-TNK supports IV TNK bridging in <4.5h LVO when no lytic contraindication (like extensive frank hypodensity) precludes it."
+            },
+            {
+              label: "Hold everything to obtain CT Perfusion and MRI first; only proceed to EVT if core volume is strictly <50 mL.",
+              correct: false,
+              feedback: "Dangerous delay! SELECT2 specifically enrolled cores ≥50 mL, TENSION proved NCCT alone suffices without CTP, and LASTE required no core upper limit within 6.5 hours."
+            },
+            {
+              label: "Skip EVT, lower SBP aggressively to <130 mmHg immediately, and book prophylactic hemicraniectomy now.",
+              correct: false,
+              feedback: "Dropping SBP <130 before recanalization collapses collateral perfusion to surviving islands of tissue (INTERACT4 lesson!). Reperfuse first, then manage BP tightly post-EVT."
+            }
+          ],
+          linkedTrials: ["laste", "tension", "select2", "angel-aspect"]
+        }
+      ],
+      attendingNote: "Remind residents to set realistic family expectations before large-core EVT: NNT ≈ 5 for independent walking (mRS 0–3) and survival, NOT guaranteed mRS 0, and watch closely for malignant edema in the Neuro-ICU."
+    },
+    {
+      id: "case-2",
+      title: "Case 2: The Cortical Branch Temptation",
+      difficulty: "PGY-2 / PGY-3",
+      tag: "MeVO / Distal EVT",
+      pager: "10:40 AM • ED RESUS 4 • 71F sudden fluent aphasia & mild right hand clumsiness while gardening",
+      vitals: { lkw: "2.5 hours ago", nihss: "6 (disabling aphasia)", bp: "154/86 mmHg", meds: "Atorvastatin" },
+      imagingType: "mevo",
+      imagingSummary: "NCCT: ASPECTS 10, no bleed. CTA: Isolated left posterior division M3 cortical branch occlusion. CTP: 28 mL Tmax >6s wedge in posterior temporal lobe, 0 mL core.",
+      stages: [
+        {
+          prompt: "You push IV Tenecteplase 0.25 mg/kg at 2h 48m. Your eager junior resident says: 'Angio Room 2 is wide open! Let's take her straight up for distal microcatheter thrombectomy of that M3 branch!' What do the 2025 RCTs say?",
+          options: [
+            {
+              label: "Proceed to routine M3 thrombectomy—penumbral mismatch + disabling aphasia guarantees EVT superiority just like DAWN/DEFUSE-3.",
+              correct: false,
+              feedback: "Trap! Extrapolating proximal LVO trials to distal cortical vessels failed across ESCAPE-MeVO, DISTAL, and DISCOUNT (2025)."
+            },
+            {
+              label: "Treat with IV Tenecteplase + ICU monitoring; avoid routine M3 mechanical thrombectomy.",
+              correct: true,
+              feedback: "Exactly right! ESCAPE-MeVO (NEJM 2025), DISTAL (NEJM 2025), and DISCOUNT unanimously showed NO functional benefit from routine MeVO/DVO thrombectomy—and ESCAPE-MeVO showed higher sICH (5.4% vs 2.2%) and higher 90-day mortality (13.3% vs 8.4%). Meanwhile, IV TNK excels at lysing small distal clots!"
+            },
+            {
+              label: "Reverse IV TNK with cryoprecipitate so the neurointerventionalist can safely stent the M3 branch.",
+              correct: false,
+              feedback: "Never reverse indicated IV thrombolysis to attempt an unproven distal procedure!"
+            },
+            {
+              label: "Hold IV TNK too because NIHSS 6 in an M3 branch is a 'medium stroke' that resolves spontaneously.",
+              correct: false,
+              feedback: "No—disabling aphasia <4.5h is a Class I indication for IV thrombolysis, and ~43–45% of MeVO patients suffer persistent disability if untreated!"
+            }
+          ],
+          linkedTrials: ["escape-mevo", "distal", "discount"]
+        }
+      ],
+      attendingNote: "Make sure residents distinguish a dominant proximal M2 (often acts like an M1 territory) from non-dominant/distal M2 and M3/A3/P3 occlusions studied in ESCAPE-MeVO & DISTAL."
+    },
+    {
+      id: "case-3",
+      title: "Case 3: Grounded Helicopter at the Spoke",
+      difficulty: "PGY-3 / Fellow",
+      tag: "Extended-Window TNK",
+      pager: "06:50 AM • TELESTROKE CONSULT (Rural Spoke 190 miles away) • 68M wake-up right hemiparesis & aphasia",
+      vitals: { lkw: "10.5 hours ago (bedtime)", nihss: "14", bp: "162/88 mmHg", meds: "Metformin" },
+      imagingType: "penumbra",
+      imagingSummary: "NCCT: ASPECTS 9. CTA: Left M1 MCA occlusion. Automated CTP: Core 14 mL, Tmax >6s Penumbra 92 mL (Mismatch ratio 6.6).",
+      stages: [
+        {
+          prompt: "Severe freezing fog has grounded all air transport, and mountain highways are closed—ground transfer to your EVT hub will take >8 hours (effectively no timely EVT access). The spoke ED stocks Tenecteplase. What do you advise?",
+          options: [
+            {
+              label: "Do NOT give IV TNK; TIMELESS was neutral at 4.5–24h so thrombolysis never works after 4.5 hours.",
+              correct: false,
+              feedback: "Classic misinterpretation of TIMELESS! TIMELESS was neutral because 77% of patients got ultra-fast EVT ~15 min after TNK. When EVT is NOT accessible, TRACE-III directly applies!"
+            },
+            {
+              label: "Administer IV Tenecteplase 0.25 mg/kg now based on CTP penumbral mismatch while still arranging transfer when roads clear.",
+              correct: true,
+              feedback: "Bravo! TRACE-III (NEJM 2024) specifically tested 4.5–24h anterior LVO with perfusion mismatch WITHOUT EVT access and proved IV TNK boosted 90d mRS 0–1 from 24.2% to 33.0% (RR 1.37, p=0.03) with identical mortality (13.3% vs 13.1%)."
+            },
+            {
+              label: "Give dual antiplatelet loading (aspirin + clopidogrel) instead; late-window TNK triples mortality.",
+              correct: false,
+              feedback: "Incorrect—90d mortality in TRACE-III was virtually identical (13.3% vs 13.1%), while disability-free survival rose significantly."
+            },
+            {
+              label: "Give half-dose IV TNK (0.125 mg/kg) because the patient is past 4.5 hours.",
+              correct: false,
+              feedback: "TRACE-III, TIMELESS, and OPTION all validated the standard stroke dose of 0.25 mg/kg (max 25 mg) in the 4.5–24h window."
+            }
+          ],
+          linkedTrials: ["trace-3", "timeless", "option"]
+        },
+        {
+          prompt: "BONUS TWIST: Suppose the NEXT telestroke call is ALSO at 10 hours with a 55 mL CTP penumbra (0 mL core) and NIHSS 8—but CTA shows NO LVO (distal non-LVO branch). Can you still use CTP-guided IV TNK?",
+          options: [
+            {
+              label: "Yes—the OPTION trial (JAMA 2026) proved 4.5–24h IV TNK improves mRS 0–1 (43.6% vs 34.2%) in non-LVO stroke with CTP salvageable tissue.",
+              correct: true,
+              feedback: "Nailed the 2026 update! OPTION extended perfusion-guided 4.5–24h IV TNK to non-LVO stroke (mRS 0–1: 43.6% vs 34.2%, p=0.007), acknowledging a small sICH trade-off (2.8% vs 0%)."
+            },
+            {
+              label: "No—late-window thrombolysis only works on proximal ICA/M1 clots.",
+              correct: false,
+              feedback: "Actually the opposite biologically: fibrinolytics lyse smaller non-LVO clots even more readily, which OPTION (JAMA 2026) confirmed clinically!"
+            }
+          ],
+          linkedTrials: ["option", "escape-mevo"]
+        }
+      ],
+      attendingNote: "Use this 2-part case on rounds to connect TRACE-III (LVO without EVT), TIMELESS (LVO with fast EVT), and OPTION (Non-LVO with CTP penumbra) into one unified mental model!"
+    },
+    {
+      id: "case-4",
+      title: "Case 4: From Mothership Door to Capillary Bed",
+      difficulty: "PGY-3 / Neuro-IR",
+      tag: "Bridging & IA Lytics",
+      pager: "03:15 PM • MOTHERSHIP CSC • 59F witnessed collapse at work, global aphasia & R hemiplegia",
+      vitals: { lkw: "75 minutes ago", nihss: "17", bp: "148/84 mmHg", meds: "None" },
+      imagingType: "macro-micro",
+      imagingSummary: "NCCT: ASPECTS 9. CTA: Proximal Left M1 occlusion. Angio team is in-house and table can be ready in 22 minutes.",
+      stages: [
+        {
+          prompt: "Stage 1 (ED Bay): Because the angio suite is ready downstairs in 22 minutes, someone suggests skipping IV Tenecteplase so you 'don't increase groin/brain bleeding.' What does BRIDGE-TNK (NEJM 2025) say?",
+          options: [
+            {
+              label: "Give IV Tenecteplase 0.25 mg/kg bolus immediately en route to EVT (Bridging).",
+              correct: true,
+              feedback: "Correct! BRIDGE-TNK (NEJM 2025) directly randomized <4.5h LVO patients to IV TNK + EVT vs Direct EVT alone: bridging raised 90d functional independence (mRS 0–2: 52.9% vs 44.1%, p=0.04) with 6.1% pre-EVT reperfusion and no significant excess sICH!"
+            },
+            {
+              label: "Skip IV TNK and go Direct-to-EVT whenever door-to-puncture is under 45 minutes.",
+              correct: false,
+              feedback: "BRIDGE-TNK proved skipping IV TNK leaves nearly 9% absolute functional independence on the table!"
+            }
+          ],
+          linkedTrials: ["bridge-tnk"]
+        },
+        {
+          prompt: "Stage 2 (Different Patient in Angio Room 1): A 67M presented at 7 hours (so NO prior IV lytic given) with R M1 occlusion. After 1 stent-retriever pass, macro-DSA looks great (eTICI 2c), yet capillary blush is sluggish ('no-reflow'). What new 2025–2026 strategy targets this?",
+          options: [
+            {
+              label: "Perform 4 more distal microcatheter aspiration passes into M3/M4 branches to clear microemboli mechanically.",
+              correct: false,
+              feedback: "Whoa—chasing microthrombi mechanically in M3/M4 cortical vessels risks vessel perforation and sICH (ESCAPE-MeVO / DISCOUNT lesson)!"
+            },
+            {
+              label: "Adjunct low-dose intra-arterial thrombolysis (e.g., IA TNK per ANGEL-TNK or IA alteplase per CHOICE-2) after confirming eTICI ≥2b50 without extravasation.",
+              correct: true,
+              feedback: "Cutting-edge mastery! Both ANGEL-TNK (JAMA 2025: mRS 0–1 40.5% vs 26.4%) and Phase III CHOICE-2 (ISC 2026: mRS 0–1 57.5% vs 42.5%) demonstrated that post-EVT intra-arterial thrombolysis dissolves capillary microthrombi ('no-reflow') without raising sICH!"
+            },
+            {
+              label: "Start full-intensity IV unfractionated heparin bolus + infusion on the table.",
+              correct: false,
+              feedback: "MR CLEAN-MED proved periprocedural IV heparin/high-dose aspirin during EVT significantly increases sICH and worsens outcomes!"
+            }
+          ],
+          linkedTrials: ["angel-tnk", "choice-2"]
+        }
+      ],
+      attendingNote: "Highlight the contrast with MR CLEAN-MED: systemic antithrombotics (heparin/IV aspirin) during EVT harmed patients, whereas targeted post-recanalization IA fibrinolysis (ANGEL-TNK, CHOICE-2) improved mRS 0–1!"
+    },
+    {
+      id: "case-5",
+      title: "Case 5: The NIHSS 2 CTA Surprise",
+      difficulty: "PGY-1 / PGY-2",
+      tag: "Minor Stroke w/ Clot",
+      pager: "08:20 PM • ED STROKE FAST-TRACK • 73M mild slurred speech & slight left nasolabial flattening",
+      vitals: { lkw: "4.2 hours ago", nihss: "2 (mild dysarthria + facial droop; non-disabling)", bp: "158/86 mmHg", meds: "Lisinopril" },
+      imagingType: "minor-clot",
+      imagingSummary: "NCCT: Normal (ASPECTS 10). CTA: Focal distal right M2 branch occlusion with robust pial collaterals. Patient feels '95% normal' and can walk, write, and speak clearly.",
+      stages: [
+        {
+          prompt: "The ED resident mixes Tenecteplase: 'I know PRISMS & ARAMIS favored DAPT for minor non-disabling stroke, BUT look at the CTA—there's an intracranial M2 clot! Shouldn't we lyse every visible vessel occlusion?'",
+          options: [
+            {
+              label: "Yes—push IV Tenecteplase immediately; visible intracranial occlusion overrides non-disabling NIHSS.",
+              correct: false,
+              feedback: "That exact hypothesis was tested—and refuted—by TEMPO-2 (Lancet 2024)! TNK showed NO functional gain (72% vs 75% return to baseline) and increased sICH (2.0% vs 0.4%) and 90d mortality (4.6% vs 1.0%)."
+            },
+            {
+              label: "Withhold routine IV TNK; load Dual Antiplatelet Therapy (DAPT) and admit to Stroke Unit for Q1h neuro checks (with rescue plan if clinical deterioration occurs).",
+              correct: true,
+              feedback: "100% evidence-based! TEMPO-2 proved that in minor, truly non-disabling stroke (NIHSS 0–5), even WITH a confirmed intracranial occlusion on CTA, standard antiplatelet therapy beats routine IV TNK on safety without losing efficacy."
+            },
+            {
+              label: "Skip TNK and take him straight to mechanical thrombectomy for the distal M2 clot.",
+              correct: false,
+              feedback: "Double jeopardy: neither TEMPO-2 nor DISTAL/ESCAPE-MeVO supports invasive reperfusion for a non-disabling NIHSS 2 distal occlusion!"
+            }
+          ],
+          linkedTrials: ["tempo-2", "escape-mevo"]
+        }
+      ],
+      attendingNote: "Always stress bedside exam nuance: 'minor NIHSS' ≠ 'non-disabling.' Test gait, hand dexterity, visual fields, and reading—if truly non-disabling, TEMPO-2 says DAPT + vigilant monitoring beats TNK."
+    },
+    {
+      id: "case-6",
+      title: "Case 6: Ambulance Siren & The 52 mL Lobar Bleed",
+      difficulty: "All Levels • Must-Know",
+      tag: "ICH & Prehospital BP",
+      pager: "05:05 PM • EMS RADIO PATCH (12 min ETA, standard ambulance—no CT) • 65F acute left hemiplegia",
+      vitals: { lkw: "40 minutes ago", nihss: "16 (estimated)", bp: "198/106 mmHg", meds: "Hydrochlorothiazide" },
+      imagingType: "ich-lobar",
+      imagingSummary: "Stage 1: Prehospital undifferentiated stroke (no CT yet). Stage 2 (On ED Arrival): NCCT reveals 52 mL right parietal-occipital LOBAR intracerebral hemorrhage without IVH; GCS 11.",
+      stages: [
+        {
+          prompt: "Stage 1 (EMS Radio Call): Paramedics have IV labetalol/nicardipine in hand and ask: 'BP is 198/106—should we drop her SBP down to 135 mmHg right now in the rig in case this is a brain bleed?'",
+          options: [
+            {
+              label: "Yes—ultra-early prehospital BP lowering to 130–140 mmHg improves outcomes across all suspected strokes.",
+              correct: false,
+              feedback: "STOP! INTERACT4 (NEJM 2024) proved that while ambulance BP lowering helped ICH (OR 0.75), it HARMED acute ischemic stroke patients (OR 1.30) by collapsing collateral penumbral flow!"
+            },
+            {
+              label: "NO—hold aggressive BP lowering in the ambulance until ED CT differentiates ischemic vs hemorrhagic stroke (treat prehospital only if extreme >220/120).",
+              correct: true,
+              feedback: "Vital save! INTERACT4 demonstrated a dramatic bidirectional interaction: never aggressively lower BP in undifferentiated stroke before CT scan confirms ICH!"
+            }
+          ],
+          linkedTrials: ["interact4"]
+        },
+        {
+          prompt: "Stage 2 (ED CT confirms 52 mL superficial Right Parietal LOBAR ICH, GCS 11, onset 65 min ago): What combination represents the 2024–2026 gold standard?",
+          options: [
+            {
+              label: "Start the INTERACT3 <1h care bundle (target SBP 130–140, normoglycemia, temp ≤37.5°C) AND consult Neurosurgery urgently for <24h Minimally Invasive Parafascicular Surgery (MIPS).",
+              correct: true,
+              feedback: "Masterclass! INTERACT3 (Lancet 2023) established the rapid <1h physiological care bundle, and ENRICH (NEJM 2024) became the first positive surgical ICH RCT in history—driven specifically by 30–80 mL LOBAR hemorrhages evacuated within 24 hours!"
+            },
+            {
+              label: "Give empiric recombinant Factor VIIa (rFVIIa) as the primary curative therapy and avoid surgery based on STICH-II.",
+              correct: false,
+              feedback: "Outdated on both counts! ENRICH proved <24h MIPS improves 180-day functional outcomes in lobar ICH, whereas FASTEST (ISC 2026) showed ultra-early rFVIIa <2h was neutral on 180d mRS 0–2 (46% vs 45%) with thrombotic risk."
+            },
+            {
+              label: "Perform MIPS surgery ONLY if the bleed were in the deep anterior basal ganglia rather than lobar cortex.",
+              correct: false,
+              feedback: "Backwards! ENRICH benefited LOBAR ICH (+0.127 UW-mRS), whereas the anterior basal ganglia arm was stopped early for futility!"
+            }
+          ],
+          linkedTrials: ["enrich", "interact3", "interact4"]
+        }
+      ],
+      attendingNote: "This two-step scenario is the single highest-yield ICH sequence for incoming PGY-1/PGY-2 residents: hold BP drop in the rig (INTERACT4) -> slam the 1-hour bundle once CT shows blood (INTERACT3) -> call neurosurgery early for 30–80 mL lobar ICH (ENRICH)."
+    },
+    {
+      id: "case-7",
+      title: "Case 7: The Apixaban Reversal Dilemma",
+      difficulty: "PGY-3 / Neuro-ICU",
+      tag: "FXa-Associated ICH",
+      pager: "11:15 PM • ED TRAUMA/STROKE BAY • 77M sudden right numbness/weakness & drowsiness",
+      vitals: { lkw: "2.0 hours ago", nihss: "11", bp: "176/94 mmHg", meds: "Apixaban 5 mg BID (last dose 4h ago; recent DVT + prior LAD stent)" },
+      imagingType: "ich-deep",
+      imagingSummary: "NCCT: 22 mL deep left thalamic ICH with mild mass effect; CTA shows punctate contrast 'spot sign'.",
+      stages: [
+        {
+          prompt: "Pharmacy calls: 'We have both Andexanet alfa and 4-Factor PCC on formulary—tell me exactly what ANNEXA-I showed so you and the attending can document the risk-benefit call!' Which summary is accurate?",
+          options: [
+            {
+              label: "Andexanet alfa achieved superior 12h hemostatic efficacy (67.0% vs 53.1%) AND halved 30-day mortality with zero thrombotic risk.",
+              correct: false,
+              feedback: "False! While hemostatic efficacy was clearly better (67.0% vs 53.1%), 30-day mortality (27.8% vs 25.5%) and 30-day mRS showed NO significant improvement, and thrombotic events nearly doubled!"
+            },
+            {
+              label: "Andexanet alfa improved 12h hemostatic efficacy vs usual care/4F-PCC (67.0% vs 53.1%), BUT doubled thrombotic events (10.3% vs 5.6%, ischemic stroke 6.5% vs 1.5%) without a 30-day mRS difference.",
+              correct: true,
+              feedback: "Precision knowledge! ANNEXA-I (NEJM 2024) teaches true bedside nuance: strong radiographic arrest of hematoma growth (especially relevant <6h / recent dose), weighed carefully against arterial/venous thrombotic rebound in high-thrombotic-risk patients."
+            },
+            {
+              label: "4-Factor PCC achieved superior hemostasis over Andexanet alfa in ANNEXA-I.",
+              correct: false,
+              feedback: "Incorrect—specific FXa decoy reversal (andexanet) beat usual care (85.5% PCC) by 13.4% on the primary hemostatic endpoint."
+            }
+          ],
+          linkedTrials: ["annexa-i", "interact3"]
+        }
+      ],
+      attendingNote: "Great ICU teaching point: radiographic surrogate endpoints (limiting 12h hematoma expansion by a few mL) don't automatically move 30-day mRS when baseline thalamic disruption + 10.3% thrombotic events pull the other way."
+    },
+    {
+      id: "case-8",
+      title: "Case 8: Breaking the Bleeding Ceiling at 36 Hours",
+      difficulty: "Stroke Fellow / Senior",
+      tag: "Factor XIa Frontier",
+      pager: "MORNING STROKE UNIT ROUNDS • 62M admitted 36h ago with non-cardioembolic left MCA stroke",
+      vitals: { lkw: "36 hours ago", nihss: "4 (recovering)", bp: "136/78 mmHg", meds: "Aspirin + Clopidogrel started" },
+      imagingType: "prevention",
+      imagingSummary: "MRI: Scattered embolic-appearing left MCA cortical/subcortical infarcts; CTA shows 40% non-stenosing ulcerated carotid plaque; telemetry negative for AFib.",
+      stages: [
+        {
+          prompt: "On rounds, a medical student asks: 'Even on antiplatelets, patients have an ~8% risk of recurrent stroke, yet adding warfarin or full DOACs causes brain bleeds. Did ISC 2026 finally show a pathway that cuts recurrent AIS without increasing major bleeding?'",
+          options: [
+            {
+              label: "Yes—OCEANIC-STROKE (ISC 2026) showed oral Factor XIa inhibition (asundexian 50 mg daily) added to antiplatelet therapy <72h reduced recurrent ischemic stroke by 26% (6.2% vs 8.4%) without increasing major bleeding.",
+              correct: true,
+              feedback: "Spot on! By selectively inhibiting intrinsic Factor XIa thrombus amplification while sparing Tissue Factor/VIIa hemostatic plug formation, OCEANIC-STROKE (N>12,300) broke the antithrombotic-bleeding trade-off in non-cardioembolic stroke!"
+            },
+            {
+              label: "Yes—switching all non-cardioembolic strokes from aspirin to apixaban monotherapy (ARCADIA/NAVIGATE ESUS).",
+              correct: false,
+              feedback: "NAVIGATE ESUS, RE-SPECT ESUS, ATTICUS, and ARCADIA all failed to show DOAC superiority over aspirin in embolic stroke of undetermined source!"
+            },
+            {
+              label: "No—Factor XIa inhibitors failed in both atrial fibrillation AND non-cardioembolic stroke.",
+              correct: false,
+              feedback: "Crucial distinction! Asundexian failed as monotherapy against apixaban in AFib (OCEANIC-AF), but SUCCEEDED as add-on therapy to antiplatelets in non-cardioembolic AIS/TIA (OCEANIC-STROKE)!"
+            }
+          ],
+          linkedTrials: ["oceanic-stroke"]
+        }
+      ],
+      attendingNote: "Use Coagulation Cascade physiology here: Factor XI sits in the intrinsic amplification loop (contact/thrombin feedback), whereas Tissue Factor + Factor VIIa seals injured brain microvessels!"
+    }
+  ],
+
+  flashcards: [
+    {
+      id: "fc-1",
+      category: "TNK & Late IVT",
+      q: "Why was TIMELESS neutral on 90d mRS shift while TRACE-III was clearly positive—even though BOTH gave IV Tenecteplase 0.25 mg/kg at 4.5–24h for LVO with penumbra?",
+      a: "EVT Access! In TIMELESS, ~77% had rapid EVT (~15 min after TNK), mechanically removing the clot before TNK could separate outcomes (though proving safety: sICH 3.2% vs 2.3%). In TRACE-III, patients had NO access to EVT—revealing IV TNK's true efficacy (mRS 0–1: 33.0% vs 24.2%, RR 1.37)."
+    },
+    {
+      id: "fc-2",
+      category: "TNK & Late IVT",
+      q: "What clinical gap did the OPTION trial (JAMA 2026) fill in the 4.5–24 hour window?",
+      a: "Non-LVO acute ischemic stroke with CT perfusion salvageable tissue! IV TNK improved 90d mRS 0–1 (43.6% vs 34.2%, p=0.007), offering a medical reperfusion option for late-presenting MeVO/non-LVO patients (with a 2.8% vs 0% sICH trade-off)."
+    },
+    {
+      id: "fc-3",
+      category: "TNK & Late IVT",
+      q: "Should you skip IV Tenecteplase for an eligible <4.5h M1 occlusion arriving directly at a Comprehensive Stroke Center ('Direct-to-EVT')?",
+      a: "NO! BRIDGE-TNK (NEJM 2025) showed IV TNK + EVT beat Direct EVT alone for 90d mRS 0–2 (52.9% vs 44.1%, RR 1.20, p=0.04) with 6.1% pre-EVT reperfusion and no significant sICH penalty."
+    },
+    {
+      id: "fc-4",
+      category: "TNK & Late IVT",
+      q: "A patient presents 5h from onset with NIHSS 2 (mild non-disabling dysarthria), and CTA reveals a distal M2 occlusion. Does the visible clot justify IV TNK?",
+      a: "NO—per TEMPO-2 (Lancet 2024)! Even with a proven intracranial occlusion, minor non-disabling stroke (NIHSS 0–5) saw NO functional benefit from TNK (72% vs 75%) and higher sICH (2.0% vs 0.4%) & mortality (4.6% vs 1.0%). Treat with DAPT + close neuro checks."
+    },
+    {
+      id: "fc-5",
+      category: "MeVO / Distal EVT",
+      q: "Name the 3 landmark 2025 RCTs testing mechanical thrombectomy for Medium/Distal Vessel Occlusions (MeVO/DVO) and their collective verdict.",
+      a: "ESCAPE-MeVO (NEJM 2025), DISTAL (NEJM 2025), and DISCOUNT (ISC 2025). Unanimous verdict: routine EVT does NOT improve 90d disability over best medical therapy/IVT, and increases sICH (plus higher mortality 13.3% vs 8.4% in ESCAPE-MeVO)."
+    },
+    {
+      id: "fc-6",
+      category: "Large-Core EVT",
+      q: "How did TENSION (Lancet 2023) simplify imaging selection for large-core thrombectomy?",
+      a: "TENSION enrolled anterior LVO within 12h with ASPECTS 3–5 using routine NCCT (82%) or MRI ALONE—no CT perfusion required! EVT boosted mRS 0–2 (17% vs 2%, acOR 2.58) and cut mortality from 51% to 40%."
+    },
+    {
+      id: "fc-7",
+      category: "Large-Core EVT",
+      q: "Which trial proved that even ASPECTS 0–2 patients benefit from thrombectomy in the early window?",
+      a: "LASTE (NEJM 2024)! Enrolling unrestricted ASPECTS 0–5 within 6.5h (55.9% had ASPECTS 0–2, mostly MRI-selected), EVT achieved Gen OR 1.63 and slashed 90d mortality from 55.5% to 36.1%."
+    },
+    {
+      id: "fc-8",
+      category: "Large-Core EVT",
+      q: "Why did TESLA narrowly miss its 90-day Bayesian threshold yet succeed at 1 year?",
+      a: "Large-core stroke brains recover over longer trajectories! Pure NCCT ASPECTS 2–5 (<24h) hit Bayesian prob 0.957 at 90d (threshold 0.975), then reached clear statistical significance at 1-year follow-up as rehab gains accrued."
+    },
+    {
+      id: "fc-9",
+      category: "Post-EVT IA Lytics",
+      q: "What is the 'no-reflow' phenomenon after TICI 2c/3 thrombectomy, and which two Phase III trials proved adjunct intra-arterial lytics treat it?",
+      a: "Persistent microvascular/capillary plugging despite open large arteries on DSA. ANGEL-TNK (JAMA 2025, IA TNK: mRS 0–1 40.5% vs 26.4%) and CHOICE-2 (ISC 2026, IA alteplase: mRS 0–1 57.5% vs 42.5%) both improved 90d disability-free recovery without raising sICH."
+    },
+    {
+      id: "fc-10",
+      category: "ICH & Prehospital BP",
+      q: "Explain the famous bidirectional subgroup interaction in INTERACT4 (NEJM 2024).",
+      a: "Prehospital ambulance BP lowering (SBP 130–140 via urapidil <2h) was neutral overall (OR 1.00) ONLY because opposite effects cancelled out: significant BENEFIT in ICH (OR 0.75 for poor outcome) vs significant HARM in ischemic stroke (OR 1.30 for poor outcome). Never drop BP in the rig without CT confirmation of ICH!"
+    },
+    {
+      id: "fc-11",
+      category: "ICH & Prehospital BP",
+      q: "Which ICH patients benefited from surgical evacuation in ENRICH (NEJM 2024)?",
+      a: "Supratentorial LOBAR hemorrhages (30–80 mL) treated within 24h via Minimally Invasive trans-sulcal Parafascicular Surgery (MIPS) (180d UW-mRS 0.458 vs 0.374 overall; +0.127 in lobar). Anterior basal ganglia bleeds did NOT benefit."
+    },
+    {
+      id: "fc-12",
+      category: "ICH & Prehospital BP",
+      q: "What are the 4 pillars of the INTERACT3 <1-hour acute ICH care bundle?",
+      a: "(1) Intensive SBP lowering to 130–140 mmHg within 1h, (2) Strict glycemic control (6.1–7.8 mmol/L non-DM; 7.8–10.0 DM), (3) Antipyrexia (temp ≤37.5°C), and (4) Rapid reversal of warfarin anticoagulation."
+    },
+    {
+      id: "fc-13",
+      category: "ICH & Prehospital BP",
+      q: "What is the core bedside trade-off of Andexanet alfa in ANNEXA-I (NEJM 2024)?",
+      a: "Superior 12h hemostatic efficacy vs usual care/4F-PCC (67.0% vs 53.1%, p=0.003), BUT higher thrombotic events (10.3% vs 5.6%; ischemic stroke 6.5% vs 1.5%) and NO difference in 30-day mRS or mortality."
+    },
+    {
+      id: "fc-14",
+      category: "Early Prevention",
+      q: "How did OCEANIC-STROKE (ISC 2026) change the paradigm of early (<72h) non-cardioembolic secondary prevention?",
+      a: "Oral Factor XIa inhibitor asundexian (50 mg daily) added to standard antiplatelet therapy reduced recurrent ischemic stroke by 26% (6.2% vs 8.4%, HR 0.74) WITHOUT increasing ISTH major bleeding."
+    }
+  ],
+
+  quizQuestions: [
+    {
+      q: "A 61-year-old arrives 3.5h after LKW with right M1 occlusion, NIHSS 20, and NCCT ASPECTS 2. Based on LASTE, what effect did EVT have on 90-day mortality in unrestricted ASPECTS 0–5 (<6.5h)?",
+      choices: [
+        "Increased mortality from 35% to 52% due to malignant edema",
+        "Reduced 90-day mortality from 55.5% to 36.1% while improving mRS shift",
+        "Had identical mortality (41% vs 41%) with zero functional change",
+        "Only helped patients whose CTP core was <30 mL"
+      ],
+      answer: 1,
+      domain: "Large-Core EVT",
+      explain: "LASTE (NEJM 2024, 56% ASPECTS 0–2) showed a dramatic ~19.4% absolute mortality reduction (36.1% vs 55.5%, NNT ≈ 5 to save a life) alongside Gen OR 1.63 on 90d mRS."
+    },
+    {
+      q: "Across ESCAPE-MeVO, DISTAL, and DISCOUNT (2025), what happened when routine mechanical thrombectomy was added to best medical care for medium/distal vessel occlusions?",
+      choices: [
+        "mRS 0–1 improved by 15% across all three trials",
+        "Only M3 occlusions benefited while M2 occlusions worsened",
+        "No improvement in functional outcomes, with higher sICH (and higher 90d mortality in ESCAPE-MeVO)",
+        "Lower sICH than IV thrombolysis alone"
+      ],
+      answer: 2,
+      domain: "MeVO / Distal EVT",
+      explain: "All three 2025 RCTs failed to show functional benefit; ESCAPE-MeVO reported mRS 0–1 of 41.6% vs 43.1% (p=0.61) and higher mortality (13.3% vs 8.4%)."
+    },
+    {
+      q: "An ambulance crew evaluates an aphasic, hemiplegic patient 35 minutes after symptom onset (BP 194/102, standard rig without CT). Per INTERACT4, why must you avoid dropping SBP to 135 mmHg en route?",
+      choices: [
+        "Prehospital antihypertensives double ICH hematoma expansion",
+        "Ambulance BP lowering harms acute ischemic stroke patients (OR 1.30 for worse mRS) by impairing collateral perfusion",
+        "Urapidil and nicardipine inactivate subsequent IV Tenecteplase",
+        "BP lowering doesn't help ICH even when given within 2 hours"
+      ],
+      answer: 1,
+      domain: "ICH & Prehospital BP",
+      explain: "INTERACT4 proved ambulance BP lowering helps confirmed ICH (OR 0.75) but harms AIS (OR 1.30)—so never aggressively lower BP before CT rules out ischemia."
+    },
+    {
+      q: "Which patient is the BEST match for late-window (4.5–24h) IV Tenecteplase based on TRACE-III and OPTION?",
+      choices: [
+        "NIHSS 1 non-disabling paresthesia at 8h with distal M2 occlusion (TEMPO-2 population)",
+        "Wake-up M1 LVO at a rural spoke without EVT access OR non-LVO disabling stroke—both with CTP salvageable penumbra",
+        "ASPECTS 0 well-demarcated hypodense pan-hemispheric infarct at 20 hours",
+        "Spontaneous 45 mL lobar ICH at 6 hours"
+      ],
+      answer: 1,
+      domain: "TNK & Late IVT",
+      explain: "TRACE-III (NEJM 2024) validated 4.5–24h IV TNK in LVO without EVT access, and OPTION (JAMA 2026) validated 4.5–24h IV TNK in non-LVO with CTP penumbra."
+    },
+    {
+      q: "In ENRICH (NEJM 2024), which surgical cohort drove the positive 180-day utility-weighted mRS outcome?",
+      choices: [
+        "Deep thalamic ICH >40 mL with intraventricular extension",
+        "Pontine hemorrhages evacuated within 6 hours",
+        "Supratentorial LOBAR ICH (30–80 mL) evacuated within 24h via minimally invasive parafascicular surgery",
+        "Anterior basal ganglia ICH treated between 24 and 72 hours"
+      ],
+      answer: 2,
+      domain: "ICH & Prehospital BP",
+      explain: "ENRICH's adaptive design halted anterior basal ganglia enrollment for futility while confirming robust functional gains in 30–80 mL lobar ICH (<24h MIPS)."
+    },
+    {
+      q: "After achieving eTICI 2c recanalization of an M1 occlusion at 8 hours (no prior IV lytic), what did ANGEL-TNK and CHOICE-2 demonstrate?",
+      choices: [
+        "Immediate IV heparin + aspirin doubles mRS 0–1",
+        "Adjunct intra-arterial thrombolysis improves 90-day mRS 0–1 by treating microvascular 'no-reflow' without increasing sICH",
+        "Routine stenting of normal intracranial M1 segments prevents re-occlusion",
+        "Aggressive induced hypothermia to 33°C is required"
+      ],
+      answer: 1,
+      domain: "Post-EVT IA Lytics",
+      explain: "ANGEL-TNK (40.5% vs 26.4% mRS 0–1) and CHOICE-2 (57.5% vs 42.5% mRS 0–1) established post-EVT chemical optimization of microvascular reperfusion."
+    },
+    {
+      q: "A mothership CSC receives an M1 stroke 90 minutes from onset; angio puncture is 20 minutes away. According to BRIDGE-TNK (NEJM 2025), how did IV TNK + EVT compare to Direct EVT?",
+      choices: [
+        "Direct EVT won because IV TNK delayed puncture by 40 minutes",
+        "IV TNK + EVT significantly increased 90d mRS 0–2 (52.9% vs 44.1%, p=0.04) without significant excess sICH",
+        "IV TNK tripled sICH to 24%",
+        "Outcomes were identical at 31% in both arms"
+      ],
+      answer: 1,
+      domain: "TNK & Late IVT",
+      explain: "BRIDGE-TNK confirmed pre-EVT IV Tenecteplase improves 90-day functional independence over skipping lytics."
+    },
+    {
+      q: "What distinguished Asundexian's success in OCEANIC-STROKE (ISC 2026) from traditional oral anticoagulants in non-cardioembolic AIS?",
+      choices: [
+        "It replaced aspirin completely in mechanical heart valves",
+        "Added to antiplatelets <72h, Factor XIa inhibition cut recurrent AIS by 26% (HR 0.74) WITHOUT increasing major bleeding",
+        "It reversed intracerebral hemorrhage within 12 hours",
+        "It only worked in chronic atrial fibrillation"
+      ],
+      answer: 1,
+      domain: "Early Prevention",
+      explain: "Factor XIa inhibition uncoupled intrinsic thrombus amplification from Tissue Factor hemostasis, reducing recurrent stroke without major bleeding cost."
+    }
+  ],
+
+  paradigmShifts: [
+    {
+      domain: "Large Ischemic Core (ASPECTS 0–5)",
+      oldDogma: "Withhold EVT if ASPECTS <6 or core >70 mL ('futile & hemorrhagic').",
+      modernRule: "Offer EVT for anterior LVO with ASPECTS 3–5 <24h (SELECT2, ANGEL-ASPECT, TENSION—no CTP needed <12h!) and even ASPECTS 0–2 <6.5h (LASTE).",
+      trials: ["SELECT2", "ANGEL-ASPECT", "TENSION", "LASTE"],
+      prompt: "Ask residents: How does counseling a family for an ASPECTS 3 thrombectomy differ from an ASPECTS 9 thrombectomy?"
+    },
+    {
+      domain: "Medium & Distal Occlusions (MeVO: M3/A2/P2)",
+      oldDogma: "'Smaller catheters mean we should pull every distal branch clot we can reach!'",
+      modernRule: "STOP routine distal EVT! ESCAPE-MeVO, DISTAL & DISCOUNT showed zero benefit + higher sICH/mortality. Prioritize IV TNK (<4.5h, or 4.5–24h w/ CTP per OPTION).",
+      trials: ["ESCAPE-MeVO", "DISTAL", "DISCOUNT", "OPTION"],
+      prompt: "Ask residents: Why did registry data mislead the field before randomized MeVO trials reported in 2025?"
+    },
+    {
+      domain: "Bridging IV TNK at Mothership Centers",
+      oldDogma: "'If angio is downstairs, maybe skip IV lytics and go Direct-to-EVT.'",
+      modernRule: "Bridge with IV TNK (0.25 mg/kg) <4.5h! BRIDGE-TNK proved 52.9% vs 44.1% mRS 0–2 without delaying EVT or spiking sICH.",
+      trials: ["BRIDGE-TNK"],
+      prompt: "Ask residents: What logistical advantage does a 5-second TNK bolus have over a 60-minute alteplase pump during bay-to-angio transport?"
+    },
+    {
+      domain: "Extended-Window (4.5–24h) IV Thrombolysis",
+      oldDogma: "'IV thrombolysis dies at 4.5 hours unless it's a DWI-FLAIR wake-up.'",
+      modernRule: "CTP-guided IV TNK 0.25 mg/kg improves mRS 0–1 at 4.5–24h for LVO without EVT access (TRACE-III) and non-LVO with penumbra (OPTION); safe pre-EVT (TIMELESS).",
+      trials: ["TRACE-III", "OPTION", "TIMELESS"],
+      prompt: "Ask residents: Why do TIMELESS and TRACE-III complement rather than contradict each other?"
+    },
+    {
+      domain: "Minor Non-Disabling Stroke w/ Visible Clot",
+      oldDogma: "'DAPT for NIHSS 0–5—UNLESS CTA shows a vessel occlusion, then push lytics!'",
+      modernRule: "Even WITH an intracranial occlusion, routine IV TNK failed in non-disabling NIHSS 0–5 and raised sICH/death (TEMPO-2). Use DAPT + Q1h neuro checks.",
+      trials: ["TEMPO-2"],
+      prompt: "Ask residents: What specific bedside tests prove an NIHSS 2 stroke is truly 'non-disabling'?"
+    },
+    {
+      domain: "Angiographic 'TICI 3' Endpoint",
+      oldDogma: "'Once the large artery opens on DSA (TICI 2c/3), reperfusion is complete.'",
+      modernRule: "Macro-recanalization ≠ micro-reperfusion! Adjunct post-EVT IA TNK (ANGEL-TNK) or IA alteplase (CHOICE-2) clears capillary no-reflow and raises mRS 0–1 by 14–15%.",
+      trials: ["ANGEL-TNK", "CHOICE-2"],
+      prompt: "Ask residents: Why did IA lytics AFTER EVT succeed whereas IV heparin/aspirin DURING EVT (MR CLEAN-MED) caused harm?"
+    },
+    {
+      domain: "Prehospital Ambulance Blood Pressure",
+      oldDogma: "'Lowering high BP early in the ambulance is probably harmless or helpful.'",
+      modernRule: "NEVER aggressively lower BP in undifferentiated ambulance stroke! INTERACT4 proved it helps ICH (OR 0.75) but HARMS ischemic stroke (OR 1.30). Wait for CT!",
+      trials: ["INTERACT4"],
+      prompt: "Ask residents: How does a Mobile Stroke Unit (CT in the ambulance) flip the INTERACT4 equation?"
+    },
+    {
+      domain: "Spontaneous Lobar ICH & Hyperacute Care",
+      oldDogma: "'Surgery never improves functional outcomes in supratentorial ICH (STICH/MISTIE).'",
+      modernRule: "Deliver <1h physiological care bundle (INTERACT3) AND consult neurosurgery <24h for 30–80 mL LOBAR ICH (ENRICH MIPS). Weigh FXa reversal thrombotic risk (ANNEXA-I).",
+      trials: ["ENRICH", "INTERACT3", "ANNEXA-I"],
+      prompt: "Ask residents: Why did trans-sulcal MIPS work in lobar cortex but not in deep basal ganglia?"
+    }
+  ]
+};

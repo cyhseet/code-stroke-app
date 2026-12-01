@@ -18,9 +18,19 @@
   }
 
   const state = {
-    tab: "simulator",
+    tab: "jmo",
     attendingMode: false,
     dark: safeGet("cs_dark", "0") === "1",
+    // JMO Essentials
+    jmoChecks: {},
+    jmoTriage: {
+      glucoseOk: "yes",    // yes | low
+      ctResult: "no-bleed", // no-bleed | bleed | pending
+      disabling: "yes",    // yes | minor
+      window: "early",     // early (<4.5h) | late (4.5-24h) | over (>24h)
+      lvo: "yes",          // yes | no
+      lyticContra: "no"    // no | yes
+    },
     // Simulator
     caseIdx: 0,
     stageIdx: 0,
@@ -815,6 +825,251 @@
     `;
   }
 
+  function evaluateJmoTriage() {
+    const t = state.jmoTriage;
+    if (t.glucoseOk === "low") {
+      return {
+        tone: "danger",
+        headline: "STOP — Treat Hypoglycemia Immediately (< 3.0 mmol/L / 55 mg/dL)!",
+        action: "Give IV dextrose (e.g., 50 mL D50% or 100–200 mL D10%) right now and re-examine! Hypoglycemia is the #1 reversible stroke mimic."
+      };
+    }
+    if (t.ctResult === "pending") {
+      return {
+        tone: "warning",
+        headline: "Priority #1: Complete Non-Contrast CT + CTA Head & Neck STAT",
+        action: "Do NOT drop BP aggressively before CT (unless > 220/120). Confirm exact LKW, medication list (DOAC/warfarin), and keep NPO."
+      };
+    }
+    if (t.ctResult === "bleed") {
+      return {
+        tone: "danger",
+        headline: "ACUTE BRAIN BLEED (ICH) — Start 1-Hour Bundle & Call Neurosurgery!",
+        action: "Hold ALL lytics/antiplatelets. Target SBP 130–140 mmHg within 1 hour (avoid < 130), reverse Warfarin/DOAC STAT, control fever & glucose, and call Neurosurgery urgently (especially for 30–80 mL lobar or cerebellar bleeds)."
+      };
+    }
+    if (t.disabling === "minor") {
+      return {
+        tone: "warning",
+        headline: "Non-Disabling Minor Stroke — Avoid Routine IV Lytics; Load DAPT",
+        action: "Double-check gait, hand dexterity, vision, and speech to confirm truly non-disabling. Give Dual Antiplatelet Therapy (Aspirin + Clopidogrel) and monitor Q1h neuro obs; escalate immediately if symptoms worsen."
+      };
+    }
+    if (t.window === "over") {
+      return {
+        tone: "warning",
+        headline: "Outside 24h Reperfusion Window — Acute Stroke Unit Bundle",
+        action: "Not a routine lytic/EVT candidate. Keep NPO until swallow screen passes, start antiplatelet + high-intensity statin + DVT prophylaxis, and discuss unusual fluctuating/basilar cases with Stroke Senior."
+      };
+    }
+
+    const canLyse = t.lyticContra === "no";
+    if (t.window === "early" && t.lvo === "yes") {
+      return canLyse
+        ? {
+            tone: "success",
+            headline: "DUAL REPERFUSION: Call Stroke Senior for IV Tenecteplase + Activate Neuro-IR for EVT!",
+            action: "Ensure BP < 185/110 mmHg, push IV TNK (0.25 mg/kg bolus, max 25 mg), and move straight to Mechanical Thrombectomy—do NOT skip IV lytics and do NOT wait to see if TNK works!"
+          }
+        : {
+            tone: "success",
+            headline: "HOLD IV Lytics (Contraindication) — Activate Neuro-IR for Direct Mechanical Thrombectomy!",
+            action: "Even when IV thrombolysis is contraindicated (e.g., recent DOAC/INR > 1.7/recent surgery), proximal LVO within 24h is STILL a Class I indication for urgent clot retrieval!"
+          };
+    }
+    if (t.window === "early" && t.lvo === "no") {
+      return canLyse
+        ? {
+            tone: "success",
+            headline: "IV Thrombolysis Candidate — Call Stroke Senior for IV Tenecteplase (< 4.5h)",
+            action: "Confirm BP < 185/110 mmHg, verify no hidden bleeding/DOAC exclusions, push IV TNK (0.25 mg/kg), then keep BP < 180/105 for 24h and hold antiplatelets for 24h until repeat CT."
+          }
+        : {
+            tone: "warning",
+            headline: "No LVO & Lytic Contraindication — Medical Stroke Unit Care",
+            action: "Hold IV lytics, maintain permissive hypertension (up to 220/120), start Aspirin once bleed ruled out (or discuss anticoagulation reversal/timing with Stroke Senior), keep NPO until swallow screen."
+          };
+    }
+    // Late window 4.5 - 24h
+    if (t.lvo === "yes") {
+      return {
+        tone: "success",
+        headline: "Late-Window LVO (4.5–24h) — Activate Stroke Senior & Neuro-IR for EVT!",
+        action: "Proximal LVO remains EVT-eligible up to 24h (even with large core!). Obtain CT Perfusion if available; if EVT is unavailable/delayed at a spoke and CTP shows salvageable penumbra, discuss late-window IV TNK."
+      };
+    }
+    return canLyse
+      ? {
+          tone: "warning",
+          headline: "Late-Window Non-LVO (4.5–24h) — Obtain CT Perfusion & Call Stroke Senior",
+          action: "Check CT Perfusion for salvageable penumbra: selected disabling non-LVO strokes with clear CTP mismatch may still qualify for extended-window IV Tenecteplase; otherwise start Aspirin + Stroke Unit care."
+        }
+      : {
+          tone: "warning",
+          headline: "Late-Window Non-LVO w/ Lytic Contraindication — Acute Stroke Unit Care",
+          action: "Permissive hypertension up to 220/120, Aspirin (once bleed excluded), NPO until bedside swallow screen, IPC stockings, and neuro observations."
+        };
+  }
+
+  function renderJMO() {
+    const jmo = DATA.jmoEssentials;
+    const doneCount = jmo.abcChecklist.filter(item => state.jmoChecks[item.id]).length;
+    const t = state.jmoTriage;
+    const verdict = evaluateJmoTriage();
+    const verdictBg = verdict.tone === "success" ? "var(--success-soft)" : verdict.tone === "warning" ? "var(--warning-soft)" : "var(--danger-soft)";
+    const verdictCol = verdict.tone === "success" ? "var(--success)" : verdict.tone === "warning" ? "var(--warning)" : "var(--danger)";
+
+    return `
+      <div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 style="margin:0;font-size:17.5px;">🩺 Junior Medical Officer (JMO) Code Stroke Survival Guide</h2>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-muted);">Zero trial jargon—just the first-15-minute ABCs, blood pressure rules, brief therapy indications, and what to say when calling your Stroke Senior.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn no-print" onclick="window.print()">🖨️ Print JMO Pocket Sheet</button>
+            <button class="btn btn-primary" data-action="jump-tab" data-tab="simulator">Ready for Cases? → Pager Sim</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <!-- Left: Interactive ABC Checklist -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:15.5px;">⏱️ First 15 Minutes: Interactive ABCDE Checklist</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge ${doneCount === jmo.abcChecklist.length ? "badge-pos" : "badge-info"}">${doneCount} / ${jmo.abcChecklist.length} Done</span>
+              ${doneCount > 0 ? `<button class="btn" style="padding:3px 8px;font-size:11.5px;" data-action="reset-jmo-abc">Reset</button>` : ""}
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${jmo.abcChecklist.map(item => {
+              const checked = !!state.jmoChecks[item.id];
+              return `
+                <button data-action="toggle-jmo-abc" data-id="${item.id}" style="text-align:left;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid ${checked ? "var(--success)" : "var(--border)"};background:${checked ? "var(--success-soft)" : "var(--surface-alt)"};color:var(--text);font-family:inherit;">
+                  <span style="flex-shrink:0;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;background:${checked ? "var(--success)" : "var(--primary)"};color:#fff;">
+                    ${checked ? "✓" : item.letter}
+                  </span>
+                  <div style="font-size:12.5px;line-height:1.45;">
+                    <strong style="font-size:13px;">${item.title}</strong><br/>
+                    <span style="color:var(--text-muted);">${item.detail}</span>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- Right: 10-Second JMO Quick Triage Tool + SBAR -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <h3 style="margin:0 0 4px;font-size:15.5px;">⚡ 10-Second JMO Triage Check ("Who Do I Call?")</h3>
+            <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">Tap the patient's bedside findings for an instant plain-English action plan.</p>
+
+            <div style="display:grid;gap:9px;margin-bottom:12px;">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">1. Fingerstick Glucose</div>
+                <div class="chip-group">
+                  <button class="chip ${t.glucoseOk === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="glucoseOk" data-val="yes">Normal (≥ 3.0 mmol/L / 55 mg/dL)</button>
+                  <button class="chip ${t.glucoseOk === "low" ? "active" : ""}" data-action="set-jmo-triage" data-key="glucoseOk" data-val="low">Hypoglycemic (&lt; 3.0 / 55)</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">2. Non-Contrast CT Head</div>
+                <div class="chip-group">
+                  <button class="chip ${t.ctResult === "no-bleed" ? "active" : ""}" data-action="set-jmo-triage" data-key="ctResult" data-val="no-bleed">No Hemorrhage</button>
+                  <button class="chip ${t.ctResult === "bleed" ? "active" : ""}" data-action="set-jmo-triage" data-key="ctResult" data-val="bleed">Acute Bleed (ICH)</button>
+                  <button class="chip ${t.ctResult === "pending" ? "active" : ""}" data-action="set-jmo-triage" data-key="ctResult" data-val="pending">Pre-CT / En Route</button>
+                </div>
+              </div>
+              ${t.glucoseOk === "yes" && t.ctResult === "no-bleed" ? `
+                <div>
+                  <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">3. Symptoms &amp; Time from Last Known Well</div>
+                  <div class="chip-group" style="margin-bottom:6px;">
+                    <button class="chip ${t.disabling === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="disabling" data-val="yes">Disabling Deficit</button>
+                    <button class="chip ${t.disabling === "minor" ? "active" : ""}" data-action="set-jmo-triage" data-key="disabling" data-val="minor">Minor Non-Disabling (NIHSS 0–5)</button>
+                  </div>
+                  ${t.disabling === "yes" ? `
+                    <div class="chip-group">
+                      <button class="chip ${t.window === "early" ? "active" : ""}" data-action="set-jmo-triage" data-key="window" data-val="early">LKW &lt; 4.5 hrs</button>
+                      <button class="chip ${t.window === "late" ? "active" : ""}" data-action="set-jmo-triage" data-key="window" data-val="late">LKW 4.5 – 24 hrs / Wake-up</button>
+                      <button class="chip ${t.window === "over" ? "active" : ""}" data-action="set-jmo-triage" data-key="window" data-val="over">LKW &gt; 24 hrs</button>
+                    </div>
+                  ` : ""}
+                </div>
+                ${t.disabling === "yes" && t.window !== "over" ? `
+                  <div>
+                    <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">4. CTA Large Vessel Occlusion (ICA / M1 / Basilar) &amp; Lytic Safety</div>
+                    <div class="chip-group" style="margin-bottom:6px;">
+                      <button class="chip ${t.lvo === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="lvo" data-val="yes">Proximal LVO Present</button>
+                      <button class="chip ${t.lvo === "no" ? "active" : ""}" data-action="set-jmo-triage" data-key="lvo" data-val="no">No Proximal LVO</button>
+                    </div>
+                    <div class="chip-group">
+                      <button class="chip ${t.lyticContra === "no" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="no">No Major Lytic Exclusion</button>
+                      <button class="chip ${t.lyticContra === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="yes">DOAC &lt;48h / INR &gt;1.7 / Major Bleed</button>
+                    </div>
+                  </div>
+                ` : ""}
+              ` : ""}
+            </div>
+
+            <div style="padding:12px 14px;border-radius:10px;background:${verdictBg};border-left:4px solid ${verdictCol};">
+              <div style="font-weight:800;font-size:13.5px;color:${verdictCol};margin-bottom:4px;">${verdict.headline}</div>
+              <div style="font-size:12.5px;">${verdict.action}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 8px;font-size:14.5px;">📞 2 AM SBAR Script: Calling Your Stroke Senior / Registrar</h3>
+            <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;">
+              ${jmo.sbarScript.map(line => `<div style="padding:7px 10px;border-radius:8px;background:var(--surface-alt);">${line}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blood Pressure Quick Strip -->
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="margin:0 0 10px;font-size:15.5px;">🩸 Blood Pressure Targets Cheat-Strip (Most Common JMO Pitfall!)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+          ${jmo.bpRules.map(b => `
+            <div style="padding:11px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">${b.scenario}</div>
+              <div style="font-size:15px;font-weight:800;color:var(--primary);margin:3px 0;">${b.target}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${b.note}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <!-- Brief Indications Cards -->
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15.5px;">📋 Hyperacute Therapy Indications in Brief (Plain English)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;">
+          ${jmo.indications.map(card => {
+            const bCls = card.tone === "pos" ? "badge-pos" : card.tone === "info" ? "badge-info" : card.tone === "neg" ? "badge-neg" : "badge-neu";
+            return `
+              <div style="padding:13px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-alt);display:flex;flex-direction:column;gap:7px;">
+                <div><span class="badge ${bCls}">${card.badge}</span></div>
+                <div style="font-size:14px;font-weight:800;">${card.title}</div>
+                <div style="font-size:12.5px;"><strong>Indications:</strong> ${card.who}</div>
+                <div style="font-size:12.5px;color:var(--text-muted);"><strong>Watch Out / Exclusions:</strong> ${card.avoid}</div>
+                <div style="font-size:12px;padding:8px 10px;border-radius:8px;background:var(--surface);border-left:3px solid var(--primary);"><strong>JMO Takeaway:</strong> ${card.jmoTip}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        ${state.attendingMode ? `
+          <div class="attending-callout">
+            <strong>👩‍⚕️ Attending Teaching Tip for New Interns/JMOs:</strong> Before quizzing on trial odds ratios, have every new JMO rehearse (1) fingerstick glucose first, (2) exact LKW definition for wake-up stroke, (3) DOAC-in-last-48h screen, and (4) why BP &lt; 185/110 differs from permissive hypertension 220/120!
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
   function renderModal() {
     const backdrop = document.getElementById("trial-modal");
     if (!state.modalTrialId) {
@@ -826,13 +1081,13 @@
     if (!t) return;
     backdrop.classList.add("open");
     backdrop.innerHTML = `
-      <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
           <div>
             <h2 style="margin:0;font-size:20px;">${t.name} <span style="font-size:13px;font-weight:500;color:var(--text-muted);">(${t.journal} • N=${t.n})</span></h2>
             <div style="font-size:12px;color:var(--primary);font-weight:600;margin-top:2px;">Window: ${t.window}</div>
           </div>
-          <button class="btn" data-action="close-modal">✕ Close</button>
+          <button type="button" class="btn" data-action="close-modal">✕ Close</button>
         </div>
         <div style="margin-bottom:12px;">${verdictBadge(t.verdict, t.verdictLabel)}</div>
         <p style="font-size:14px;font-weight:600;margin:0 0 12px;">${t.headline}</p>
@@ -873,7 +1128,8 @@
     });
 
     const view = document.getElementById("app-view");
-    if (state.tab === "simulator") view.innerHTML = renderSimulator();
+    if (state.tab === "jmo") view.innerHTML = renderJMO();
+    else if (state.tab === "simulator") view.innerHTML = renderSimulator();
     else if (state.tab === "matcher") view.innerHTML = renderMatcher();
     else if (state.tab === "explorer") view.innerHTML = renderExplorer();
     else if (state.tab === "deck") view.innerHTML = renderFlashcardsAndQuiz();
@@ -918,7 +1174,20 @@
     }
 
     const act = target.dataset.action;
-    if (act === "pick-case") {
+    if (act === "toggle-jmo-abc") {
+      const id = target.dataset.id;
+      state.jmoChecks[id] = !state.jmoChecks[id];
+      render();
+    } else if (act === "reset-jmo-abc") {
+      state.jmoChecks = {};
+      render();
+    } else if (act === "set-jmo-triage") {
+      state.jmoTriage[target.dataset.key] = target.dataset.val;
+      render();
+    } else if (act === "jump-tab") {
+      state.tab = target.dataset.tab;
+      render();
+    } else if (act === "pick-case") {
       state.caseIdx = parseInt(target.dataset.idx, 10);
       state.stageIdx = 0;
       state.selectedOpt = null;
@@ -1018,9 +1287,11 @@
     }
   });
 
-  document.getElementById("trial-modal").addEventListener("click", () => {
-    state.modalTrialId = null;
-    renderModal();
+  document.getElementById("trial-modal").addEventListener("click", e => {
+    if (e.target.id === "trial-modal" || e.target.closest("[data-action='close-modal']")) {
+      state.modalTrialId = null;
+      renderModal();
+    }
   });
 
   document.getElementById("btn-attending").addEventListener("click", () => {

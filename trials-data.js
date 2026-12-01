@@ -2,6 +2,63 @@
 window.STROKE_DATA = {
   lastUpdated: "2026 Edition (Includes ISC & ESOC 2025–2026 Updates)",
 
+  jmoEssentials: {
+    abcChecklist: [
+      { id: "a", letter: "A", title: "Airway", detail: "Assess consciousness & gag/swallow. Keep NPO! Intubate only if GCS ≤ 8, vomiting/aspiration, or inability to protect airway—do not delay CT unnecessarily." },
+      { id: "b", letter: "B", title: "Breathing", detail: "Check SpO₂ & respiratory rate. Give O₂ ONLY if SpO₂ < 94% (routine supplemental oxygen in normoxic patients does not help)." },
+      { id: "c", letter: "C", title: "Circulation + STAT Glucose", detail: "2 large-bore IVs (18G–20G), telemetry/ECG, BP both arms. CHECK CAPILLARY BLOOD GLUCOSE IMMEDIATELY (#1 reversible stroke mimic!). Draw CBC, coags/INR, Cr, troponin—do NOT delay CT or lytics waiting for routine labs unless anticoagulant/bleeding risk." },
+      { id: "d", letter: "D", title: "Disability: Exact LKW, NIHSS & Meds", detail: "Pin down Last Known Well (wake-up = time went to sleep normal!). Perform focused NIHSS (is it disabling?). Ask specifically about DOACs in last 48h, warfarin, recent surgery, trauma, or GI bleed." },
+      { id: "e", letter: "E", title: "Emergency CT + CTA (Door-to-CT < 20 min)", detail: "Wheel straight to Non-Contrast CT (rules out hemorrhage!) followed immediately by CTA Head & Neck to spot a Large Vessel Occlusion (do NOT wait for creatinine before CTA!). Add CT Perfusion if LKW > 4.5h or wake-up." }
+    ],
+    bpRules: [
+      { scenario: "Pre-CT / Ambulance", target: "DO NOT drop BP aggressively", note: "Treat only if > 220/120 mmHg or acute aortic/cardiac emergency—dropping BP before CT harms ischemic stroke." },
+      { scenario: "Ischemic — Getting IV Lytics", target: "< 185 / 110 mmHg", note: "Must be < 185/110 BEFORE bolus (IV labetalol or nicardipine), then maintain < 180/105 for 24h." },
+      { scenario: "Ischemic — No Lytics / Pre-EVT", target: "Permissive up to 220 / 120", note: "Allows collateral arteries to perfuse threatened brain tissue until recanalization." },
+      { scenario: "Hemorrhage (ICH) on CT", target: "SBP 130 – 140 mmHg (< 1 hr)", note: "Lower smoothly within 1 hour (avoid plunging < 130) + fix fever ≤ 37.5°C, glucose, & reverse anticoagulants!" }
+    ],
+    indications: [
+      {
+        badge: "IV Thrombolysis",
+        tone: "pos",
+        title: "IV Tenecteplase (0.25 mg/kg IV bolus, max 25 mg) or Alteplase",
+        who: "Disabling acute ischemic stroke + NO bleed on CT + LKW < 4.5 hours (or 4.5–24h with salvageable tissue on CT perfusion/MRI when EVT isn't immediately planned or non-LVO).",
+        avoid: "Do NOT give if: ICH on CT, active internal bleed < 21d, stroke/head trauma < 3m, recent brain/spine surgery, BP > 185/110 despite IV meds, platelets < 100k, INR > 1.7, or DOAC taken < 48h (unless cleared by protocol/reversal).",
+        jmoTip: "Truly NON-disabling minor stroke (NIHSS 0–5)? Skip lytics -> load Dual Antiplatelet Therapy (DAPT) and watch closely!"
+      },
+      {
+        badge: "Thrombectomy (EVT)",
+        tone: "info",
+        title: "Mechanical Clot Retrieval (Endovascular Thrombectomy)",
+        who: "Disabling ischemic stroke + Proximal Large Vessel Occlusion (ICA, M1, dominant proximal M2, or Basilar artery) on CTA within 24 hours.",
+        avoid: "Routine EVT is NOT used for tiny distal cortical branches (M3, distal A2/P2)—treat those with IV lytics/medical therapy.",
+        jmoTip: "Call Stroke/Neuro-IR even if IV TNK was already given (give BOTH!) and even if the infarct core looks large on CT."
+      },
+      {
+        badge: "Brain Bleed (ICH)",
+        tone: "neg",
+        title: "Acute Intracerebral Hemorrhage — 1-Hour Bundle & Surgery",
+        who: "Any acute blood on Non-Contrast CT.",
+        avoid: "Never give antiplatelets or lytics! Never drop SBP abruptly below 130 mmHg.",
+        jmoTip: "1-Hour Bundle: SBP 130–140, temp ≤ 37.5°C, normal glucose (6–10 mmol/L / 110–180 mg/dL), reverse Warfarin/DOAC STAT. Call Neurosurgery early for superficial LOBAR bleeds (30–80 mL) or cerebellar bleeds (> 3 cm)."
+      },
+      {
+        badge: "Ward Basics",
+        tone: "neu",
+        title: "If Not Eligible for Lytics/EVT — Essential Stroke Unit Care",
+        who: "All acute ischemic strokes excluded from reperfusion (or 24h post-lytics after repeat CT shows no bleed).",
+        avoid: "No oral meds/water until formal bedside swallow screen passes (aspiration risk!). No routine heparin drips.",
+        jmoTip: "Give Aspirin (or DAPT: Aspirin + Clopidogrel for minor NIHSS ≤ 3–5 / high-risk TIA), IPC boots for DVT prophylaxis, high-intensity statin, and Q1–2h neuro checks."
+      }
+    ],
+    sbarScript: [
+      "1. Patient & Exact LKW: \"68M, previously independent, Last Known Well 14:10 (90 min ago).\"",
+      "2. Deficit & NIHSS: \"Sudden right hemiplegia + aphasia, NIHSS 15 (disabling).\"",
+      "3. Key Safety Checks: \"Capillary glucose 6.4 mmol/L (115 mg/dL), BP 168/88, NOT on warfarin or DOACs, no recent surgery/bleeds.\"",
+      "4. Imaging Status: \"In CT scanner now / NCCT shows no hemorrhage; CTA head & neck running.\"",
+      "5. Ask: \"Please advise on IV Tenecteplase bolus and Neuro-IR activation.\""
+    ]
+  },
+
   categories: [
     { id: "all", label: "All Trials (20)" },
     { id: "tnk-ivt", label: "TNK & Extended IVT" },

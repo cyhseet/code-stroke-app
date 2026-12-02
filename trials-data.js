@@ -1445,10 +1445,10 @@ window.STROKE_DATA = {
         year: 2023,
         journal: "NEJM 2023",
         verdict: "positive",
-        verdictLabel: "Positive • Extends DAPT to 72h",
+        verdictLabel: "Positive • Extends DAPT to 72h (ABCD² ≥4)",
         n: 6100,
-        window: "< 72 hours (Atherosclerotic Minor AIS / TIA)",
-        headline: "Clopidogrel + Aspirin initiated up to 72 hours after symptom onset reduces 90-day stroke in mild atherosclerotic AIS (NIHSS ≤5) or high-risk TIA.",
+        window: "< 72h (NIHSS ≤5 or TIA ABCD² ≥4)",
+        headline: "Clopidogrel + Aspirin initiated up to 72 hours after symptom onset reduces 90-day stroke in mild atherosclerotic AIS (NIHSS ≤5) or high-risk TIA (ABCD² ≥4).",
         pico: {
           p: "Presumed atherosclerotic mild ischemic stroke (NIHSS ≤5) or high-risk TIA (ABCD² ≥4) presenting within 72 hours (not receiving thrombolysis/EVT).",
           i: "Clopidogrel 300 mg load then 75 mg daily (days 1–90) + Aspirin (days 1–21).",
@@ -1456,9 +1456,9 @@ window.STROKE_DATA = {
           o: "90-day new ischemic or hemorrhagic stroke."
         },
         metrics: { intVal: 7.3, ctrlVal: 9.2, effectStat: "HR 0.79 (95% CI 0.66–0.94), p = 0.008 • Mod-severe bleed 0.9% vs 0.4%" },
-        pearl: "Game-changer for late-presenting ward/clinic patients (24–72h) who previously 'missed' the 24h CHANCE/POINT window—provided imaging supports atherosclerotic etiology (≥50% stenosis or multiple acute infarcts).",
+        pearl: "Game-changer for late-presenting ward/clinic patients (24–72h) who previously 'missed' the 24h CHANCE/POINT window—provided imaging supports atherosclerotic etiology (≥50% stenosis or multiple acute infarcts) with NIHSS ≤5 or TIA ABCD² ≥4.",
         pitfall: "Modest bleeding increase (0.9% vs 0.4%); step down aspirin after day 21.",
-        socraticPrompt: "A patient with NIHSS 4 and multiple left MCA atherosclerotic infarcts presents at hour 48. Which trial supports starting DAPT?"
+        socraticPrompt: "A patient with NIHSS 4 (or high-risk TIA with ABCD² ≥4) and atherosclerotic stenosis presents at hour 48. Which trial supports starting DAPT?"
       },
       {
         id: "sp-thales",
@@ -1468,10 +1468,10 @@ window.STROKE_DATA = {
         verdict: "positive",
         verdictLabel: "Positive • 21d (CHANCE-2) / 30d (THALES) Ticagrelor DAPT",
         n: 17428,
-        window: "< 24 hours (CYP2C19 LOF / NIHSS ≤5)",
-        headline: "Ticagrelor + Aspirin for 21 days beats Clopidogrel + Aspirin in CYP2C19 LOF carriers (CHANCE-2), and 30 days beats Aspirin alone in NIHSS ≤5 / high-risk TIA (THALES).",
+        window: "< 24h (CHANCE-2: ABCD² ≥4 • THALES: ABCD² ≥6)",
+        headline: "Ticagrelor + Aspirin for 21 days beats Clopidogrel + Aspirin in CYP2C19 LOF carriers (CHANCE-2: NIHSS ≤3 / TIA ABCD² ≥4), and 30 days beats Aspirin alone in NIHSS ≤5 or TIA ABCD² ≥6 (THALES).",
         pico: {
-          p: "CHANCE-2 (N=6,412): Minor AIS (NIHSS ≤3) or high-risk TIA (ABCD² ≥4) <24h in CYP2C19 LOF carriers. THALES (N=11,016): Non-cardioembolic AIS (NIHSS ≤5) or high-risk TIA <24h.",
+          p: "CHANCE-2 (N=6,412): Minor AIS (NIHSS ≤3) or high-risk TIA (ABCD² ≥4) <24h in CYP2C19 LOF carriers. THALES (N=11,016): Non-cardioembolic AIS (NIHSS ≤5) or high-risk TIA (ABCD² ≥6 or symptomatic ≥50% stenosis) <24h.",
           i: "CHANCE-2: Ticagrelor 180 mg load -> 90 mg BID + Aspirin for 21 DAYS (then Ticagrelor alone days 22–90). THALES: Ticagrelor + Aspirin for 30 DAYS.",
           c: "Clopidogrel + Aspirin × 21d (CHANCE-2) or Aspirin alone (THALES).",
           o: "90-day stroke (CHANCE-2); 30-day stroke/death (THALES)."

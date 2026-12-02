@@ -1439,7 +1439,7 @@
     } else if (d.cyp === "yes") {
       tone = "pos";
       title = "21-Day DAPT with Ticagrelor + Aspirin (CHANCE-2) — or 30-Day DAPT (THALES)";
-      detail = "For known CYP2C19 loss-of-function or recurrent stroke on clopidogrel: load Ticagrelor 180 mg then 90 mg BID + Aspirin 75–100 mg daily for 21 DAYS per CHANCE-2 (stopping Aspirin at Day 21 and continuing Ticagrelor monotherapy through Day 90). For broader non-genotyped NIHSS ≤5 / high-risk TIA (<24h), THALES used 30 days of DAPT before stepping down to SAPT. Watch for dyspnea & bleeding.";
+      detail = "For known CYP2C19 loss-of-function or recurrent stroke on clopidogrel: load Ticagrelor 180 mg then 90 mg BID + Aspirin 75–100 mg daily for 21 DAYS per CHANCE-2 (NIHSS ≤3 or TIA ABCD² ≥4; stop Aspirin at Day 21 and continue Ticagrelor monotherapy through Day 90). For broader non-genotyped NIHSS ≤5 or high-risk TIA (ABCD² ≥6 or ≥50% stenosis, <24h), THALES used 30 days of DAPT before stepping down to SAPT. Watch for dyspnea & bleeding.";
       pills = ["sp-thales", "sp-chance-point"];
     } else if (d.onset === "24to72") {
       tone = "pos";
@@ -1545,7 +1545,7 @@
                 <td><button type="button" class="btn" style="padding:3px 7px;font-size:11px;" data-action="open-modal" data-tid="sp-chance-point">CHANCE &amp; POINT</button></td>
               </tr>
               <tr>
-                <td><strong>Atherosclerotic Minor AIS (NIHSS ≤5) or High-Risk TIA, 24–72h</strong></td>
+                <td><strong>Atherosclerotic Minor AIS (NIHSS ≤5) or High-Risk TIA (ABCD² ≥4), 24–72h</strong></td>
                 <td>Aspirin + Clopidogrel (300 mg load)</td>
                 <td><strong>21 days</strong> -> SAPT</td>
                 <td><button type="button" class="btn" style="padding:3px 7px;font-size:11px;" data-action="open-modal" data-tid="sp-inspires">INSPIRES (2023)</button></td>

@@ -1462,24 +1462,24 @@ window.STROKE_DATA = {
       },
       {
         id: "sp-thales",
-        name: "THALES & CHANCE-2",
-        year: 2020,
-        journal: "NEJM 2020 & 2021",
+        name: "CHANCE-2 & THALES",
+        year: 2021,
+        journal: "NEJM 2021 & 2020",
         verdict: "positive",
-        verdictLabel: "Positive • 30-Day Ticagrelor DAPT",
-        n: 11016,
-        window: "< 24 hours (NIHSS ≤5 / CYP2C19 LOF)",
-        headline: "30 days of Ticagrelor + Aspirin reduces 30-day stroke/death (THALES) and outperforms Clopidogrel + Aspirin in CYP2C19 loss-of-function carriers (CHANCE-2).",
+        verdictLabel: "Positive • 21d (CHANCE-2) / 30d (THALES) Ticagrelor DAPT",
+        n: 17428,
+        window: "< 24 hours (CYP2C19 LOF / NIHSS ≤5)",
+        headline: "Ticagrelor + Aspirin for 21 days beats Clopidogrel + Aspirin in CYP2C19 LOF carriers (CHANCE-2), and 30 days beats Aspirin alone in NIHSS ≤5 / high-risk TIA (THALES).",
         pico: {
-          p: "THALES: Non-cardioembolic AIS (NIHSS ≤5) or high-risk TIA (ABCD² ≥6 or ≥50% stenosis) <24h. CHANCE-2: CYP2C19 LOF carriers.",
-          i: "Ticagrelor 180 mg load then 90 mg BID + Aspirin for 30 days (CHANCE-2: 21d aspirin + 90d ticagrelor).",
-          c: "Aspirin alone (THALES) or Clopidogrel + Aspirin (CHANCE-2).",
-          o: "30-day stroke/death (THALES); 90-day stroke (CHANCE-2)."
+          p: "CHANCE-2 (N=6,412): Minor AIS (NIHSS ≤3) or high-risk TIA (ABCD² ≥4) <24h in CYP2C19 LOF carriers. THALES (N=11,016): Non-cardioembolic AIS (NIHSS ≤5) or high-risk TIA <24h.",
+          i: "CHANCE-2: Ticagrelor 180 mg load -> 90 mg BID + Aspirin for 21 DAYS (then Ticagrelor alone days 22–90). THALES: Ticagrelor + Aspirin for 30 DAYS.",
+          c: "Clopidogrel + Aspirin × 21d (CHANCE-2) or Aspirin alone (THALES).",
+          o: "90-day stroke (CHANCE-2); 30-day stroke/death (THALES)."
         },
-        metrics: { intVal: 5.5, ctrlVal: 6.6, effectStat: "THALES HR 0.83 (p=0.02); severe bleed 0.5% vs 0.1% • CHANCE-2: 6.0% vs 7.6% (HR 0.77)" },
-        pearl: "Key alternative when a patient recurs while already taking clopidogrel, has known CYP2C19 loss-of-function (very common in East Asian cohorts!), or presents with NIHSS 4–5 and ipsilateral atherosclerotic stenosis.",
-        pitfall: "Higher severe/intracranial bleeding (0.5% vs 0.1%) and dyspnea than clopidogrel; stop DAPT at day 30.",
-        socraticPrompt: "Why is CYP2C19 pharmacogenomics particularly relevant in East/Southeast Asian stroke clinics?"
+        metrics: { intVal: 6.0, ctrlVal: 7.6, effectStat: "CHANCE-2 (21d DAPT): 6.0% vs 7.6% (HR 0.77, p=0.008) • THALES (30d DAPT): 5.5% vs 6.6% (HR 0.83, p=0.02; severe bleed 0.5% vs 0.1%)" },
+        pearl: "Keep the durations distinct: CHANCE-2 uses 21 days of DAPT (mirroring CHANCE, followed by Ticagrelor monotherapy), whereas THALES used 30 days of DAPT. Especially valuable for CYP2C19 loss-of-function carriers (common in East/SE Asian populations) or clopidogrel non-responders.",
+        pitfall: "Higher severe/intracranial bleeding (THALES 0.5% vs 0.1%) and dyspnea than clopidogrel—stop Aspirin strictly at day 21 (CHANCE-2) or day 30 (THALES).",
+        socraticPrompt: "Why did CHANCE-2 stop Aspirin at Day 21 (continuing Ticagrelor alone through Day 90) rather than continuing dual therapy for 30 or 90 days?"
       },
       {
         id: "sp-sammpris",

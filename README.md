@@ -21,7 +21,7 @@ An interactive, zero-dependency web application designed for **Neurology, Emerge
 ## Track 2: Secondary Stroke Prevention (Ward & Clinic — Non-Stroke Neurologists)
 
 A crisp, focused clinical reference and interactive decision-helper guide covering:
-1. **💊 DAPT vs. SAPT** — 21-day (`CHANCE`/`POINT`), 72h window (`INSPIRES`), 30-day Ticagrelor (`THALES`/`CHANCE-2`), 90-day severe ICAD (`SAMMPRIS`), SAPT step-down, and GI/post-lytic pitfalls.
+1. **💊 DAPT vs. SAPT** — 21-day (`CHANCE`/`POINT`), 72h window (`INSPIRES`), 21-day `CHANCE-2` / 30-day `THALES` Ticagrelor DAPT, 90-day severe ICAD (`SAMMPRIS`), SAPT step-down, and GI/post-lytic pitfalls.
 2. **❤️ AFib Anticoagulation Timing** — Modern early DOAC timing (`ELAN`, `OPTIMAS`, `CATALYST` 2025 IPD meta-analysis) replacing the old 1-3-6-12 rule, with hemorrhagic transformation & valve caveats.
 3. **🩺 Carotid Stenosis (CEA vs. CAS vs. IMM)** — Symptomatic `<14d` window (`NASCET`/`CREST`) plus asymptomatic `≥70%` updates from **`CREST-2`** (*NEJM* 2025/2026) and **`ECST-2`**.
 4. **🩸 Post-Ischemic Stroke Blood Pressure Targets** — Inpatient `24–72h` transition vs. outpatient `<130/80` (`SPS3`/`PROGRESS`/`RESPECT`), severe ICAD `<140/90` exception, and first-line agent selection.

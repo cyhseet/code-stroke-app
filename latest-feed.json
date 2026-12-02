@@ -1,141 +1,239 @@
 {
-  "updatedAt": "2026-12-02T03:45:00Z",
-  "source": "Pre-seeded Snapshot (Auto-updates live via Europe PMC + ClinicalTrials.gov v2 & Weekly GitHub Action)",
-  "papers": [
-    {
-      "id": "option-2026",
-      "title": "Intravenous Tenecteplase 4.5 to 24 Hours After Onset in Non-Large-Vessel Occlusion Acute Ischemic Stroke (OPTION Randomized Clinical Trial)",
-      "journal": "JAMA",
-      "date": "2026-02",
-      "authors": "OPTION Trial Investigators",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "ivt",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=OPTION+tenecteplase+stroke+JAMA"
-    },
-    {
-      "id": "choice2-2026",
-      "title": "Chemical Optimization of Cerebral Embolectomy 2 (CHOICE-2): Intra-Arterial Alteplase After Successful Endovascular Thrombectomy",
-      "journal": "ISC 2026 Late-Breaking Science",
-      "date": "2026-02",
-      "authors": "Chamorro A et al.",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "ivt",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=CHOICE-2+intra-arterial+alteplase+thrombectomy"
-    },
-    {
-      "id": "oceanic-stroke-2026",
-      "title": "Oral Factor XIa Inhibition With Asundexian Added to Antiplatelet Therapy After Non-Cardioembolic Ischemic Stroke (OCEANIC-STROKE)",
-      "journal": "ISC 2026 Late-Breaking Science",
-      "date": "2026-02",
-      "authors": "Shoamanesh A et al.",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "other",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=OCEANIC-STROKE+asundexian"
-    },
-    {
-      "id": "bridge-tnk-2025",
-      "title": "Intravenous Tenecteplase Before Thrombectomy in Acute Large-Vessel Occlusion Stroke (BRIDGE-TNK)",
-      "journal": "N Engl J Med",
-      "date": "2025-05",
-      "authors": "Qiu Z et al.",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "ivt",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=BRIDGE-TNK+tenecteplase+thrombectomy+NEJM"
-    },
-    {
-      "id": "escape-mevo-2025",
-      "title": "Endovascular Treatment of Stroke Due to Medium-Vessel Occlusion (ESCAPE-MeVO)",
-      "journal": "N Engl J Med",
-      "date": "2025-02",
-      "authors": "Goyal M et al.",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "evt",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ESCAPE-MeVO+NEJM"
-    },
-    {
-      "id": "distal-2025",
-      "title": "Endovascular Treatment for Stroke Due to Occlusion of Medium or Distal Vessels (DISTAL)",
-      "journal": "N Engl J Med",
-      "date": "2025-02",
-      "authors": "Psychogios M et al.",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "evt",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=DISTAL+medium+distal+vessel+occlusion+NEJM"
-    },
-    {
-      "id": "angel-tnk-2025",
-      "title": "Intra-Arterial Tenecteplase Following Endovascular Reperfusion for Large-Vessel Occlusion Acute Ischemic Stroke (ANGEL-TNK)",
-      "journal": "JAMA",
-      "date": "2025-07",
-      "authors": "Hu W et al.",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "ivt",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ANGEL-TNK+intra-arterial+tenecteplase+JAMA"
-    },
-    {
-      "id": "enrich-2024",
-      "title": "Trial of Early Minimally Invasive Removal of Intracerebral Hemorrhage (ENRICH)",
-      "journal": "N Engl J Med",
-      "date": "2024-04",
-      "authors": "Pradilla G et al.",
-      "pmid": "",
-      "doi": "",
-      "openAccess": false,
-      "topic": "ich",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ENRICH+minimally+invasive+intracerebral+hemorrhage+NEJM"
-    }
-  ],
+  "updatedAt": "2026-12-02T03:53:00Z",
+  "source": "GitHub Actions Weekly Sync (Europe PMC + ClinicalTrials.gov v2)",
+  "papers": [],
   "trialsToWatch": [
     {
-      "nctId": "NCT03496883",
-      "acronym": "FASTEST",
-      "title": "Recombinant Factor VIIa (rFVIIa) for Hemorrhagic Stroke Trial Within 2 Hours of Onset",
-      "status": "COMPLETED",
-      "enrollment": 626,
-      "primaryCompletion": "2025-12",
-      "lastUpdated": "2026-02",
-      "interventions": ["Recombinant Factor VIIa", "Placebo"],
-      "topic": "ich",
-      "url": "https://clinicaltrials.gov/study/NCT03496883"
+      "nctId": "NCT07302854",
+      "acronym": "MeVO-TNK Ⅱ",
+      "title": "Intra-arterial Recombinant Human Tenecteplase Tissue-type Plasminogen Activator (rhTNK-tPA) Thrombolysis for Acute Medium Vessel Occlusion",
+      "status": "RECRUITING",
+      "enrollment": 382,
+      "primaryCompletion": "2028-12",
+      "lastUpdated": "2026-12-01",
+      "interventions": [
+        "Intra-arterial Thrombolysis",
+        "Standard medical treatment"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07302854"
+    },
+    {
+      "nctId": "NCT07717216",
+      "acronym": "",
+      "title": "Normobaric Hyperoxia With Extended-Window Endovascular Therapy for Acute Ischemic Stroke (OPENS-EXTEND)",
+      "status": "RECRUITING",
+      "enrollment": 314,
+      "primaryCompletion": "2029-09-01",
+      "lastUpdated": "2026-11-30",
+      "interventions": [
+        "Oxygen (Normobaric Hyperoxia)",
+        "Sham Normobaric Hyperoxia",
+        "Endovascular Therapy"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT07717216"
+    },
+    {
+      "nctId": "NCT06666764",
+      "acronym": "AN-O2",
+      "title": "Normobaric Oxygen in AIS Transferred for EVT",
+      "status": "RECRUITING",
+      "enrollment": 1500,
+      "primaryCompletion": "2027-10",
+      "lastUpdated": "2026-11-30",
+      "interventions": [
+        "NBO",
+        "Control"
+      ],
+      "topic": "other",
+      "url": "https://clinicaltrials.gov/study/NCT06666764"
+    },
+    {
+      "nctId": "NCT07606807",
+      "acronym": "SIMPLIFIED",
+      "title": "rhTNK-tPA for Acute Ischemic Stroke Under Simplified Imaging in the Extended Time Window",
+      "status": "RECRUITING",
+      "enrollment": 750,
+      "primaryCompletion": "2028-12-01",
+      "lastUpdated": "2026-11-30",
+      "interventions": [
+        "Tenecteplase (rhTNK-tPA) (0.25 mg/kg, to maximum of 25mg)",
+        "Standard medical treatment"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07606807"
+    },
+    {
+      "nctId": "NCT06949228",
+      "acronym": "ALLY II TNK",
+      "title": "Adjunctive Intra-arterial Tenecteplase Following Mechanical Thrombectomy (ALLY) II Trial",
+      "status": "RECRUITING",
+      "enrollment": 132,
+      "primaryCompletion": "2028-05-30",
+      "lastUpdated": "2026-11-25",
+      "interventions": [
+        "tenecteplase"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT06949228"
+    },
+    {
+      "nctId": "NCT07361302",
+      "acronym": "TENACITY",
+      "title": "A Study to Test if Tenecteplase Helps People to Recover From an Acute Stroke When Given More Than 4.5 Hours After the Person Was Last Seen Well",
+      "status": "RECRUITING",
+      "enrollment": 1325,
+      "primaryCompletion": "2027-10-02",
+      "lastUpdated": "2026-11-25",
+      "interventions": [
+        "Tenecteplase",
+        "Standard of care treatment"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07361302"
+    },
+    {
+      "nctId": "NCT07540416",
+      "acronym": "TRUST-MISMATCH",
+      "title": "Tenecteplase for Late-Window Stroke Guided by DWI-FLAIR Mismatch",
+      "status": "RECRUITING",
+      "enrollment": 564,
+      "primaryCompletion": "2028-02-29",
+      "lastUpdated": "2026-11-24",
+      "interventions": [
+        "TNK-tPA",
+        "Aspirin",
+        "Placebo"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07540416"
+    },
+    {
+      "nctId": "NCT07748039",
+      "acronym": "TRACE- BRIDGE",
+      "title": "Tenecteplase or Reteplase as Bridging Thrombolysis Before Thrombectomy in Acute Ischemic Cerebrovascular Events",
+      "status": "RECRUITING",
+      "enrollment": 1440,
+      "primaryCompletion": "2029-03-01",
+      "lastUpdated": "2026-11-24",
+      "interventions": [
+        "rhTNK-tPA (0.25mg/kg)",
+        "Reteplase 10 Units (U) plus a second dose of reteplase 10 U",
+        "No thrombolysis (thrombectomy alone)"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT07748039"
     },
     {
       "nctId": "NCT05686070",
       "acronym": "OCEANIC-STROKE",
-      "title": "A Study to Test Asundexian for Preventing a Stroke Caused by a Clot in Participants After an Acute Ischemic Stroke or High-Risk TIA",
+      "title": "A Study to Test Asundexian for Preventing a Stroke Caused by a Clot in Participants After an Acute Ischemic Stroke or After a High-risk Transient Ischemic Attack, a So-called Mini Stroke",
       "status": "COMPLETED",
       "enrollment": 12327,
-      "primaryCompletion": "2025-10",
-      "lastUpdated": "2026-02",
-      "interventions": ["Asundexian 50 mg", "Placebo"],
+      "primaryCompletion": "2025-10-23",
+      "lastUpdated": "2026-11-20",
+      "interventions": [
+        "Asundexian (BAY2433334)",
+        "Placebo"
+      ],
       "topic": "other",
       "url": "https://clinicaltrials.gov/study/NCT05686070"
     },
     {
-      "nctId": "NCT05029414",
-      "acronym": "DISTAL",
-      "title": "EnDovascular Therapy Plus Best Medical Treatment Versus BMT Alone for Medium/Distal Vessel Occlusion Stroke",
-      "status": "COMPLETED",
-      "enrollment": 543,
-      "primaryCompletion": "2024-11",
-      "lastUpdated": "2025-03",
-      "interventions": ["Endovascular Thrombectomy", "Best Medical Treatment"],
+      "nctId": "NCT07944261",
+      "acronym": "MILD-EFFECT",
+      "title": "Low-Dose Versus Standard-Dose Tenecteplase for Acute Minor Ischemic Stroke With Disabling Deficits",
+      "status": "RECRUITING",
+      "enrollment": 1324,
+      "primaryCompletion": "2029-04",
+      "lastUpdated": "2026-11-18",
+      "interventions": [
+        "Tenecteplase 0.18 mg/kg",
+        "Tenecteplase 0.25 mg/kg"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07944261"
+    },
+    {
+      "nctId": "NCT07734792",
+      "acronym": "TOPAZ",
+      "title": "Tirzepatide in Thrombectomy-Treated Acute Ischemic Stroke: A Randomized Trial",
+      "status": "RECRUITING",
+      "enrollment": 726,
+      "primaryCompletion": "2028-05-31",
+      "lastUpdated": "2026-11-12",
+      "interventions": [
+        "Tirzepatide",
+        "Standard Medical Care (SMC)"
+      ],
       "topic": "evt",
-      "url": "https://clinicaltrials.gov/study/NCT05029414"
+      "url": "https://clinicaltrials.gov/study/NCT07734792"
+    },
+    {
+      "nctId": "NCT06352632",
+      "acronym": "",
+      "title": "ACT-GLOBAL Adaptive Platform Trial for Stroke",
+      "status": "RECRUITING",
+      "enrollment": 20000,
+      "primaryCompletion": "2034-09",
+      "lastUpdated": "2026-11-10",
+      "interventions": [
+        "Standard-dose intravenous tenecteplase",
+        "Low-dose intravenous tenecteplase",
+        "No intravenous tenecteplase"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT06352632"
+    },
+    {
+      "nctId": "NCT07227246",
+      "acronym": "FASTEST Part 2",
+      "title": "Recombinant Factor VIIa (rFVIIa) for Hemorrhagic Stroke Trial - Part 2",
+      "status": "RECRUITING",
+      "enrollment": 350,
+      "primaryCompletion": "2029-01",
+      "lastUpdated": "2026-11-09",
+      "interventions": [
+        "Recombinant Factor VIIa",
+        "Biological/Vaccine: Placebo"
+      ],
+      "topic": "ich",
+      "url": "https://clinicaltrials.gov/study/NCT07227246"
+    },
+    {
+      "nctId": "NCT07727395",
+      "acronym": "NEWLINE",
+      "title": "INtra-arterial AltEplase folloWing successfuL reperfusIoN After mEchanical Thrombectomy",
+      "status": "RECRUITING",
+      "enrollment": 416,
+      "primaryCompletion": "2028-12-31",
+      "lastUpdated": "2026-11-09",
+      "interventions": [
+        "Alteplase",
+        "Endovascular thrombectomy"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT07727395"
+    },
+    {
+      "nctId": "NCT06559241",
+      "acronym": "RECAST-MT",
+      "title": "Remote Ischemic Conditioning for Acute Ischemic Stroke Treated With Mechanical Thrombectomy（RECAST-MT）",
+      "status": "RECRUITING",
+      "enrollment": 2105,
+      "primaryCompletion": "2026-11",
+      "lastUpdated": "2026-11-09",
+      "interventions": [
+        "14-day remote ischemic conditioning",
+        "30-day remote ischemic conditioning",
+        "Endovascular thrombectomy"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT06559241"
     }
   ],
-  "errors": []
+  "errors": [
+    "Europe PMC error: The read operation timed out"
+  ]
 }

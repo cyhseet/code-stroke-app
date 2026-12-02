@@ -7,8 +7,8 @@ An interactive, zero-dependency web application designed for **Neurology, Emerge
 1. **🩺 JMO Quick Start (ABCs & Brief Indications)** — Designed for interns and Junior Medical Officers: interactive first-15-minute ABCDE checklist, 10-second bedside triage check, BP target cheat-strip, plain-English hyperacute therapy indications (IV thrombolysis, EVT, ICH bundle, ward basics), and a 2 AM SBAR call script.
 2. **📟 Night-Float Pager Simulator (8 Multi-Stage Clinical Cases)** — Realistic ED, telestroke, ambulance, and angio-suite scenarios with SVG neuroimaging schematics and linked primary trial readouts.
 3. **🧭 Bedside Patient-to-Trial Matcher** — Live clinical parameter configurator (`AIS` / `ICH` / `Prehospital EMS`, `LKW slider 0.5–24h`, `Vessel Site`, `ASPECTS Core`, `EVT Access`, `Anticoagulation`) that synthesizes trial-backed decisions on the fly.
-4. **📊 Landmark Trial Explorer & Showdown Comparator (20 RCTs)** — Covers:
-   - *Tenecteplase & Extended Window*: `BRIDGE-TNK` (2025), `TRACE-III` (2024), `TIMELESS` (2024), `OPTION` (2026), `TEMPO-2` (2024)
+4. **📊 Landmark Trial Explorer & Showdown Comparator (22 RCTs)** — Covers:
+   - *Tenecteplase & Extended Window*: `BRIDGE-TNK` (2025), `TRACE-III` (2024), `TIMELESS` (2024), `TNK-PLUS` (2026), `ATTENTION LATE` (2026), `OPTION` (2026), `TEMPO-2` (2024)
    - *Microvascular Post-EVT IA Thrombolysis*: `ANGEL-TNK` (2025), `CHOICE-2` (ISC 2026)
    - *Large-Core Thrombectomy*: `SELECT2`, `ANGEL-ASPECT`, `TENSION`, `LASTE` (2024), `TESLA` (2024/2025)
    - *Medium/Distal Vessel Occlusions (MeVO)*: `ESCAPE-MeVO` (2025), `DISTAL` (2025), `DISCOUNT` (2025)

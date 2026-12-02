@@ -52,7 +52,7 @@
     search: "",
     category: "all",
     verdictFilter: "all",
-    compareIds: ["timeless", "trace-3", "option"],
+    compareIds: ["bridge-tnk", "tnk-plus", "attention-late"],
     activePresetTakeaway: DATA.presets[0].takeaway,
     // Flashcards & Quiz
     deckMode: "flashcards", // flashcards | quiz
@@ -444,7 +444,7 @@
 
     // Disabling AIS — IV Thrombolysis check
     if (m.lkw <= 4.5) {
-      if (m.vessel === "lvo" && m.evtAccess === "yes") {
+      if ((m.vessel === "lvo" || m.vessel === "basilar") && m.evtAccess === "yes") {
         recs.push({
           tone: "pos",
           title: "Bridge with IV Tenecteplase (0.25 mg/kg) -> Do NOT Skip for Direct EVT!",
@@ -470,11 +470,19 @@
       } else if (m.vessel === "lvo" && m.evtAccess === "yes") {
         recs.push({
           tone: "neu",
-          title: "Prioritize Rapid EVT; Late Pre-EVT IV TNK Safe but Neutral Overall",
-          detail: "TIMELESS showed 4.5–24h IV TNK before rapid EVT did not raise sICH (3.2% vs 2.3%) though overall mRS shift was neutral (acOR 1.13). Useful if inter-facility transfer delay is expected."
+          title: "Prioritize Direct Rapid EVT; Routine 4.5–24h Bridging TNK Neutral (TIMELESS & TNK-PLUS)",
+          detail: "Both TIMELESS (acOR 1.13) and TNK-PLUS (JAMA 2026: mRS 0–2 44.2% vs 43.2%, p=0.89; sICH 5.1% vs 2.6%) showed routine late IV TNK before immediate EVT does not add functional gain. Reserve late TNK for spokes without rapid EVT (TRACE-III)."
         });
+        trialIds.add("tnk-plus");
         trialIds.add("timeless");
         trialIds.add("trace-3");
+      } else if (m.vessel === "basilar") {
+        recs.push({
+          tone: "neu",
+          title: "Late Basilar Occlusion (4.5–24h): Prioritize Rapid EVT Over Routine Bridging TNK (ATTENTION LATE)",
+          detail: "ATTENTION LATE (JAMA 2026) showed pre-EVT IV TNK in 4.5–24h moderate-to-severe basilar occlusion (NIHSS ≥10) did not improve 90d mRS 0–2 (30.3% vs 30.5%; mortality 40% vs 43%). Focus on rapid mechanical thrombectomy!"
+        });
+        trialIds.add("attention-late");
       } else if (m.vessel === "nonlvo" || m.vessel === "mevo") {
         recs.push({
           tone: "pos",
@@ -658,6 +666,7 @@
               <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">4. CTA Occlusion Territory</label>
               <div class="chip-group">
                 <button class="chip ${m.vessel === "lvo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="lvo">Proximal LVO (ICA / M1)</button>
+                <button class="chip ${m.vessel === "basilar" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="basilar">Basilar Artery LVO</button>
                 <button class="chip ${m.vessel === "mevo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="mevo">Medium/Distal (M2/M3/A2/P2)</button>
                 <button class="chip ${m.vessel === "nonlvo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="nonlvo">Non-LVO w/ CTP Penumbra</button>
               </div>

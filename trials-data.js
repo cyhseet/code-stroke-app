@@ -60,7 +60,7 @@ window.STROKE_DATA = {
   },
 
   categories: [
-    { id: "all", label: "All Trials (20)" },
+    { id: "all", label: "All Trials (22)" },
     { id: "tnk-ivt", label: "TNK & Extended IVT" },
     { id: "ia-lytics", label: "Post-EVT IA Lytics" },
     { id: "large-core", label: "Large-Core EVT" },
@@ -70,6 +70,12 @@ window.STROKE_DATA = {
   ],
 
   presets: [
+    {
+      id: "early-vs-late-bridge",
+      label: "Early vs. Late Bridging TNK: BRIDGE-TNK vs. TNK-PLUS vs. ATTENTION LATE",
+      trialIds: ["bridge-tnk", "tnk-plus", "attention-late"],
+      takeaway: "Timing matters for bridging! Within <4.5h, IV TNK before EVT significantly improved 90d independence (BRIDGE-TNK: 52.9% vs 44.1%). In the late 4.5–24h window with direct EVT access, routine pre-EVT IV TNK was neutral in both anterior MCA (TNK-PLUS: 44.2% vs 43.2%) and basilar occlusion (ATTENTION LATE: 30.3% vs 30.5%)."
+    },
     {
       id: "late-tnk",
       label: "Late-Window TNK: Why EVT Access Changes Everything",
@@ -198,6 +204,70 @@ window.STROKE_DATA = {
       pearl: "Median TNK-to-arterial-puncture time was just ~15 minutes! TNK didn't have time to work before the stent retriever pulled the clot—yet crucially, late TNK did NOT increase sICH (3.2% vs 2.3%), and M1 subgroup showed promising recanalization.",
       pitfall: "Don't misread TIMELESS as 'TNK doesn't work after 4.5h'—pair it with TRACE-III and OPTION to understand how fast EVT masks IV lytic effect.",
       socraticPrompt: "Why did a 15-minute drug-to-puncture interval make it nearly impossible for TIMELESS to show a massive primary endpoint separation?"
+    },
+    {
+      id: "tnk-plus",
+      name: "TNK-PLUS",
+      year: 2026,
+      journal: "JAMA 2026",
+      category: "tnk-ivt",
+      verdict: "neutral",
+      verdictLabel: "Neutral • Skip Late Bridging w/ Fast EVT",
+      n: 391,
+      window: "4.5 – 24 hours",
+      headline: "In late-window (4.5–24h) proximal MCA occlusion with direct EVT access, pre-EVT IV TNK did not improve 90d independence and numerically raised sICH.",
+      pico: {
+        p: "Proximal MCA (M1 or proximal M2) occlusion at 4.5–24h with salvageable penumbra presenting directly to EVT centers (40 sites).",
+        i: "IV Tenecteplase 0.25 mg/kg prior to EVT.",
+        c: "Direct EVT alone.",
+        o: "90-day functional independence (mRS 0–2)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 44.2,
+        ctrlVal: 43.2,
+        effectStat: "aRR 1.01 (p = 0.89) • sICH 5.1% vs 2.6%",
+        sichInt: 5.1,
+        sichCtrl: 2.6,
+        mortInt: 12.7,
+        mortCtrl: 14.2,
+        higherIsBetter: true
+      },
+      pearl: "Confirms TIMELESS: while IV TNK bridging wins in <4.5h (BRIDGE-TNK), routine 4.5–24h IV TNK right before immediate EVT adds bleeding hazard without functional gain—save late IV TNK for non-EVT spokes (TRACE-III) or non-LVO penumbra (OPTION).",
+      pitfall: "Do not confuse mothership direct-EVT patients with rural spoke transfers facing multi-hour transport delays.",
+      socraticPrompt: "Compare BRIDGE-TNK (<4.5h) vs. TNK-PLUS (4.5–24h): why does bridging IV TNK win in the early window but go neutral in the late window?"
+    },
+    {
+      id: "attention-late",
+      name: "ATTENTION LATE",
+      year: 2026,
+      journal: "JAMA 2026",
+      category: "tnk-ivt",
+      verdict: "neutral",
+      verdictLabel: "Neutral • Late Basilar Bridging",
+      n: 330,
+      window: "4.5 – 24 hours (Basilar)",
+      headline: "Pre-EVT IV Tenecteplase in 4.5–24h moderate-to-severe basilar artery occlusion (NIHSS ≥10) did not improve 90-day mRS 0–2 over EVT alone.",
+      pico: {
+        p: "Moderate-to-severe acute basilar artery occlusion (NIHSS ≥10) presenting 4.5–24h from symptom onset.",
+        i: "IV Tenecteplase 0.25 mg/kg (max 25 mg) followed by EVT.",
+        c: "EVT alone.",
+        o: "90-day functional independence (mRS 0–2)."
+      },
+      metrics: {
+        primaryLabel: "90d mRS 0–2 (Functional Independence)",
+        intVal: 30.3,
+        ctrlVal: 30.5,
+        effectStat: "aRR 0.92 (95% CI 0.67–1.25) • Mortality 40% vs 43%",
+        sichInt: 5.0,
+        sichCtrl: 4.0,
+        mortInt: 40.0,
+        mortCtrl: 43.0,
+        higherIsBetter: true
+      },
+      pearl: "Extends the TNK-PLUS / TIMELESS lesson to posterior circulation: in 4.5–24h basilar occlusion headed straight to thrombectomy, prioritize rapid mechanical recanalization rather than routine late bridging TNK.",
+      pitfall: "Mortality in severe basilar occlusion remains ~40%—never delay EVT transfer or airway protection.",
+      socraticPrompt: "A patient with basilar occlusion arrives at 9 hours (NIHSS 18) directly at your EVT center. Does ATTENTION LATE support delaying groin puncture to push IV TNK?"
     },
     {
       id: "option",
@@ -1167,6 +1237,12 @@ window.STROKE_DATA = {
       category: "Early Prevention",
       q: "How did OCEANIC-STROKE (ISC 2026) change the paradigm of early (<72h) non-cardioembolic secondary prevention?",
       a: "Oral Factor XIa inhibitor asundexian (50 mg daily) added to standard antiplatelet therapy reduced recurrent ischemic stroke by 26% (6.2% vs 8.4%, HR 0.74) WITHOUT increasing ISTH major bleeding."
+    },
+    {
+      id: "fc-15",
+      category: "TNK & Late IVT",
+      q: "Contrast bridging IV Tenecteplase before EVT in the early (<4.5h) vs. late (4.5–24h) windows.",
+      a: "Early (<4.5h): BRIDGE-TNK proved IV TNK + EVT beats direct EVT (mRS 0–2: 52.9% vs 44.1%). Late (4.5–24h) with direct EVT access: TIMELESS, TNK-PLUS (44.2% vs 43.2%), and ATTENTION LATE (basilar: 30.3% vs 30.5%) were ALL neutral—go straight to rapid EVT, reserving late TNK for no-EVT spokes (TRACE-III) or non-LVO penumbra (OPTION)!"
     }
   ],
 
@@ -1266,6 +1342,18 @@ window.STROKE_DATA = {
       answer: 1,
       domain: "Early Prevention",
       explain: "Factor XIa inhibition uncoupled intrinsic thrombus amplification from Tissue Factor hemostasis, reducing recurrent stroke without major bleeding cost."
+    },
+    {
+      q: "A patient with a proximal M1 or basilar artery occlusion arrives directly at an EVT-capable hub 9 hours after LKW (with immediate angio access). What did TNK-PLUS and ATTENTION LATE (JAMA 2026) show about routine pre-EVT IV Tenecteplase?",
+      choices: [
+        "Late-window bridging TNK doubled mRS 0–2 in both M1 and basilar occlusions",
+        "Neither trial showed functional improvement over direct EVT (44.2% vs 43.2% in TNK-PLUS; 30.3% vs 30.5% in ATTENTION LATE)",
+        "Late-window bridging TNK cut mortality in half",
+        "EVT alone was inferior to IV TNK alone"
+      ],
+      answer: 1,
+      domain: "TNK & Late IVT",
+      explain: "Confirming TIMELESS, both TNK-PLUS (MCA) and ATTENTION LATE (basilar) were neutral for routine 4.5–24h bridging when rapid EVT is directly available—unlike early <4.5h bridging (BRIDGE-TNK)."
     }
   ],
 
@@ -1286,10 +1374,10 @@ window.STROKE_DATA = {
     },
     {
       domain: "Bridging IV TNK at Mothership Centers",
-      oldDogma: "'If angio is downstairs, maybe skip IV lytics and go Direct-to-EVT.'",
-      modernRule: "Bridge with IV TNK (0.25 mg/kg) <4.5h! BRIDGE-TNK proved 52.9% vs 44.1% mRS 0–2 without delaying EVT or spiking sICH.",
-      trials: ["BRIDGE-TNK"],
-      prompt: "Ask residents: What logistical advantage does a 5-second TNK bolus have over a 60-minute alteplase pump during bay-to-angio transport?"
+      oldDogma: "'Skip IV lytics whenever angio is downstairs—or bridge the exact same way in early and late windows.'",
+      modernRule: "Bridge with IV TNK <4.5h (BRIDGE-TNK: 52.9% vs 44.1% mRS 0–2), but skip routine 4.5–24h bridging when rapid EVT is immediately available (TIMELESS, TNK-PLUS, ATTENTION LATE all neutral).",
+      trials: ["BRIDGE-TNK", "TNK-PLUS", "ATTENTION LATE"],
+      prompt: "Ask residents: Why does bridging IV TNK win in <4.5h (BRIDGE-TNK) yet turn neutral in 4.5–24h direct-EVT centers (TNK-PLUS / ATTENTION LATE)?"
     },
     {
       domain: "Extended-Window (4.5–24h) IV Thrombolysis",

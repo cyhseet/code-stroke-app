@@ -10,10 +10,10 @@
   <div class="container">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon">⚡</div>
+        <div class="brand-icon" id="brand-icon">⚡</div>
         <div>
-          <h1>CodeStroke: Hyperacute Trials Lab</h1>
-          <p>Interactive Resident Curriculum • 2023–2026 Landmark AIS &amp; ICH Trials (ISC/ESOC Updated)</p>
+          <h1 id="brand-title">CodeStroke: Hyperacute &amp; Secondary Prevention Lab</h1>
+          <p id="brand-subtitle">Interactive Stroke Reference • Hyperacute Code Stroke &amp; Ward/Clinic Secondary Prevention (2026)</p>
         </div>
       </div>
       <div class="topbar-controls">
@@ -23,7 +23,18 @@
       </div>
     </header>
 
-    <nav class="nav-tabs" aria-label="Learning Modules">
+    <div class="track-switcher" role="tablist" aria-label="Clinical Track">
+      <button type="button" class="track-btn active" data-track="hyperacute">
+        <strong>⚡ Track 1: Hyperacute Code Stroke</strong>
+        <span>ED / Night Float • JMO ABCs, Pager Cases &amp; 22 Hyperacute Trials</span>
+      </button>
+      <button type="button" class="track-btn" data-track="secondary">
+        <strong>🛡️ Track 2: Secondary Stroke Prevention</strong>
+        <span>Ward &amp; Clinic Reference for Non-Stroke Neurologists (DAPT, AFib, Carotid, BP)</span>
+      </button>
+    </div>
+
+    <nav class="nav-tabs" id="nav-hyperacute" aria-label="Hyperacute Modules">
       <button class="nav-tab active" data-tab="jmo">🩺 1. JMO Quick Start (ABCs)</button>
       <button class="nav-tab" data-tab="simulator">📟 2. Night-Float Pager Sim</button>
       <button class="nav-tab" data-tab="matcher">🧭 3. Bedside Patient Matcher</button>
@@ -31,6 +42,13 @@
       <button class="nav-tab" data-tab="deck">🧠 5. Rounds Deck &amp; Quiz</button>
       <button class="nav-tab" data-tab="matrix">🗺️ 6. Dogma vs. 2026 Matrix</button>
       <button class="nav-tab" data-tab="feed">📰 7. Live Trials Feed</button>
+    </nav>
+
+    <nav class="nav-tabs" id="nav-secondary" aria-label="Secondary Prevention Modules" style="display:none;">
+      <button class="nav-tab active" data-sp-tab="dapt">💊 1. DAPT vs. SAPT</button>
+      <button class="nav-tab" data-sp-tab="afib">❤️ 2. AFib Anticoagulation Timing</button>
+      <button class="nav-tab" data-sp-tab="carotid">🩺 3. Carotid Stenosis (CEA vs. CAS)</button>
+      <button class="nav-tab" data-sp-tab="bp">🩸 4. Post-AIS Blood Pressure</button>
     </nav>
 
     <main id="app-view"></main>

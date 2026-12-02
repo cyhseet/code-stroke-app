@@ -18,9 +18,16 @@
   }
 
   const state = {
+    track: "hyperacute", // hyperacute | secondary
     tab: "jmo",
+    spTab: "dapt",       // dapt | afib | carotid | bp
     attendingMode: false,
     dark: safeGet("cs_dark", "0") === "1",
+    // Secondary Prevention interactive helpers
+    spDapt: { postLytics: "no", etiology: "noncardio", severity: "minor", onset: "lt24", cyp: "no" },
+    spAfib: { size: "moderate", ht: "none", valve: "nvaf" },
+    spCarotid: { symptom: "symptomatic", stenosis: "70-99", profile: "standard" },
+    spBp: { phase: "clinic", vascular: "standard", postLytics: "no" },
     // JMO Essentials
     jmoChecks: {},
     jmoTriage: {
@@ -1383,6 +1390,558 @@
     `;
   }
 
+  function findAnyTrial(id) {
+    const spTrials = (DATA.secondaryPrevention && DATA.secondaryPrevention.trials) || [];
+    return DATA.trials.find(x => x.id === id) || spTrials.find(x => x.id === id);
+  }
+
+  function spEvidencePills(ids) {
+    return `
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Click Trial Evidence:</span>
+        ${ids.map(id => {
+          const t = findAnyTrial(id);
+          return t ? `<button type="button" class="btn" style="padding:4px 9px;font-size:11.5px;" data-action="open-modal" data-tid="${t.id}">📊 ${t.name} (${t.year})</button>` : "";
+        }).join("")}
+      </div>
+    `;
+  }
+
+  function renderSecondaryDAPT() {
+    const d = state.spDapt;
+    let tone = "pos", title = "", detail = "", pills = ["sp-chance-point", "sp-inspires", "sp-thales"];
+
+    if (d.postLytics === "yes") {
+      tone = "neg";
+      title = "HOLD ALL Antiplatelets for 24 Hours Post-IV Thrombolysis!";
+      detail = "Never give aspirin, clopidogrel, or ticagrelor within 24 hours of IV Tenecteplase or Alteplase. Obtain repeat 24h CT head first to exclude hemorrhagic transformation before starting SAPT or DAPT.";
+      pills = ["sp-chance-point"];
+    } else if (d.etiology === "afib") {
+      tone = "neu";
+      title = "Cardioembolic AFib -> Transition to Oral Anticoagulation (NOT DAPT!)";
+      detail = "Give single-agent Aspirin briefly ONLY until DOAC starts (typically ≤4 days per CATALYST/ELAN/OPTIMAS), then STOP Aspirin once anticoagulated unless there is a recent coronary stent or ACS.";
+      pills = ["sp-catalyst", "sp-optimas", "sp-elan"];
+    } else if (d.etiology === "icad") {
+      tone = "pos";
+      title = "90-Day DAPT (Aspirin + Clopidogrel) + Intensive Medical Therapy (SAMMPRIS)";
+      detail = "For symptomatic severe (70–99%) intracranial atherosclerosis (ICAD): load Clopidogrel 300 mg then 75 mg daily + Aspirin 81–325 mg daily for 90 DAYS (not 21 days!), alongside SBP <140 mmHg and high-intensity statin. Step down to SAPT after day 90. Avoid upfront intracranial stenting.";
+      pills = ["sp-sammpris", "sp-inspires"];
+    } else if (d.severity === "modsev") {
+      tone = "neu";
+      title = "Single Antiplatelet Therapy (SAPT) — Avoid Routine DAPT";
+      detail = "Moderate-to-severe strokes (NIHSS >5 without 70–99% ICAD) carry higher hemorrhagic transformation risk and were excluded from CHANCE/POINT/THALES. Start SAPT (Aspirin 160–325 mg load then 81–100 mg daily, OR Clopidogrel 75 mg daily).";
+      pills = ["sp-chance-point", "oceanic-stroke"];
+    } else if (d.onset === "gt72") {
+      tone = "neu";
+      title = "Presented >72 Hours After Onset -> Start SAPT (Unless Severe 70–99% ICAD)";
+      detail = "Short-term DAPT benefit is heavily front-loaded in the first 24–72 hours (CHANCE/POINT <24h; INSPIRES ≤72h). Past 72h for non-ICAD minor stroke/TIA, treat with SAPT + risk-factor optimization (statin, BP, lifestyle).";
+      pills = ["sp-inspires", "sp-chance-point"];
+    } else if (d.cyp === "yes") {
+      tone = "pos";
+      title = "30-Day DAPT with Ticagrelor + Aspirin (THALES / CHANCE-2)";
+      detail = "For known CYP2C19 loss-of-function or recurrent stroke while already on clopidogrel: load Ticagrelor 180 mg then 90 mg BID + Aspirin 75–100 mg daily for 21–30 days, then step down to SAPT. Watch for dyspnea & minor bleeding (severe bleed 0.5% vs 0.1%).";
+      pills = ["sp-thales", "sp-chance-point"];
+    } else if (d.onset === "24to72") {
+      tone = "pos";
+      title = "21-Day DAPT Within 72h Window (INSPIRES Criteria — Presumed Atherosclerotic)";
+      detail = "Load Clopidogrel 300 mg then 75 mg daily + Aspirin 75–100 mg daily for 21 days (then continue SAPT). INSPIRES (NEJM 2023) proved benefit out to 72 hours specifically for mild atherosclerotic AIS (NIHSS ≤5) or high-risk TIA (ABCD² ≥4).";
+      pills = ["sp-inspires", "sp-chance-point"];
+    } else {
+      tone = "pos";
+      title = "21-Day DAPT: Aspirin + Clopidogrel (CHANCE & POINT — Class I)";
+      detail = "Load Clopidogrel 300–600 mg then 75 mg daily + Aspirin 160–325 mg load then 75–100 mg daily for EXACTLY 21 DAYS, then step down to SAPT (Clopidogrel or Aspirin alone). Document the exact stop date on the discharge summary!";
+      pills = ["sp-chance-point", "sp-thales", "sp-inspires"];
+    }
+
+    const bg = tone === "pos" ? "var(--success-soft)" : tone === "neu" ? "var(--warning-soft)" : "var(--danger-soft)";
+    const col = tone === "pos" ? "var(--success)" : tone === "neu" ? "var(--warning)" : "var(--danger)";
+
+    return `
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2 style="margin:0 0 4px;font-size:16.5px;">💊 DAPT vs. SAPT Ward &amp; Clinic Decision Helper</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">Select patient profile to determine antiplatelet regimen, loading dose, and exact duration.</p>
+
+          <div style="display:grid;gap:11px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">1. Received IV Thrombolysis Within Last 24 Hours?</div>
+              <div class="chip-group">
+                <button class="chip ${d.postLytics === "no" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="postLytics" data-val="no">No (or &gt;24h + Clean Repeat CT)</button>
+                <button class="chip ${d.postLytics === "yes" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="postLytics" data-val="yes">Yes (&lt;24h Post-Lytics)</button>
+              </div>
+            </div>
+            ${d.postLytics === "no" ? `
+              <div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. Suspected Stroke Mechanism</div>
+                <div class="chip-group">
+                  <button class="chip ${d.etiology === "noncardio" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="etiology" data-val="noncardio">Non-Cardioembolic (Athero / Lacunar / Cryptogenic)</button>
+                  <button class="chip ${d.etiology === "icad" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="etiology" data-val="icad">Symptomatic 70–99% Intracranial Stenosis (ICAD)</button>
+                  <button class="chip ${d.etiology === "afib" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="etiology" data-val="afib">Atrial Fibrillation (Cardioembolic)</button>
+                </div>
+              </div>
+              ${d.etiology === "noncardio" ? `
+                <div>
+                  <div style="font-size:12px;font-weight:700;margin-bottom:5px;">3. Deficit Severity</div>
+                  <div class="chip-group">
+                    <button class="chip ${d.severity === "minor" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="severity" data-val="minor">Minor AIS (NIHSS ≤3–5) or High-Risk TIA (ABCD² ≥4)</button>
+                    <button class="chip ${d.severity === "modsev" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="severity" data-val="modsev">Moderate–Severe AIS (NIHSS &gt;5)</button>
+                  </div>
+                </div>
+                ${d.severity === "minor" ? `
+                  <div>
+                    <div style="font-size:12px;font-weight:700;margin-bottom:5px;">4. Time Since Symptom Onset</div>
+                    <div class="chip-group">
+                      <button class="chip ${d.onset === "lt24" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="onset" data-val="lt24">&lt; 24 Hours</button>
+                      <button class="chip ${d.onset === "24to72" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="onset" data-val="24to72">24 – 72 Hours (Atherosclerotic)</button>
+                      <button class="chip ${d.onset === "gt72" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="onset" data-val="gt72">&gt; 72 Hours</button>
+                    </div>
+                  </div>
+                  ${d.onset !== "gt72" ? `
+                    <div>
+                      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">5. CYP2C19 Loss-of-Function or Stroke While Already on Clopidogrel?</div>
+                      <div class="chip-group">
+                        <button class="chip ${d.cyp === "no" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="cyp" data-val="no">No / Unknown (Standard)</button>
+                        <button class="chip ${d.cyp === "yes" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="cyp" data-val="yes">Yes (CYP2C19 LOF / Clopidogrel Failure)</button>
+                      </div>
+                    </div>
+                  ` : ""}
+                ` : ""}
+              ` : ""}
+            ` : ""}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">⚡ Recommended Antiplatelet Plan</h3>
+          <div style="padding:13px 15px;border-radius:10px;background:${bg};border-left:4px solid ${col};">
+            <div style="font-weight:800;font-size:14px;color:${col};margin-bottom:4px;">${title}</div>
+            <div style="font-size:13px;line-height:1.5;">${detail}</div>
+          </div>
+          ${spEvidencePills(pills)}
+
+          <div style="margin-top:14px;padding:11px 13px;border-radius:9px;background:var(--surface-alt);font-size:12.5px;">
+            <strong>🩺 Clinic &amp; Discharge Pitfalls to Avoid:</strong>
+            <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55;">
+              <li><strong>Always specify a hard stop date for DAPT</strong> (Day 21, 30, or 90) so patients don't stay on lifelong dual therapy (bleeding outweighs benefit!).</li>
+              <li><strong>GI protection on DAPT:</strong> Use <strong>pantoprazole</strong> or famotidine—avoid omeprazole/esomeprazole with clopidogrel (CYP2C19 inhibition).</li>
+              <li><strong>2026 Horizon:</strong> Oral Factor XIa inhibitor <strong>asundexian</strong> added to antiplatelets &lt;72h cut recurrent non-cardioembolic AIS by 26% without major bleeding (<code>OCEANIC-STROKE</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15.5px;">📋 DAPT vs. SAPT Quick Criteria Table</h3>
+        <div style="overflow-x:auto;">
+          <table class="matrix">
+            <thead>
+              <tr><th>Clinical Scenario</th><th>Regimen &amp; Load</th><th>Duration -> Step-Down</th><th>Anchor Evidence</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Minor AIS (NIHSS ≤3) or High-Risk TIA (ABCD² ≥4), &lt;24h</strong></td>
+                <td>Aspirin 160–325 mg then 75–100 mg + Clopidogrel 300–600 mg then 75 mg daily</td>
+                <td><strong>21 days</strong> -> SAPT (Clopidogrel or Aspirin)</td>
+                <td><button type="button" class="btn" style="padding:3px 7px;font-size:11px;" data-action="open-modal" data-tid="sp-chance-point">CHANCE &amp; POINT</button></td>
+              </tr>
+              <tr>
+                <td><strong>Atherosclerotic Minor AIS (NIHSS ≤5) or High-Risk TIA, 24–72h</strong></td>
+                <td>Aspirin + Clopidogrel (300 mg load)</td>
+                <td><strong>21 days</strong> -> SAPT</td>
+                <td><button type="button" class="btn" style="padding:3px 7px;font-size:11px;" data-action="open-modal" data-tid="sp-inspires">INSPIRES (2023)</button></td>
+              </tr>
+              <tr>
+                <td><strong>NIHSS ≤5 / CYP2C19 LOF / Clopidogrel Failure, &lt;24h</strong></td>
+                <td>Aspirin + Ticagrelor (180 mg load, then 90 mg BID)</td>
+                <td><strong>21–30 days</strong> -> SAPT</td>
+                <td><button type="button" class="btn" style="padding:3px 7px;font-size:11px;" data-action="open-modal" data-tid="sp-thales">THALES / CHANCE-2</button></td>
+              </tr>
+              <tr>
+                <td><strong>Symptomatic Severe (70–99%) Intracranial Stenosis (ICAD)</strong></td>
+                <td>Aspirin + Clopidogrel 75 mg daily (+ SBP &lt;140, high-intensity statin)</td>
+                <td><strong>90 days</strong> -> SAPT</td>
+                <td><button type="button" class="btn" style="padding:3px 7px;font-size:11px;" data-action="open-modal" data-tid="sp-sammpris">SAMMPRIS / CASSISS</button></td>
+              </tr>
+              <tr>
+                <td><strong>Moderate–Severe AIS (NIHSS &gt;5, non-ICAD) or &gt;72h</strong></td>
+                <td><strong>SAPT alone</strong> (Aspirin 75–100 mg OR Clopidogrel 75 mg daily)</td>
+                <td>Long-term SAPT</td>
+                <td>Guideline Standard</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSecondaryAFib() {
+    const a = state.spAfib;
+    let tone = "pos", title = "", detail = "", pills = ["sp-catalyst", "sp-optimas", "sp-elan"];
+
+    if (a.valve === "mech") {
+      tone = "neg";
+      title = "DOACs Contraindicated -> Use Warfarin (Target INR 2.0–3.0 or Valve-Specific)";
+      detail = "Mechanical heart valves and moderate-to-severe rheumatic mitral stenosis require Warfarin (never DOACs). Coordinate timing with Cardiology/Stroke—generally start once parenchymal hemorrhage is excluded.";
+      pills = ["sp-catalyst"];
+    } else if (a.ht === "ph") {
+      tone = "neg";
+      title = "HOLD Anticoagulation — Parenchymal Hematoma (PH1 / PH2) Present!";
+      detail = "Patients with frank parenchymal hematoma (mass effect or confluent clot inside infarct) were excluded from early-DOAC trials. Repeat CT in 5–7 days to confirm hematoma stability/resolution before re-evaluating anticoagulation (typically ≥10–14 days, individualized).";
+      pills = ["sp-elan", "sp-optimas"];
+    } else if (a.size === "major") {
+      tone = "neu";
+      title = "Major Infarct (>1 Arterial Territory / Large MCA / Brainstem): Repeat CT -> Start DOAC Around Day 4–7";
+      detail = "Per ELAN (Day 6–7 for major stroke) and OPTIMAS/CATALYST (broad safety ≤4 days when no PH): obtain repeat CT at Day 3–6 to confirm no parenchymal hematoma (PH1/2), then start DOAC (rather than waiting 12–14 days!). Petechial HI1/HI2 alone does not usually require prolonged delay.";
+      pills = ["sp-catalyst", "sp-elan", "sp-optimas"];
+    } else if (a.size === "moderate") {
+      tone = "pos";
+      title = "Moderate Infarct (Cortical Branch / Subcortical >1.5 cm): Start DOAC Within 2–4 Days!";
+      detail = "Supported by ELAN (<48h), OPTIMAS (≤4 days), and CATALYST (N=5,441: early ≤4d cut 30-day stroke 2.1% vs 3.0% with identical 0.4% sICH!). Ensure blood pressure is controlled and no PH1/PH2 on repeat imaging (especially if post-thrombolysis).";
+      pills = ["sp-catalyst", "sp-optimas", "sp-elan"];
+    } else {
+      tone = "pos";
+      title = "Minor Infarct (≤1.5 cm) or TIA: Start DOAC Immediately / Within 24–48 Hours!";
+      detail = "ELAN, OPTIMAS, and CATALYST all show excellent safety (sICH ~0.2–0.4%) for starting a DOAC within 24–48 hours in TIA or minor infarcts (once 24h post-lytic CT is clear, if lytics were given).";
+      pills = ["sp-catalyst", "sp-elan", "sp-optimas"];
+    }
+
+    const bg = tone === "pos" ? "var(--success-soft)" : tone === "neu" ? "var(--warning-soft)" : "var(--danger-soft)";
+    const col = tone === "pos" ? "var(--success)" : tone === "neu" ? "var(--warning)" : "var(--danger)";
+
+    return `
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2 style="margin:0 0 4px;font-size:16.5px;">❤️ When to Start Anticoagulation After AFib Stroke?</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">Modern RCT-based timing (ELAN, OPTIMAS, CATALYST 2025) replacing the outdated 1-3-6-12 rule.</p>
+
+          <div style="display:grid;gap:11px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">1. Valve / Anticoagulant Profile</div>
+              <div class="chip-group">
+                <button class="chip ${a.valve === "nvaf" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="valve" data-val="nvaf">Non-Valvular AFib (DOAC Candidate)</button>
+                <button class="chip ${a.valve === "mech" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="valve" data-val="mech">Mechanical Valve / Mod-Sev Mitral Stenosis</button>
+              </div>
+            </div>
+            ${a.valve === "nvaf" ? `
+              <div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. Infarct Size on Brain CT / MRI (ELAN Classification)</div>
+                <div class="chip-group">
+                  <button class="chip ${a.size === "minor" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="size" data-val="minor">TIA or Minor (≤1.5 cm)</button>
+                  <button class="chip ${a.size === "moderate" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="size" data-val="moderate">Moderate (Cortical Branch)</button>
+                  <button class="chip ${a.size === "major" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="size" data-val="major">Major (&gt;1 Territory / Large MCA / Brainstem)</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">3. Hemorrhagic Transformation on Repeat Imaging</div>
+                <div class="chip-group">
+                  <button class="chip ${a.ht === "none" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="ht" data-val="none">None</button>
+                  <button class="chip ${a.ht === "hi" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="ht" data-val="hi">Petechial Only (HI1 / HI2)</button>
+                  <button class="chip ${a.ht === "ph" ? "active" : ""}" data-action="set-sp" data-group="spAfib" data-key="ht" data-val="ph">Parenchymal Hematoma (PH1 / PH2)</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">⚡ Recommended Anticoagulation Timing</h3>
+          <div style="padding:13px 15px;border-radius:10px;background:${bg};border-left:4px solid ${col};">
+            <div style="font-weight:800;font-size:14px;color:${col};margin-bottom:4px;">${title}</div>
+            <div style="font-size:13px;line-height:1.5;">${detail}</div>
+          </div>
+          ${spEvidencePills(pills)}
+
+          <div style="margin-top:14px;padding:11px 13px;border-radius:9px;background:var(--surface-alt);font-size:12.5px;">
+            <strong>✅ Ward Checklist Before First DOAC Dose:</strong>
+            <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55;">
+              <li><strong>No LMWH / Heparin Bridging:</strong> Therapeutic heparin bridging raises sICH without lowering recurrent stroke. Give Aspirin only until DOAC starts, then <strong>STOP Aspirin</strong> (unless recent stent/ACS).</li>
+              <li><strong>Verify CrCl &amp; Dose-Reduction Criteria:</strong> Check Cockcroft-Gault CrCl, age, and weight (e.g., Apixaban 2.5 mg BID only if ≥2 of: age ≥80, weight ≤60 kg, Cr ≥133 µmol/L [1.5 mg/dL]).</li>
+              <li><strong>Repeat CT When Indicated:</strong> Always re-image before starting DOAC if post-IV lytics, post-EVT, major infarct, or any clinical worsening.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15.5px;">🔄 Old "1-3-6-12" Dogma vs. Modern RCT Evidence (CATALYST 2025)</h3>
+        <div style="overflow-x:auto;">
+          <table class="matrix">
+            <thead>
+              <tr><th>Infarct Category</th><th>Old Expert Opinion (1-3-6-12)</th><th>Modern RCT Standard (ELAN / OPTIMAS / CATALYST)</th><th>Key Caveat</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>TIA / Minor (≤1.5 cm)</strong></td><td>Day 1–3</td><td><strong>Within 24–48 hours</strong></td><td>Wait 24h + repeat CT if IV lytics given.</td></tr>
+              <tr><td><strong>Moderate Infarct</strong></td><td>Day 6</td><td><strong>Within 48h – 4 days</strong></td><td>sICH was only 0.2–0.6% in ELAN/OPTIMAS!</td></tr>
+              <tr><td><strong>Major Infarct</strong></td><td>Day 12–14</td><td><strong>Day 4–7</strong> (after repeat CT excludes PH1/PH2)</td><td>Defer if frank parenchymal hematoma (PH) or uncontrolled BP.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSecondaryCarotid() {
+    const c = state.spCarotid;
+    let tone = "pos", title = "", detail = "", pills = ["sp-nascet", "sp-crest2", "sp-ecst2"];
+
+    if (c.stenosis === "lt50" || c.stenosis === "occ") {
+      tone = "neu";
+      title = "Intensive Medical Management (IMM) ONLY — Do NOT Revascularize";
+      detail = "Neither <50% carotid stenosis nor chronic/near-total occlusion benefits from CEA or CAS (NASCET/ECST). Treat aggressively with high-intensity statin (LDL <1.8 mmol/L [70 mg/dL] or <1.4), BP <130/80, antiplatelet therapy, and smoking cessation.";
+      pills = ["sp-nascet", "sp-ecst2"];
+    } else if (c.symptom === "symptomatic") {
+      if (c.stenosis === "70-99") {
+        if (c.profile === "highsurg") {
+          tone = "pos";
+          title = "Urgent Carotid Artery Stenting (CAS / TCAR) Within 14 Days + IMM";
+          detail = "Symptomatic 70–99% stenosis has a massive benefit from early revascularization (NNT ≈ 6 within 14d!). Because of high surgical risk (prior neck radiation, prior CEA/restenosis, high C2+ bifurcation, contralateral laryngeal palsy, or severe cardiac/pulmonary disease), CAS (or TCAR) is favored over CEA.";
+        } else {
+          tone = "pos";
+          title = "Urgent Carotid Endarterectomy (CEA) Within 14 Days + IMM (Class I)";
+          detail = `Symptomatic 70–99% stenosis demands urgent revascularization ideally within 48h–14 days once stable (benefit drops sharply after 2 weeks!). ${c.profile === "age70" ? "In age ≥70 or calcified/tortuous aortic arch, CEA has significantly lower periprocedural stroke risk than transfemoral CAS (CREST/ICSS)." : "CEA is first-line (CAS is an acceptable alternative in younger patients <70 with favorable anatomy at high-volume centers with <6% risk)."}`;
+        }
+        pills = ["sp-nascet"];
+      } else {
+        // Symptomatic 50-69%
+        tone = "neu";
+        title = `Selective Early Revascularization (${c.profile === "highsurg" ? "CAS" : "CEA"} Within 14 Days) + Mandatory IMM`;
+        detail = "Symptomatic 50–69% stenosis offers modest benefit (NNT ≈ 15–20), highest in men, hemispheric stroke (vs isolated ocular TIA), ulcerated plaque, and when performed within 14 days at a center with <6% perioperative stroke/death risk. For low-risk features (CAR score <20% per ECST-2), IMM alone is reasonable.";
+        pills = ["sp-nascet", "sp-ecst2"];
+      }
+    } else {
+      // Asymptomatic
+      if (c.stenosis === "50-69") {
+        tone = "neu";
+        title = "Intensive Medical Management (IMM) Alone — Surveillance Duplex";
+        detail = "Asymptomatic 50–69% stenosis does NOT warrant routine CEA or CAS. Optimize high-intensity statin, BP <130/80, antiplatelet, smoking cessation, and monitor annually for progression to ≥70% or high-risk plaque features.";
+        pills = ["sp-ecst2", "sp-crest2"];
+      } else {
+        // Asymptomatic 70-99% -> CREST-2!
+        tone = "neu";
+        title = "Mandatory Intensive Medical Management (IMM) First; Discuss Selective CAS (CREST-2 2025/2026!)";
+        detail = "Paradigm shift from CREST-2 (NEJM): Against modern IMM, CAS + IMM significantly lowered 4-year stroke/death (2.8% vs 6.0%, p=0.02), whereas CEA + IMM did NOT reach statistical significance over IMM alone (3.7% vs 5.3%)! Start ALL patients on full IMM; consider multidisciplinary referral (favoring CAS when anatomy/operator risk <3% permit, and life expectancy >3–5 yrs; ECST-2 supports IMM alone in low-risk stable plaque).";
+        pills = ["sp-crest2", "sp-ecst2"];
+      }
+    }
+
+    const bg = tone === "pos" ? "var(--success-soft)" : "var(--warning-soft)";
+    const col = tone === "pos" ? "var(--success)" : "var(--warning)";
+
+    return `
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2 style="margin:0 0 4px;font-size:16.5px;">🩺 Carotid Stenosis: CEA vs. CAS vs. Medical Therapy</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">Updated with <strong>CREST-2 (NEJM 2025/2026)</strong> and <strong>ECST-2</strong> for ward &amp; clinic referrals.</p>
+
+          <div style="display:grid;gap:11px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">1. Clinical Presentation</div>
+              <div class="chip-group">
+                <button class="chip ${c.symptom === "symptomatic" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="symptom" data-val="symptomatic">Symptomatic (Ipsilateral TIA/Stroke &lt;6 mo)</button>
+                <button class="chip ${c.symptom === "asymptomatic" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="symptom" data-val="asymptomatic">Asymptomatic (Incidental / No Recent Event)</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. Degree of ICA Stenosis (NASCET Criteria)</div>
+              <div class="chip-group">
+                <button class="chip ${c.stenosis === "lt50" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="stenosis" data-val="lt50">&lt; 50%</button>
+                <button class="chip ${c.stenosis === "50-69" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="stenosis" data-val="50-69">50 – 69%</button>
+                <button class="chip ${c.stenosis === "70-99" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="stenosis" data-val="70-99">70 – 99% (Severe)</button>
+                <button class="chip ${c.stenosis === "occ" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="stenosis" data-val="occ">Chronic Total / Near-Occlusion</button>
+              </div>
+            </div>
+            ${c.stenosis === "50-69" || c.stenosis === "70-99" ? `
+              <div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">3. Patient Age &amp; Surgical/Anatomical Profile</div>
+                <div class="chip-group">
+                  <button class="chip ${c.profile === "standard" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="profile" data-val="standard">Standard Risk, Age &lt; 70</button>
+                  <button class="chip ${c.profile === "age70" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="profile" data-val="age70">Age ≥ 70 or Tortuous/Calcified Arch</button>
+                  <button class="chip ${c.profile === "highsurg" ? "active" : ""}" data-action="set-sp" data-group="spCarotid" data-key="profile" data-val="highsurg">High Surgical Risk (Neck Radiation / Prior CEA / High C2+)</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">⚡ Referral &amp; Management Verdict</h3>
+          <div style="padding:13px 15px;border-radius:10px;background:${bg};border-left:4px solid ${col};">
+            <div style="font-weight:800;font-size:14px;color:${col};margin-bottom:4px;">${title}</div>
+            <div style="font-size:13px;line-height:1.5;">${detail}</div>
+          </div>
+          ${spEvidencePills(pills)}
+
+          <div style="margin-top:14px;padding:11px 13px;border-radius:9px;background:var(--surface-alt);font-size:12.5px;">
+            <strong>💊 Mandatory Intensive Medical Management (IMM) for ALL Carotid Patients:</strong>
+            <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55;">
+              <li><strong>High-intensity statin</strong> (e.g., Atorvastatin 40–80 mg or Rosuvastatin 20–40 mg; target LDL &lt;1.8 mmol/L [70 mg/dL], ideally &lt;1.4 mmol/L [55 mg/dL] ± ezetimibe).</li>
+              <li><strong>BP control</strong> (&lt;130/80 once stabilized), <strong>antiplatelet</strong> (or peri-CAS DAPT × 30d), <strong>HbA1c &lt;7%</strong>, and complete smoking cessation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15.5px;">⚖️ CEA vs. CAS Quick Selection Guide</h3>
+        <div style="overflow-x:auto;">
+          <table class="matrix">
+            <thead>
+              <tr><th>Favor CEA (Endarterectomy)</th><th>Favor CAS (Stenting / TCAR)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  • <strong>Symptomatic age ≥70 years</strong> (lower periprocedural stroke)<br/>
+                  • Type III / heavily calcified or tortuous aortic arch<br/>
+                  • Circumferential heavy plaque calcification or long soft thrombus<br/>
+                  • Unable to tolerate 30 days of peri-stent DAPT
+                </td>
+                <td>
+                  • <strong>Asymptomatic ≥70% pursuing intervention (CREST-2: 2.8% vs 6.0%!)</strong><br/>
+                  • Prior neck irradiation, radical neck dissection, or post-CEA restenosis<br/>
+                  • High carotid bifurcation (above C2) or low intrathoracic lesion<br/>
+                  • Contralateral vocal cord palsy or severe cardiopulmonary surgical risk
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSecondaryBP() {
+    const b = state.spBp;
+    let tone = "pos", title = "", detail = "", pills = ["sp-sps3", "sp-progress"];
+
+    if (b.phase === "ward") {
+      if (b.postLytics === "yes") {
+        tone = "neg";
+        title = "First 24h Post-IV Thrombolysis: Keep Strictly < 180 / 105 mmHg";
+        detail = "Use IV titratable agents (labetalol / nicardipine) for the first 24 hours post-lytics. After 24h repeat CT excludes hemorrhage and neuro exam is stable, gradually reintroduce oral home antihypertensives.";
+        pills = ["sp-progress"];
+      } else if (b.vascular === "icad" || b.vascular === "bilat") {
+        tone = "neu";
+        title = "Acute Ward (24–72h) + Critical Flow-Limiting Stenosis: Avoid Rapid BP Drops!";
+        detail = "Hold aggressive antihypertensive restarts while deficits fluctuate or during hemodynamic watershed ischemia (permissive up to 220/120 in first 24–48h). Reintroduce oral therapy cautiously only once supine/standing exam is stable, targeting <140/90 mmHg initially.";
+        pills = ["sp-sammpris"];
+      } else {
+        tone = "neu";
+        title = "Acute Ward Transition (24–72h): Permissive Initially -> Restart Home Meds Smoothly at 24–72h";
+        detail = "Do not drop BP abruptly during the first 24–48 hours (permissive up to 220/120 if no lytics). Once neurologically stable (typically 24–72h post-onset), safely restart home antihypertensives or initiate low-dose oral therapy (avoiding >15% drop in 24h).";
+        pills = ["sp-progress", "sp-sps3"];
+      }
+    } else {
+      // Outpatient / Discharge Clinic (>=72h)
+      if (b.vascular === "icad") {
+        tone = "neu";
+        title = "Outpatient Target for Symptomatic 70–99% ICAD: < 140 / 90 mmHg Initially (SAMMPRIS)";
+        detail = "In severe flow-limiting intracranial stenosis, target SBP <140 mmHg initially (paired with 90-day DAPT and high-intensity statin) to avoid hypoperfusion strokes; carefully consider lower targets only if asymptomatic/well-collateralized on follow-up.";
+        pills = ["sp-sammpris"];
+      } else if (b.vascular === "bilat") {
+        tone = "neu";
+        title = "Unrevascularized Critical Bilateral Carotid / Watershed: Individualize (< 140 / 90 Until Revascularized)";
+        detail = "Avoid aggressive lowering below 130 mmHg if severe bilateral carotid stenosis or orthostatic borderzone symptoms are present; once revascularized, transition toward <130/80 mmHg (watch for post-CEA/CAS hyperperfusion syndrome!).";
+        pills = ["sp-nascet", "sp-sammpris"];
+      } else if (b.vascular === "lacunar") {
+        tone = "pos";
+        title = "Outpatient Target Post-Lacunar Stroke: SBP < 130 mmHg (< 130 / 80 mmHg) — SPS3!";
+        detail = "In MRI-confirmed lacunar stroke (SPS3), targeting SBP <130 mmHg slashed intracerebral hemorrhage by 63% (HR 0.37, p=0.03) with a strong trend toward lower all-stroke recurrence. Titrate gradually in clinic using thiazide-like diuretic, ACEi/ARB, or amlodipine.";
+        pills = ["sp-sps3", "sp-progress"];
+      } else {
+        tone = "pos";
+        title = "Standard Long-Term Outpatient Target Post-AIS: < 130 / 80 mmHg (AHA/ASA Class I)";
+        detail = "Supported by PROGRESS, RESPECT, SPS3, and SPRINT: lowering BP to <130/80 mmHg reduces recurrent stroke by ~22–43% (even in patients with 'borderline' baseline BP!). Start/titrate after 72h once neurologically stable.";
+        pills = ["sp-progress", "sp-sps3"];
+      }
+    }
+
+    const bg = tone === "pos" ? "var(--success-soft)" : tone === "neu" ? "var(--warning-soft)" : "var(--danger-soft)";
+    const col = tone === "pos" ? "var(--success)" : tone === "neu" ? "var(--warning)" : "var(--danger)";
+
+    return `
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2 style="margin:0 0 4px;font-size:16.5px;">🩸 Post-Ischemic Stroke Blood Pressure Target Finder</h2>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">Navigate the ward-to-clinic transition safely without causing watershed hypoperfusion.</p>
+
+          <div style="display:grid;gap:11px;">
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">1. Care Setting / Timing Post-Stroke</div>
+              <div class="chip-group">
+                <button class="chip ${b.phase === "ward" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="phase" data-val="ward">Inpatient Acute Ward (24 – 72 Hours)</button>
+                <button class="chip ${b.phase === "clinic" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="phase" data-val="clinic">Discharge / Outpatient Clinic (&gt; 72 Hours)</button>
+              </div>
+            </div>
+            ${b.phase === "ward" ? `
+              <div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. Within 24h of IV Thrombolysis?</div>
+                <div class="chip-group">
+                  <button class="chip ${b.postLytics === "no" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="postLytics" data-val="no">No (or &gt;24h Post-Lytics)</button>
+                  <button class="chip ${b.postLytics === "yes" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="postLytics" data-val="yes">Yes (&lt;24h Post-Lytics)</button>
+                </div>
+              </div>
+            ` : ""}
+            <div>
+              <div style="font-size:12px;font-weight:700;margin-bottom:5px;">${b.phase === "ward" ? "3." : "2."} Vascular / Stroke Subtype</div>
+              <div class="chip-group">
+                <button class="chip ${b.vascular === "standard" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="vascular" data-val="standard">Standard Post-AIS / Non-Stenotic</button>
+                <button class="chip ${b.vascular === "lacunar" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="vascular" data-val="lacunar">Lacunar (Small-Vessel) Infarct</button>
+                <button class="chip ${b.vascular === "icad" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="vascular" data-val="icad">Symptomatic 70–99% ICAD</button>
+                <button class="chip ${b.vascular === "bilat" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="vascular" data-val="bilat">Critical Bilateral Carotid / Watershed</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">⚡ Blood Pressure Target &amp; Strategy</h3>
+          <div style="padding:13px 15px;border-radius:10px;background:${bg};border-left:4px solid ${col};">
+            <div style="font-weight:800;font-size:14px;color:${col};margin-bottom:4px;">${title}</div>
+            <div style="font-size:13px;line-height:1.5;">${detail}</div>
+          </div>
+          ${spEvidencePills(pills)}
+
+          <div style="margin-top:14px;padding:11px 13px;border-radius:9px;background:var(--surface-alt);font-size:12.5px;">
+            <strong>💊 First-Line Clinic Antihypertensive Choices:</strong>
+            <ul style="margin:6px 0 0 18px;padding:0;line-height:1.55;">
+              <li><strong>Preferred Combos:</strong> Thiazide-like diuretic (<strong>indapamide</strong> or chlorthalidone — <code>PROGRESS</code>) ± <strong>ACEi / ARB</strong>, OR dihydropyridine CCB (<strong>amlodipine</strong> — lowers visit-to-visit BP variability!).</li>
+              <li><strong>Avoid Beta-Blockers as 1st-Line Monotherapy</strong> unless compelling cardiac indication (AFib rate control, HFrEF, CAD)—less effective for stroke prevention.</li>
+              <li><strong>Home BP Diary:</strong> Check seated &amp; standing BP in clinic to avoid orthostatic falls in older stroke patients.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15.5px;">⏱️ Post-AIS Blood Pressure Timeline (At a Glance)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+          <div style="padding:11px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">First 24 Hours</div>
+            <div style="font-size:15px;font-weight:800;color:var(--primary);margin:3px 0;">&lt;180/105 (Lytics) • &lt;220/120 (No Lytics)</div>
+            <div style="font-size:12px;color:var(--text-muted);">Protect penumbral collaterals; avoid abrupt drops.</div>
+          </div>
+          <div style="padding:11px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Ward Transition (24–72h)</div>
+            <div style="font-size:15px;font-weight:800;color:var(--primary);margin:3px 0;">Gentle Restart Once Stable</div>
+            <div style="font-size:12px;color:var(--text-muted);">Resume home meds if neuro exam stable &amp; no watershed fluctuation.</div>
+          </div>
+          <div style="padding:11px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Outpatient Clinic (&gt;72h)</div>
+            <div style="font-size:15px;font-weight:800;color:var(--success);margin:3px 0;">&lt; 130 / 80 mmHg</div>
+            <div style="font-size:12px;color:var(--text-muted);">Standard target (SPS3 / PROGRESS / RESPECT / AHA).</div>
+          </div>
+          <div style="padding:11px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Severe ICAD / Bilateral Carotid</div>
+            <div style="font-size:15px;font-weight:800;color:var(--warning);margin:3px 0;">&lt; 140 / 90 mmHg Initially</div>
+            <div style="font-size:12px;color:var(--text-muted);">SAMMPRIS exception—prevent flow-limiting hypoperfusion.</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderModal() {
     const backdrop = document.getElementById("trial-modal");
     if (!state.modalTrialId) {
@@ -1390,7 +1949,7 @@
       backdrop.innerHTML = "";
       return;
     }
-    const t = DATA.trials.find(x => x.id === state.modalTrialId);
+    const t = findAnyTrial(state.modalTrialId);
     if (!t) return;
     backdrop.classList.add("open");
     backdrop.innerHTML = `
@@ -1429,25 +1988,50 @@
     const solvedCasesCount = Object.keys(state.solvedCases).length;
     const masteredFcCount = Object.values(state.fcRatings).filter(v => v === "mastered").length;
 
-    document.getElementById("header-stats").textContent =
-      `Cases: ${solvedCasesCount}/${DATA.cases.length} • Cards Mastered: ${masteredFcCount}/${DATA.flashcards.length}`;
+    const statsEl = document.getElementById("header-stats");
+    if (state.track === "secondary") {
+      statsEl.textContent = "Ward & Clinic Guide • Non-Stroke Neurologists";
+    } else {
+      statsEl.textContent = `Cases: ${solvedCasesCount}/${DATA.cases.length} • Cards Mastered: ${masteredFcCount}/${DATA.flashcards.length}`;
+    }
 
     const attBtn = document.getElementById("btn-attending");
     attBtn.className = "btn " + (state.attendingMode ? "btn-active-attending" : "");
     attBtn.textContent = state.attendingMode ? "👩‍⚕️ Attending Prompts: ON" : "👩‍⚕️ Attending Mode";
 
-    document.querySelectorAll(".nav-tab").forEach(btn => {
+    document.querySelectorAll(".track-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.track === state.track);
+    });
+
+    const navHyp = document.getElementById("nav-hyperacute");
+    const navSec = document.getElementById("nav-secondary");
+    if (navHyp && navSec) {
+      navHyp.style.display = state.track === "hyperacute" ? "flex" : "none";
+      navSec.style.display = state.track === "secondary" ? "flex" : "none";
+    }
+
+    document.querySelectorAll("#nav-hyperacute .nav-tab").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === state.tab);
+    });
+    document.querySelectorAll("#nav-secondary .nav-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.spTab === state.spTab);
     });
 
     const view = document.getElementById("app-view");
-    if (state.tab === "jmo") view.innerHTML = renderJMO();
-    else if (state.tab === "simulator") view.innerHTML = renderSimulator();
-    else if (state.tab === "matcher") view.innerHTML = renderMatcher();
-    else if (state.tab === "explorer") view.innerHTML = renderExplorer();
-    else if (state.tab === "deck") view.innerHTML = renderFlashcardsAndQuiz();
-    else if (state.tab === "matrix") view.innerHTML = renderMatrix();
-    else if (state.tab === "feed") view.innerHTML = renderFeed();
+    if (state.track === "secondary") {
+      if (state.spTab === "dapt") view.innerHTML = renderSecondaryDAPT();
+      else if (state.spTab === "afib") view.innerHTML = renderSecondaryAFib();
+      else if (state.spTab === "carotid") view.innerHTML = renderSecondaryCarotid();
+      else if (state.spTab === "bp") view.innerHTML = renderSecondaryBP();
+    } else {
+      if (state.tab === "jmo") view.innerHTML = renderJMO();
+      else if (state.tab === "simulator") view.innerHTML = renderSimulator();
+      else if (state.tab === "matcher") view.innerHTML = renderMatcher();
+      else if (state.tab === "explorer") view.innerHTML = renderExplorer();
+      else if (state.tab === "deck") view.innerHTML = renderFlashcardsAndQuiz();
+      else if (state.tab === "matrix") view.innerHTML = renderMatrix();
+      else if (state.tab === "feed") view.innerHTML = renderFeed();
+    }
 
     const lkwSlider = document.getElementById("lkw-slider");
     if (lkwSlider) {
@@ -1478,10 +2062,21 @@
   }
 
   document.addEventListener("click", e => {
-    const target = e.target.closest("[data-action], .nav-tab");
+    const target = e.target.closest("[data-action], .nav-tab, .track-btn");
     if (!target) return;
 
+    if (target.classList.contains("track-btn")) {
+      state.track = target.dataset.track;
+      render();
+      return;
+    }
+
     if (target.classList.contains("nav-tab")) {
+      if (target.dataset.spTab) {
+        state.spTab = target.dataset.spTab;
+        render();
+        return;
+      }
       state.tab = target.dataset.tab;
       render();
       if (state.tab === "feed" && !state.feedLoading) refreshLiveFeed(false);
@@ -1489,7 +2084,10 @@
     }
 
     const act = target.dataset.action;
-    if (act === "refresh-feed") {
+    if (act === "set-sp") {
+      state[target.dataset.group][target.dataset.key] = target.dataset.val;
+      render();
+    } else if (act === "refresh-feed") {
       refreshLiveFeed(true);
     } else if (act === "set-feed-view") {
       state.feedView = target.dataset.view;

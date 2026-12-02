@@ -1414,5 +1414,262 @@ window.STROKE_DATA = {
       trials: ["ENRICH", "INTERACT3", "ANNEXA-I"],
       prompt: "Ask residents: Why did trans-sulcal MIPS work in lobar cortex but not in deep basal ganglia?"
     }
-  ]
+  ],
+
+  secondaryPrevention: {
+    trials: [
+      {
+        id: "sp-chance-point",
+        name: "CHANCE & POINT",
+        year: 2018,
+        journal: "NEJM 2013 & 2018",
+        verdict: "positive",
+        verdictLabel: "Class I • 21-Day DAPT",
+        n: 10051,
+        window: "< 24 hours of Minor AIS / High-Risk TIA",
+        headline: "Short-term Aspirin + Clopidogrel (21 days) significantly reduces 90-day recurrent ischemic stroke in minor non-cardioembolic AIS (NIHSS ≤3) or high-risk TIA (ABCD² ≥4).",
+        pico: {
+          p: "Acute minor ischemic stroke (NIHSS ≤3) or high-risk TIA (ABCD² ≥4) randomized within 24h (CHANCE N=5,170; POINT N=4,881).",
+          i: "Clopidogrel 300–600 mg load then 75 mg daily + Aspirin (for 21d in CHANCE; 90d in POINT).",
+          c: "Aspirin monotherapy.",
+          o: "90-day recurrent stroke / major ischemic events."
+        },
+        metrics: { intVal: 5.0, ctrlVal: 6.5, effectStat: "CHANCE HR 0.68 (8.2% vs 11.7%) • POINT HR 0.75 (5.0% vs 6.5%); benefit concentrated in first 21 days!" },
+        pearl: "Pooled CHANCE+POINT analysis proved nearly ALL ischemic stroke prevention occurs in the first 21 days, while major hemorrhage accumulates linearly past day 21—establishing the 21-day DAPT stop rule!",
+        pitfall: "Never leave minor-stroke patients on indefinite DAPT—write the exact 21-day stop date in the discharge summary.",
+        socraticPrompt: "Why do guidelines specify 21 days of Aspirin + Clopidogrel even though POINT treated patients for 90 days?"
+      },
+      {
+        id: "sp-inspires",
+        name: "INSPIRES",
+        year: 2023,
+        journal: "NEJM 2023",
+        verdict: "positive",
+        verdictLabel: "Positive • Extends DAPT to 72h",
+        n: 6100,
+        window: "< 72 hours (Atherosclerotic Minor AIS / TIA)",
+        headline: "Clopidogrel + Aspirin initiated up to 72 hours after symptom onset reduces 90-day stroke in mild atherosclerotic AIS (NIHSS ≤5) or high-risk TIA.",
+        pico: {
+          p: "Presumed atherosclerotic mild ischemic stroke (NIHSS ≤5) or high-risk TIA (ABCD² ≥4) presenting within 72 hours (not receiving thrombolysis/EVT).",
+          i: "Clopidogrel 300 mg load then 75 mg daily (days 1–90) + Aspirin (days 1–21).",
+          c: "Aspirin monotherapy.",
+          o: "90-day new ischemic or hemorrhagic stroke."
+        },
+        metrics: { intVal: 7.3, ctrlVal: 9.2, effectStat: "HR 0.79 (95% CI 0.66–0.94), p = 0.008 • Mod-severe bleed 0.9% vs 0.4%" },
+        pearl: "Game-changer for late-presenting ward/clinic patients (24–72h) who previously 'missed' the 24h CHANCE/POINT window—provided imaging supports atherosclerotic etiology (≥50% stenosis or multiple acute infarcts).",
+        pitfall: "Modest bleeding increase (0.9% vs 0.4%); step down aspirin after day 21.",
+        socraticPrompt: "A patient with NIHSS 4 and multiple left MCA atherosclerotic infarcts presents at hour 48. Which trial supports starting DAPT?"
+      },
+      {
+        id: "sp-thales",
+        name: "THALES & CHANCE-2",
+        year: 2020,
+        journal: "NEJM 2020 & 2021",
+        verdict: "positive",
+        verdictLabel: "Positive • 30-Day Ticagrelor DAPT",
+        n: 11016,
+        window: "< 24 hours (NIHSS ≤5 / CYP2C19 LOF)",
+        headline: "30 days of Ticagrelor + Aspirin reduces 30-day stroke/death (THALES) and outperforms Clopidogrel + Aspirin in CYP2C19 loss-of-function carriers (CHANCE-2).",
+        pico: {
+          p: "THALES: Non-cardioembolic AIS (NIHSS ≤5) or high-risk TIA (ABCD² ≥6 or ≥50% stenosis) <24h. CHANCE-2: CYP2C19 LOF carriers.",
+          i: "Ticagrelor 180 mg load then 90 mg BID + Aspirin for 30 days (CHANCE-2: 21d aspirin + 90d ticagrelor).",
+          c: "Aspirin alone (THALES) or Clopidogrel + Aspirin (CHANCE-2).",
+          o: "30-day stroke/death (THALES); 90-day stroke (CHANCE-2)."
+        },
+        metrics: { intVal: 5.5, ctrlVal: 6.6, effectStat: "THALES HR 0.83 (p=0.02); severe bleed 0.5% vs 0.1% • CHANCE-2: 6.0% vs 7.6% (HR 0.77)" },
+        pearl: "Key alternative when a patient recurs while already taking clopidogrel, has known CYP2C19 loss-of-function (very common in East Asian cohorts!), or presents with NIHSS 4–5 and ipsilateral atherosclerotic stenosis.",
+        pitfall: "Higher severe/intracranial bleeding (0.5% vs 0.1%) and dyspnea than clopidogrel; stop DAPT at day 30.",
+        socraticPrompt: "Why is CYP2C19 pharmacogenomics particularly relevant in East/Southeast Asian stroke clinics?"
+      },
+      {
+        id: "sp-sammpris",
+        name: "SAMMPRIS & CASSISS",
+        year: 2022,
+        journal: "NEJM 2011 / JAMA 2022",
+        verdict: "positive",
+        verdictLabel: "Class I • 90-Day DAPT for ICAD",
+        n: 809,
+        window: "Symptomatic 70–99% Intracranial Stenosis",
+        headline: "Aggressive medical therapy—90 days of Aspirin + Clopidogrel, SBP <140, high-intensity statin—beats intracranial stenting for severe 70–99% ICAD.",
+        pico: {
+          p: "Recent TIA or stroke attributed to severe (70–99%) atherosclerotic stenosis of a major intracranial artery (MCA, ICA, basilar, vertebral).",
+          i: "Intensive Medical Therapy (Aspirin 325 mg + Clopidogrel 75 mg × 90d, SBP <140, LDL <1.8 mmol/L [70 mg/dL], lifestyle) alone.",
+          c: "Intracranial stenting + intensive medical therapy.",
+          o: "30-day stroke/death or ipsilateral stroke beyond 30 days."
+        },
+        metrics: { intVal: 5.8, ctrlVal: 14.7, effectStat: "SAMMPRIS 30d stroke/death: 5.8% medical vs 14.7% stenting • CASSISS confirmed no stent benefit" },
+        pearl: "The #1 exception to the 21-day DAPT rule AND the <130 BP rule: severe symptomatic 70–99% ICAD gets 90 days of DAPT and an initial SBP target of <140 mmHg!",
+        pitfall: "Do not jump to intracranial stenting as first-line therapy, and avoid rapid BP drops below 130 mmHg in flow-limiting ICAD.",
+        socraticPrompt: "How do both the DAPT duration and blood pressure target change when a stroke is caused by 80% M1 intracranial stenosis?"
+      },
+      {
+        id: "sp-elan",
+        name: "ELAN",
+        year: 2023,
+        journal: "NEJM 2023",
+        verdict: "positive",
+        verdictLabel: "Supports Early Imaging-Guided DOAC",
+        n: 2013,
+        window: "Minor/Mod <48h • Major Day 6–7",
+        headline: "Early imaging-guided DOAC initiation after AFib stroke resulted in lower 30-day composite ischemic/hemorrhagic events than guideline-delayed starts.",
+        pico: {
+          p: "Acute ischemic stroke with atrial fibrillation across 103 stroke units (infarct sized on CT/MRI as minor ≤1.5 cm, moderate cortical branch, or major >1 territory/brainstem).",
+          i: "Early DOAC: within 48h for minor/moderate stroke; Day 6–7 for major stroke.",
+          c: "Later DOAC: Day 3–4 (minor), Day 6–7 (moderate), Day 12–14 (major).",
+          o: "30-day composite of recurrent AIS, systemic embolism, major bleeding, sICH, or vascular death."
+        },
+        metrics: { intVal: 2.9, ctrlVal: 4.1, effectStat: "Risk difference -1.18% (95% CI -2.84% to +0.47%) • sICH 0.2% in BOTH arms!" },
+        pearl: "Killed the fear of starting DOACs in the first 48 hours for minor/moderate AFib strokes—sICH was virtually identical at just 0.2% in both arms!",
+        pitfall: "Patients with frank parenchymal hematoma (PH1/PH2) were excluded; repeat imaging before Day 6–7 start in major infarcts.",
+        socraticPrompt: "How did ELAN classify infarct size differently from the old NIHSS-based 1-3-6-12 rule?"
+      },
+      {
+        id: "sp-optimas",
+        name: "OPTIMAS",
+        year: 2024,
+        journal: "Lancet 2024",
+        verdict: "positive",
+        verdictLabel: "Non-Inferior • DOAC ≤4 Days",
+        n: 3621,
+        window: "≤ 4 days vs 7–14 days",
+        headline: "Starting a DOAC within 4 days of AFib-related ischemic stroke (across a broad spectrum of severity) was non-inferior to delaying 7–14 days with no excess sICH.",
+        pico: {
+          p: "3,621 patients with acute ischemic stroke and atrial fibrillation across 100 UK hospitals (including moderate-to-severe strokes and post-thrombolysis patients).",
+          i: "Early DOAC initiation within 4 days of symptom onset.",
+          c: "Delayed DOAC initiation at Days 7–14.",
+          o: "90-day composite of recurrent AIS, sICH, unclassifiable stroke, or systemic embolism."
+        },
+        metrics: { intVal: 3.3, ctrlVal: 3.3, effectStat: "Risk diff 0.000 (95% CI -0.011 to 0.012), p_noninferiority = 0.0003 • sICH 0.6% vs 0.7%" },
+        pearl: "Pragmatic real-world confirmation: even without MRI infarct-volume measurements, starting DOACs within 4 days was remarkably safe (sICH 0.6% vs 0.7%) and simplified discharge planning!",
+        pitfall: "Still exclude frank parenchymal hematoma (PH1/PH2) on imaging before starting anticoagulation.",
+        socraticPrompt: "How does OPTIMAS simplify ward discharge logistics for general neurologists compared to waiting 14 days?"
+      },
+      {
+        id: "sp-catalyst",
+        name: "CATALYST",
+        year: 2025,
+        journal: "Lancet 2025 (IPD Meta-Analysis)",
+        verdict: "positive",
+        verdictLabel: "Definitive • DOAC ≤4 Days Wins!",
+        n: 5441,
+        window: "≤ 4 days vs ≥ 5 days (Pooled 4 RCTs)",
+        headline: "Individual participant data meta-analysis (ELAN, OPTIMAS, TIMING, START; N=5,441) proves early DOAC (≤4d) significantly cuts 30-day stroke WITHOUT increasing sICH.",
+        pico: {
+          p: "5,441 patients with AFib-related acute ischemic stroke pooled from TIMING, ELAN, OPTIMAS, and START.",
+          i: "Early DOAC initiation (≤ 4 days after stroke onset).",
+          c: "Delayed DOAC initiation (≥ 5 days).",
+          o: "30-day composite of recurrent ischemic stroke, sICH, or unclassified stroke."
+        },
+        metrics: { intVal: 2.1, ctrlVal: 3.0, effectStat: "OR 0.70 (95% CI 0.50–0.98), p = 0.039 • sICH 0.4% vs 0.4% (NO excess bleed!)" },
+        pearl: "The definitive nail in the coffin for the arbitrary '1-3-6-12 day rule': starting DOAC within 4 days prevents ~1 recurrent stroke per 110 patients in the first month with ZERO sICH penalty (0.4% vs 0.4%).",
+        pitfall: "Individualize large infarcts with frank parenchymal hematoma (PH) or uncontrolled hypertension; avoid LMWH bridging.",
+        socraticPrompt: "Why did CATALYST achieve statistical superiority (p=0.039) when individual trials like OPTIMAS were powered for non-inferiority?"
+      },
+      {
+        id: "sp-nascet",
+        name: "NASCET & CREST",
+        year: 2010,
+        journal: "NEJM 1991 / NEJM 2010",
+        verdict: "positive",
+        verdictLabel: "Foundation • Symptomatic Carotid",
+        n: 3161,
+        window: "Symptomatic <14 Days Ideal",
+        headline: "Urgent revascularization dramatically cuts recurrent stroke in symptomatic 70–99% carotid stenosis (NNT ≈ 6); CEA preferred ≥70y while CAS matches in younger/high-surgical-risk patients.",
+        pico: {
+          p: "NASCET: Recent (<6 mo) hemispheric TIA or non-disabling stroke with ipsilateral carotid stenosis. CREST: CEA vs CAS head-to-head.",
+          i: "Carotid Endarterectomy (CEA) or Carotid Artery Stenting (CAS) + medical therapy.",
+          c: "Medical therapy (NASCET) or CEA vs CAS (CREST).",
+          o: "Ipsilateral stroke (NASCET); periprocedural stroke/MI/death + 4y ipsilateral stroke (CREST)."
+        },
+        metrics: { intVal: 9.0, ctrlVal: 26.0, effectStat: "NASCET 70–99%: 2-yr ipsilateral stroke 9% vs 26% (ARR 17%, NNT ≈ 6) • CREST: CEA fewer strokes in ≥70y, CAS fewer MIs" },
+        pearl: "Timing is everything in symptomatic carotid disease: pooled NASCET/ECST data showed NNT = 5 when operated within 14 days, climbing to NNT = 125 if delayed >12 weeks!",
+        pitfall: "No surgical benefit in <50% stenosis or chronic total occlusion—treat medically!",
+        socraticPrompt: "Why should a symptomatic 80% carotid stenosis patient be referred to Vascular Surgery / Neuro-IR BEFORE hospital discharge rather than as a routine 6-week clinic follow-up?"
+      },
+      {
+        id: "sp-crest2",
+        name: "CREST-2",
+        year: 2025,
+        journal: "NEJM 2025/2026",
+        verdict: "positive",
+        verdictLabel: "Paradigm Shift • Asymptomatic ≥70%",
+        n: 2480,
+        window: "Asymptomatic ≥70% Carotid Stenosis",
+        headline: "Against modern Intensive Medical Management (IMM), CAS + IMM significantly lowered 4-year stroke/death (2.8% vs 6.0%), whereas CEA + IMM did NOT reach statistical significance (3.7% vs 5.3%).",
+        pico: {
+          p: "Two parallel observer-blinded RCTs across 155 centers enrolling asymptomatic severe (≥70%) carotid stenosis receiving protocolized Intensive Medical Management (IMM).",
+          i: "Trial 1: CAS + IMM. Trial 2: CEA + IMM.",
+          c: "Intensive Medical Management (IMM) alone (high-intensity statin, tight BP, antiplatelet, lifestyle coaching).",
+          o: "4-year composite of periprocedural stroke/death or ipsilateral ischemic stroke."
+        },
+        metrics: { intVal: 2.8, ctrlVal: 6.0, effectStat: "CAS Trial: 2.8% vs 6.0% (p = 0.02, positive!) • CEA Trial: 3.7% vs 5.3% (not statistically significant)" },
+        pearl: "Reshapes asymptomatic carotid clinic referrals! First, modern IMM alone cuts stroke risk dramatically (~1.3–1.5%/yr). Second, when revascularization IS pursued in asymptomatic ≥70% stenosis at high-volume centers, CAS demonstrated a clear 4-year advantage whereas routine open CEA no longer showed automatic superiority over IMM.",
+        pitfall: "Requires highly experienced low-complication operators (<3%) and >3–5 yr life expectancy; NEVER skip Intensive Medical Management!",
+        socraticPrompt: "How does CREST-2 change your clinic conversation with an asymptomatic 74-year-old who has an incidental 75% ICA stenosis?"
+      },
+      {
+        id: "sp-ecst2",
+        name: "ECST-2",
+        year: 2025,
+        journal: "Lancet Neurol 2025",
+        verdict: "neutral",
+        verdictLabel: "Neutral • OMT Wins in Low/Mod Risk",
+        n: 429,
+        window: "Asymptomatic / Low-Risk ≥50% Stenosis",
+        headline: "Immediate carotid revascularization added NO clinical benefit over Optimized Medical Therapy (OMT) alone in low-to-intermediate stroke risk carotid stenosis (≥50%).",
+        pico: {
+          p: "Asymptomatic or low-to-intermediate-risk symptomatic carotid stenosis ≥50% (predicted 5-year stroke risk <20% on Carotid Artery Risk [CAR] score).",
+          i: "Immediate CEA or CAS + Optimized Medical Therapy.",
+          c: "Optimized Medical Therapy alone.",
+          o: "2-year and 5-year composite of periprocedural death, stroke, MI, or new silent MRI infarct."
+        },
+        metrics: { intVal: 10.0, ctrlVal: 10.3, effectStat: "No benefit from upfront revascularization over modern OMT alone" },
+        pearl: "Validates individualized risk stratification: patients with stable, low-risk plaque do remarkably well on modern OMT (statin, BP, antiplatelet) without procedural risk.",
+        pitfall: "Does NOT apply to high-risk recent symptomatic 70–99% stenosis, which still needs urgent <14d revascularization.",
+        socraticPrompt: "Which plaque and clinical features make an asymptomatic carotid stenosis 'high risk' vs. 'low risk'?"
+      },
+      {
+        id: "sp-sps3",
+        name: "SPS3 (BP Arm)",
+        year: 2013,
+        journal: "Lancet 2013",
+        verdict: "positive",
+        verdictLabel: "Supports SBP <130 • -63% ICH",
+        n: 3020,
+        window: "Outpatient Post-Lacunar Stroke (≥2 wks)",
+        headline: "Targeting SBP <130 mmHg after recent lacunar stroke reduced all stroke by 19% (borderline) and slashed intracerebral hemorrhage by 63%.",
+        pico: {
+          p: "3,020 patients with MRI-confirmed recent symptomatic lacunar (small-vessel) stroke randomized ≥2 weeks post-event.",
+          i: "Lower systolic BP target (<130 mmHg).",
+          c: "Higher systolic BP target (130–149 mmHg).",
+          o: "All recurrent stroke (ischemic + hemorrhagic)."
+        },
+        metrics: { intVal: 2.25, ctrlVal: 2.77, effectStat: "All stroke HR 0.81 (p=0.08) • Intracerebral Hemorrhage HR 0.37 (63% RRR, p=0.03)!" },
+        pearl: "Cornerstone of AHA/ASA's <130/80 mmHg outpatient post-stroke BP target! Tight BP control in small-vessel disease dramatically prevents catastrophic brain bleeds without increasing kidney or syncope harm.",
+        pitfall: "Start titration gradually once neurologically stable (>72h / outpatient)—not aggressively in the first 24 hours.",
+        socraticPrompt: "Why did SPS3 show such a massive 63% reduction in intracerebral hemorrhage with SBP <130 mmHg?"
+      },
+      {
+        id: "sp-progress",
+        name: "PROGRESS & RESPECT",
+        year: 2019,
+        journal: "Lancet 2001 / JAMA Neurol 2019",
+        verdict: "positive",
+        verdictLabel: "Class I • Thiazide + ACEi/ARB <130/80",
+        n: 7368,
+        window: "Long-Term Secondary Stroke Prevention",
+        headline: "BP lowering with Perindopril + Indapamide cut recurrent stroke by 43% (PROGRESS), and meta-analysis with RESPECT confirmed <130/80 mmHg reduces recurrent stroke by ~22%.",
+        pico: {
+          p: "Patients with prior ischemic stroke, ICH, or TIA (both hypertensive and normotensive in PROGRESS; N=6,105 + RESPECT N=1,263).",
+          i: "Perindopril + Indapamide (PROGRESS) or intensive BP target <120/80 vs <140/90 (RESPECT).",
+          c: "Placebo or standard BP target (<140/90).",
+          o: "Recurrent stroke."
+        },
+        metrics: { intVal: 10.0, ctrlVal: 14.0, effectStat: "PROGRESS combo RRR 43% (95% CI 30–54%) • Pooled intensive BP RR 0.78 (p<0.01)" },
+        pearl: "Note the pharmacology pearl from PROGRESS: ACEi monotherapy lowered BP only 5/3 mmHg with minimal stroke reduction, whereas ACEi + thiazide-like diuretic (Indapamide) lowered BP 12/5 mmHg and slashed recurrent stroke by 43%!",
+        pitfall: "In clinic, combining a thiazide-like diuretic or CCB (amlodipine) with an ACEi/ARB achieves reliable BP control and lowers visit-to-visit BP variability.",
+        socraticPrompt: "Why is a thiazide-like diuretic or dihydropyridine CCB preferred over a beta-blocker as first-line post-stroke antihypertensive therapy?"
+      }
+    ]
+  }
 };

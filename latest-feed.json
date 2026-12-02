@@ -1,0 +1,141 @@
+{
+  "updatedAt": "2026-12-02T03:45:00Z",
+  "source": "Pre-seeded Snapshot (Auto-updates live via Europe PMC + ClinicalTrials.gov v2 & Weekly GitHub Action)",
+  "papers": [
+    {
+      "id": "option-2026",
+      "title": "Intravenous Tenecteplase 4.5 to 24 Hours After Onset in Non-Large-Vessel Occlusion Acute Ischemic Stroke (OPTION Randomized Clinical Trial)",
+      "journal": "JAMA",
+      "date": "2026-02",
+      "authors": "OPTION Trial Investigators",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "ivt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=OPTION+tenecteplase+stroke+JAMA"
+    },
+    {
+      "id": "choice2-2026",
+      "title": "Chemical Optimization of Cerebral Embolectomy 2 (CHOICE-2): Intra-Arterial Alteplase After Successful Endovascular Thrombectomy",
+      "journal": "ISC 2026 Late-Breaking Science",
+      "date": "2026-02",
+      "authors": "Chamorro A et al.",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "ivt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=CHOICE-2+intra-arterial+alteplase+thrombectomy"
+    },
+    {
+      "id": "oceanic-stroke-2026",
+      "title": "Oral Factor XIa Inhibition With Asundexian Added to Antiplatelet Therapy After Non-Cardioembolic Ischemic Stroke (OCEANIC-STROKE)",
+      "journal": "ISC 2026 Late-Breaking Science",
+      "date": "2026-02",
+      "authors": "Shoamanesh A et al.",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "other",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=OCEANIC-STROKE+asundexian"
+    },
+    {
+      "id": "bridge-tnk-2025",
+      "title": "Intravenous Tenecteplase Before Thrombectomy in Acute Large-Vessel Occlusion Stroke (BRIDGE-TNK)",
+      "journal": "N Engl J Med",
+      "date": "2025-05",
+      "authors": "Qiu Z et al.",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "ivt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=BRIDGE-TNK+tenecteplase+thrombectomy+NEJM"
+    },
+    {
+      "id": "escape-mevo-2025",
+      "title": "Endovascular Treatment of Stroke Due to Medium-Vessel Occlusion (ESCAPE-MeVO)",
+      "journal": "N Engl J Med",
+      "date": "2025-02",
+      "authors": "Goyal M et al.",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ESCAPE-MeVO+NEJM"
+    },
+    {
+      "id": "distal-2025",
+      "title": "Endovascular Treatment for Stroke Due to Occlusion of Medium or Distal Vessels (DISTAL)",
+      "journal": "N Engl J Med",
+      "date": "2025-02",
+      "authors": "Psychogios M et al.",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=DISTAL+medium+distal+vessel+occlusion+NEJM"
+    },
+    {
+      "id": "angel-tnk-2025",
+      "title": "Intra-Arterial Tenecteplase Following Endovascular Reperfusion for Large-Vessel Occlusion Acute Ischemic Stroke (ANGEL-TNK)",
+      "journal": "JAMA",
+      "date": "2025-07",
+      "authors": "Hu W et al.",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "ivt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ANGEL-TNK+intra-arterial+tenecteplase+JAMA"
+    },
+    {
+      "id": "enrich-2024",
+      "title": "Trial of Early Minimally Invasive Removal of Intracerebral Hemorrhage (ENRICH)",
+      "journal": "N Engl J Med",
+      "date": "2024-04",
+      "authors": "Pradilla G et al.",
+      "pmid": "",
+      "doi": "",
+      "openAccess": false,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=ENRICH+minimally+invasive+intracerebral+hemorrhage+NEJM"
+    }
+  ],
+  "trialsToWatch": [
+    {
+      "nctId": "NCT03496883",
+      "acronym": "FASTEST",
+      "title": "Recombinant Factor VIIa (rFVIIa) for Hemorrhagic Stroke Trial Within 2 Hours of Onset",
+      "status": "COMPLETED",
+      "enrollment": 626,
+      "primaryCompletion": "2025-12",
+      "lastUpdated": "2026-02",
+      "interventions": ["Recombinant Factor VIIa", "Placebo"],
+      "topic": "ich",
+      "url": "https://clinicaltrials.gov/study/NCT03496883"
+    },
+    {
+      "nctId": "NCT05686070",
+      "acronym": "OCEANIC-STROKE",
+      "title": "A Study to Test Asundexian for Preventing a Stroke Caused by a Clot in Participants After an Acute Ischemic Stroke or High-Risk TIA",
+      "status": "COMPLETED",
+      "enrollment": 12327,
+      "primaryCompletion": "2025-10",
+      "lastUpdated": "2026-02",
+      "interventions": ["Asundexian 50 mg", "Placebo"],
+      "topic": "other",
+      "url": "https://clinicaltrials.gov/study/NCT05686070"
+    },
+    {
+      "nctId": "NCT05029414",
+      "acronym": "DISTAL",
+      "title": "EnDovascular Therapy Plus Best Medical Treatment Versus BMT Alone for Medium/Distal Vessel Occlusion Stroke",
+      "status": "COMPLETED",
+      "enrollment": 543,
+      "primaryCompletion": "2024-11",
+      "lastUpdated": "2025-03",
+      "interventions": ["Endovascular Thrombectomy", "Best Medical Treatment"],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT05029414"
+    }
+  ],
+  "errors": []
+}

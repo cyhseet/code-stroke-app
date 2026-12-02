@@ -16,6 +16,14 @@ An interactive, zero-dependency web application designed for **Neurology, Emerge
    - *Early (<72h) Secondary Prevention*: `OCEANIC-STROKE` (ISC 2026)
 5. **🧠 Spaced-Repetition Flashcards & Morning-Report Quiz** — Active recall with local progress persistence (`localStorage`).
 6. **🗺️ Legacy Dogma vs. 2026 Evidence Matrix + Attending Facilitator Mode** — Printable orientation table with toggleable Socratic rounds questions (`👩‍⚕️ Attending Mode`).
+7. **📰 Live Hyperacute Stroke Literature Watch** — Automatically surfaces newly published NEJM/Lancet/JAMA/*Stroke* RCTs (Europe PMC) and active/completed Phase III studies (ClinicalTrials.gov API v2) with a weekly GitHub Actions auto-refresh (`latest-feed.json`) plus a live in-browser **Fetch Live Now** button.
+
+## Automatic Weekly Content Refresh (GitHub Actions)
+
+This repository includes `.github/workflows/refresh-literature.yml` and `scripts/fetch_latest_trials.py`:
+- Runs automatically every **Monday at 06:00 UTC** (or on demand via **GitHub → Actions → Refresh Stroke Literature Feed → Run workflow**).
+- Fetches the latest stroke RCTs from Europe PMC and Phase III trials from ClinicalTrials.gov v2 (Python stdlib only), updates `latest-feed.json`, and commits it so GitHub Pages republishes automatically.
+- Curated clinical rules (`JMO Quick Start`, `Pager Simulator`, `Bedside Matcher`) stay protected in `trials-data.js` until an attending reviews and promotes a new trial.
 
 ## Running or Sharing with Residents
 

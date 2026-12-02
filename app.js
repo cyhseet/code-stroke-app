@@ -62,8 +62,192 @@
     fcRatings: JSON.parse(safeGet("cs_fc_ratings", "{}")),
     quizIdx: 0,
     quizAnswers: {},
-    modalTrialId: null
+    modalTrialId: null,
+    // Live Literature Watch Feed
+    feedView: "papers", // papers | trials
+    feedTopic: "all",   // all | ivt | evt | ich | other
+    feedLoading: false,
+    feedStatus: "",
+    feedData: JSON.parse(safeGet("cs_live_feed_v1", "null"))
   };
+
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(url) {
+    return typeof url === "string" && /^https:\/\//i.test(url) ? url : "https://pubmed.ncbi.nlm.nih.gov/";
+  }
+
+  function classifyTopic(text) {
+    const low = String(text || "").toLowerCase();
+    if (/hemorrhage|haemorrhage|\bich\b|hematoma|haematoma|andexanet|factor viia|blood pressure|parafascicular/.test(low)) return "ich";
+    if (/thrombectomy|endovascular|mevo|distal|large core|aspects|basilar|stent retriever/.test(low)) return "evt";
+    if (/tenecteplase|alteplase|thrombolysis|thrombolytic|fibrinolysis|intra-arterial|bridging/.test(low)) return "ivt";
+    return "other";
+  }
+
+  async function fetchWithTimeout(url, ms = 12000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function loadSnapshotFeed() {
+    try {
+      const snap = await fetchWithTimeout("latest-feed.json?t=" + Date.now(), 6000);
+      if (snap && (Array.isArray(snap.papers) || Array.isArray(snap.trialsToWatch))) {
+        if (!state.feedData || (snap.updatedAt && (!state.feedData.updatedAt || snap.updatedAt > state.feedData.updatedAt))) {
+          state.feedData = snap;
+          safeSet("cs_live_feed_v1", JSON.stringify(snap));
+        }
+      }
+    } catch (_) {
+      // Opening directly via file:// blocks relative fetch; live API call below still works when online.
+    }
+  }
+
+  async function refreshLiveFeed(forceLive) {
+    if (state.feedLoading) return;
+    state.feedLoading = true;
+    state.feedStatus = "Checking weekly snapshot & live Europe PMC / ClinicalTrials.gov feeds...";
+    render();
+
+    await loadSnapshotFeed();
+
+    const TWELVE_HOURS = 12 * 60 * 60 * 1000;
+    const lastMs = state.feedData && state.feedData.updatedAt ? Date.parse(state.feedData.updatedAt) : 0;
+    const isFresh = lastMs && (Date.now() - lastMs) < TWELVE_HOURS && state.feedData && state.feedData.liveSynced;
+
+    if (!forceLive && isFresh) {
+      state.feedLoading = false;
+      state.feedStatus = "Up to date (synced within the last 12 hours).";
+      render();
+      return;
+    }
+
+    const yearMin = Math.max(2024, new Date().getFullYear() - 2);
+    const epmcQuery =
+      '(("acute ischemic stroke" OR "intracerebral hemorrhage" OR "intracerebral haemorrhage" ' +
+      'OR "large vessel occlusion" OR "medium vessel occlusion") ' +
+      'AND ("thrombectomy" OR "tenecteplase" OR "alteplase" OR "thrombolysis" ' +
+      'OR "minimally invasive" OR "blood pressure" OR "asundexian" OR "andexanet" OR "factor viia") ' +
+      'AND ("trial" OR "randomized" OR "randomised")) ' +
+      'AND (JOURNAL:"N Engl J Med" OR JOURNAL:"Lancet" OR JOURNAL:"Lancet Neurol" ' +
+      'OR JOURNAL:"JAMA" OR JOURNAL:"JAMA Neurol" OR JOURNAL:"Stroke") ' +
+      `AND PUB_YEAR:[${yearMin} TO 2030]`;
+
+    const epmcUrl =
+      "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" +
+      new URLSearchParams({ query: epmcQuery, format: "json", resultType: "lite", pageSize: "24", sort: "P_PDATE_D desc" }).toString();
+
+    const ctUrl =
+      "https://clinicaltrials.gov/api/v2/studies?" +
+      new URLSearchParams({
+        "query.cond": "Acute Ischemic Stroke OR Intracerebral Hemorrhage",
+        "query.intr": "Tenecteplase OR Thrombectomy OR Alteplase OR Asundexian OR Factor VIIa OR Minimally Invasive",
+        "filter.overallStatus": "RECRUITING,ACTIVE_NOT_RECRUITING,COMPLETED",
+        "filter.advanced": "AREA[Phase]PHASE3 AND AREA[StudyType]INTERVENTIONAL",
+        fields: "NCTId,BriefTitle,Acronym,OverallStatus,Phase,EnrollmentCount,PrimaryCompletionDate,LastUpdatePostDate,ConditionsModule,ArmsInterventionsModule",
+        pageSize: "15",
+        sort: "LastUpdatePostDate:desc"
+      }).toString();
+
+    const [epmcRes, ctRes] = await Promise.allSettled([fetchWithTimeout(epmcUrl), fetchWithTimeout(ctUrl)]);
+
+    let papers = (state.feedData && state.feedData.papers) || [];
+    let trialsToWatch = (state.feedData && state.feedData.trialsToWatch) || [];
+    let liveOk = 0;
+
+    if (epmcRes.status === "fulfilled" && epmcRes.value && epmcRes.value.resultList && Array.isArray(epmcRes.value.resultList.result)) {
+      const seen = new Set();
+      const parsed = [];
+      for (const r of epmcRes.value.resultList.result) {
+        const title = String(r.title || "").trim().replace(/\.$/, "");
+        if (!title || seen.has(title.toLowerCase())) continue;
+        seen.add(title.toLowerCase());
+        const pmid = r.pmid || "";
+        const doi = r.doi || "";
+        const authRaw = String(r.authorString || "");
+        const firstAuth = authRaw.includes(",") ? authRaw.split(",")[0] + " et al." : authRaw;
+        parsed.push({
+          id: pmid || doi || title.slice(0, 32),
+          title,
+          journal: r.journalTitle || r.source || "Journal",
+          date: r.firstPublicationDate || String(r.pubYear || ""),
+          authors: firstAuth,
+          pmid,
+          doi,
+          openAccess: r.isOpenAccess === "Y" || !!r.pmcid,
+          topic: classifyTopic(title),
+          url: pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : doi ? `https://doi.org/${doi}` : `https://europepmc.org/search?query=${encodeURIComponent(title)}`
+        });
+      }
+      if (parsed.length > 0) {
+        papers = parsed.slice(0, 20);
+        liveOk += 1;
+      }
+    }
+
+    if (ctRes.status === "fulfilled" && ctRes.value && Array.isArray(ctRes.value.studies)) {
+      const parsedTrials = ctRes.value.studies.map(s => {
+        const proto = s.protocolSection || {};
+        const ident = proto.identificationModule || {};
+        const st = proto.statusModule || {};
+        const des = proto.designModule || {};
+        const arms = proto.armsInterventionsModule || {};
+        const nct = ident.nctId || "";
+        const title = ident.briefTitle || "";
+        const interventions = (arms.interventions || []).slice(0, 3).map(x => x.name).filter(Boolean);
+        return {
+          nctId: nct,
+          acronym: ident.acronym || "",
+          title,
+          status: st.overallStatus || "UNKNOWN",
+          enrollment: des.enrollmentInfo ? des.enrollmentInfo.count : null,
+          primaryCompletion: st.primaryCompletionDateStruct ? st.primaryCompletionDateStruct.date : "",
+          lastUpdated: st.lastUpdatePostDateStruct ? st.lastUpdatePostDateStruct.date : "",
+          interventions,
+          topic: classifyTopic(title + " " + interventions.join(" ")),
+          url: `https://clinicaltrials.gov/study/${nct}`
+        };
+      }).filter(x => x.nctId);
+      if (parsedTrials.length > 0) {
+        trialsToWatch = parsedTrials;
+        liveOk += 1;
+      }
+    }
+
+    if (liveOk > 0) {
+      state.feedData = {
+        updatedAt: new Date().toISOString(),
+        source: "Live Browser Sync (Europe PMC + ClinicalTrials.gov v2)",
+        liveSynced: true,
+        papers,
+        trialsToWatch
+      };
+      safeSet("cs_live_feed_v1", JSON.stringify(state.feedData));
+      state.feedStatus = `Live sync succeeded (${papers.length} papers, ${trialsToWatch.length} Phase III trials).`;
+    } else if (state.feedData) {
+      state.feedStatus = "Live API unreachable (offline or hospital firewall) — showing latest cached/weekly snapshot.";
+    } else {
+      state.feedStatus = "Could not reach live APIs right now — check internet connection and click Fetch Live Now.";
+    }
+
+    state.feedLoading = false;
+    render();
+  }
 
   if (state.dark) document.documentElement.classList.add("dark");
 
@@ -1070,6 +1254,126 @@
     `;
   }
 
+  function renderFeed() {
+    const fd = state.feedData;
+    const papers = (fd && Array.isArray(fd.papers)) ? fd.papers : [];
+    const trials = (fd && Array.isArray(fd.trialsToWatch)) ? fd.trialsToWatch : [];
+    const filterFn = item => state.feedTopic === "all" || item.topic === state.feedTopic;
+    const shownPapers = papers.filter(filterFn);
+    const shownTrials = trials.filter(filterFn);
+
+    const topicLabels = { all: "All Topics", ivt: "Thrombolysis / TNK", evt: "Thrombectomy / EVT", ich: "ICH / Bleed", other: "Prevention / Other" };
+    const topicBadge = tp => {
+      const cls = tp === "ivt" ? "badge-pos" : tp === "evt" ? "badge-info" : tp === "ich" ? "badge-neg" : "badge-neu";
+      return `<span class="badge ${cls}">${topicLabels[tp] || "Stroke"}</span>`;
+    };
+    const updatedLabel = fd && fd.updatedAt ? new Date(fd.updatedAt).toLocaleString() : "Not synced yet";
+
+    return `
+      <div class="card" style="margin-bottom:16px;border-left:4px solid var(--warning);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 style="margin:0;font-size:17px;">📰 Live Hyperacute Stroke Literature Watch</h2>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-muted);">
+              Auto-refreshes via weekly GitHub Actions + live <strong>Europe PMC</strong> &amp; <strong>ClinicalTrials.gov v2</strong> queries.
+            </p>
+          </div>
+          <button class="btn btn-primary" data-action="refresh-feed" ${state.feedLoading ? "disabled" : ""}>
+            ${state.feedLoading ? "⏳ Syncing Live..." : "↻ Fetch Live Now"}
+          </button>
+        </div>
+
+        <div style="margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--warning-soft);font-size:12px;">
+          <strong>⚠️ Clinical Safety Separation:</strong> This automated feed highlights newly published high-impact papers &amp; Phase III trials for Journal Club awareness. Your curated <strong>JMO ABCs</strong>, <strong>Triage Check</strong>, and <strong>Bedside Matcher</strong> never auto-modify without attending review.
+        </div>
+
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);">
+          <span><strong>Last Synced:</strong> ${escHtml(updatedLabel)} • ${escHtml((fd && fd.source) || "Waiting for first sync")}</span>
+          ${state.feedStatus ? `<span style="color:var(--primary);font-weight:600;">${escHtml(state.feedStatus)}</span>` : ""}
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+        <div class="chip-group">
+          <button class="chip ${state.feedView === "papers" ? "active" : ""}" data-action="set-feed-view" data-view="papers">📄 Published High-Impact RCTs (${shownPapers.length})</button>
+          <button class="chip ${state.feedView === "trials" ? "active" : ""}" data-action="set-feed-view" data-view="trials">🔬 Phase III Trials to Watch (${shownTrials.length})</button>
+        </div>
+        <div class="chip-group">
+          ${Object.entries(topicLabels).map(([k, lbl]) => `<button class="chip ${state.feedTopic === k ? "active" : ""}" data-action="set-feed-topic" data-topic="${k}">${lbl}</button>`).join("")}
+        </div>
+      </div>
+
+      ${state.feedView === "papers" ? `
+        ${shownPapers.length === 0 ? `
+          <div class="card" style="text-align:center;padding:28px;">
+            <p style="margin:0 0 10px;color:var(--text-muted);">${state.feedLoading ? "Fetching latest NEJM / Lancet / JAMA / Stroke RCTs..." : "No matching papers in this topic filter yet."}</p>
+            <button class="btn btn-primary" data-action="refresh-feed">↻ Fetch Live from Europe PMC</button>
+          </div>
+        ` : `
+          <div class="grid-trials">
+            ${shownPapers.map(p => `
+              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                    ${topicBadge(p.topic)}
+                    <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">${escHtml(p.journal)} • ${escHtml(p.date)}</span>
+                  </div>
+                  <div style="font-size:14px;font-weight:700;line-height:1.4;margin-bottom:6px;">${escHtml(p.title)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${escHtml(p.authors)}${p.openAccess ? ' • <span style="color:var(--success);font-weight:700;">Open Access</span>' : ""}</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+                  <span style="font-size:11.5px;color:var(--text-muted);">${p.pmid ? "PMID " + escHtml(p.pmid) : "High-Impact Feed"}</span>
+                  <a href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">Read Abstract / Paper ↗</a>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `}
+      ` : `
+        ${shownTrials.length === 0 ? `
+          <div class="card" style="text-align:center;padding:28px;">
+            <p style="margin:0 0 10px;color:var(--text-muted);">${state.feedLoading ? "Fetching Phase III stroke studies from ClinicalTrials.gov..." : "No matching trials in this filter yet."}</p>
+            <button class="btn btn-primary" data-action="refresh-feed">↻ Fetch Live from ClinicalTrials.gov</button>
+          </div>
+        ` : `
+          <div class="grid-trials">
+            ${shownTrials.map(tr => {
+              const stCls = tr.status === "RECRUITING" ? "badge-pos" : tr.status === "COMPLETED" ? "badge-info" : "badge-neu";
+              return `
+                <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                      <span class="badge ${stCls}">${escHtml(String(tr.status || "").replace(/_/g, " "))}</span>
+                      ${topicBadge(tr.topic)}
+                    </div>
+                    <div style="font-size:14px;font-weight:700;line-height:1.4;margin-bottom:6px;">
+                      ${tr.acronym ? `<span style="color:var(--primary);">${escHtml(tr.acronym)}:</span> ` : ""}${escHtml(tr.title)}
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);">
+                      ${tr.enrollment ? `Target N=${escHtml(tr.enrollment)} • ` : ""}
+                      ${tr.primaryCompletion ? `Est. Primary Completion: ${escHtml(tr.primaryCompletion)}` : ""}
+                      ${tr.interventions && tr.interventions.length ? `<div style="margin-top:4px;"><strong>Interventions:</strong> ${escHtml(tr.interventions.join(", "))}</div>` : ""}
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+                    <span style="font-size:11.5px;color:var(--text-muted);font-family:monospace;">${escHtml(tr.nctId)}</span>
+                    <a href="${safeUrl(tr.url)}" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">ClinicalTrials.gov ↗</a>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `}
+      `}
+
+      ${state.attendingMode ? `
+        <div class="attending-callout" style="margin-top:16px;">
+          <strong>👩‍⚕️ Attending Curation Workflow:</strong> GitHub Actions refreshes <code>latest-feed.json</code> automatically every Monday (or click <strong>Actions → Refresh Stroke Literature Feed → Run workflow</strong> after ISC/ESOC). When a new RCT genuinely changes bedside care, promote it into <code>trials-data.js</code> so it updates the Pager Cases, Matcher, and Flashcards safely!
+        </div>
+      ` : ""}
+    `;
+  }
+
   function renderModal() {
     const backdrop = document.getElementById("trial-modal");
     if (!state.modalTrialId) {
@@ -1134,6 +1438,7 @@
     else if (state.tab === "explorer") view.innerHTML = renderExplorer();
     else if (state.tab === "deck") view.innerHTML = renderFlashcardsAndQuiz();
     else if (state.tab === "matrix") view.innerHTML = renderMatrix();
+    else if (state.tab === "feed") view.innerHTML = renderFeed();
 
     const lkwSlider = document.getElementById("lkw-slider");
     if (lkwSlider) {
@@ -1170,11 +1475,20 @@
     if (target.classList.contains("nav-tab")) {
       state.tab = target.dataset.tab;
       render();
+      if (state.tab === "feed" && !state.feedLoading) refreshLiveFeed(false);
       return;
     }
 
     const act = target.dataset.action;
-    if (act === "toggle-jmo-abc") {
+    if (act === "refresh-feed") {
+      refreshLiveFeed(true);
+    } else if (act === "set-feed-view") {
+      state.feedView = target.dataset.view;
+      render();
+    } else if (act === "set-feed-topic") {
+      state.feedTopic = target.dataset.topic;
+      render();
+    } else if (act === "toggle-jmo-abc") {
       const id = target.dataset.id;
       state.jmoChecks[id] = !state.jmoChecks[id];
       render();

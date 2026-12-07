@@ -1,8 +1,265 @@
 {
-  "updatedAt": "2026-12-02T03:53:00Z",
+  "updatedAt": "2026-12-07T07:18:48Z",
   "source": "GitHub Actions Weekly Sync (Europe PMC + ClinicalTrials.gov v2)",
-  "papers": [],
+  "papers": [
+    {
+      "id": "42922436",
+      "title": "Sleep-Disordered Breathing Is Associated With Adverse Short- and Long-Term Outcomes in Acute Ischemic Stroke and TIA: A Retrospective Cohort Study From the Bern Sleep-Stroke Registry",
+      "journal": "Stroke",
+      "date": "2026-10-23",
+      "authors": "Yang X et al.",
+      "pmid": "42922436",
+      "doi": "10.1161/strokeaha.126.055043",
+      "openAccess": true,
+      "topic": "other",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42922436/"
+    },
+    {
+      "id": "42910414",
+      "title": "Association of Hemispheric Laterality With Neurosurgical Intervention in Intracerebral Hemorrhage: A Posthoc Bayesian Analysis of ATACH-2 and ERICH",
+      "journal": "Stroke",
+      "date": "2026-10-22",
+      "authors": "Patel NM et al.",
+      "pmid": "42910414",
+      "doi": "10.1161/strokeaha.125.055017",
+      "openAccess": true,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42910414/"
+    },
+    {
+      "id": "42872327",
+      "title": "Clinical Outcome Differences in Asia Versus Non-Asia Intracerebral Hemorrhage: IPD Analysis From BP-Lowering Clinical Trials",
+      "journal": "Stroke",
+      "date": "2026-10-14",
+      "authors": "You S et al.",
+      "pmid": "42872327",
+      "doi": "10.1161/strokeaha.126.055677",
+      "openAccess": false,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42872327/"
+    },
+    {
+      "id": "42866880",
+      "title": "Thrombolysis in the Delayed Treatment Window for Acute Ischemic Stroke: Updated Systematic Review and Meta-Analysis",
+      "journal": "Stroke",
+      "date": "2026-10-13",
+      "authors": "Pitchan Velammal PNK et al.",
+      "pmid": "42866880",
+      "doi": "10.1161/strokeaha.126.058069",
+      "openAccess": false,
+      "topic": "ivt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42866880/"
+    },
+    {
+      "id": "42852505",
+      "title": "Adjuvant Systemic Hypothermia During Mechanical Thrombectomy (ReCCLAIM II): A Multicenter, Randomized, Controlled Trial",
+      "journal": "Stroke",
+      "date": "2026-10-09",
+      "authors": "Kass-Hout T et al.",
+      "pmid": "42852505",
+      "doi": "10.1161/strokeaha.126.056651",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42852505/"
+    },
+    {
+      "id": "43023572",
+      "title": "Predictors of Thrombotic Events and Mortality in Patients Treated With Andexanet: A Pooled Analysis",
+      "journal": "Stroke",
+      "date": "2026-11-13",
+      "authors": "Sharma M et al.",
+      "pmid": "43023572",
+      "doi": "10.1161/strokeaha.125.053981",
+      "openAccess": false,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43023572/"
+    },
+    {
+      "id": "43018963",
+      "title": "Treatment of Acute Ischemic Stroke: A Review",
+      "journal": "JAMA",
+      "date": "2026-11-12",
+      "authors": "Albers GW et al.",
+      "pmid": "43018963",
+      "doi": "10.1001/jama.2026.19482",
+      "openAccess": false,
+      "topic": "other",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43018963/"
+    },
+    {
+      "id": "42929671",
+      "title": "Trial of Endovascular Therapy for Mild Stroke with Large-Vessel Occlusion",
+      "journal": "N Engl J Med",
+      "date": "2026-10-23",
+      "authors": "Liu J et al.",
+      "pmid": "42929671",
+      "doi": "10.1056/nejmoa2609149",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42929671/"
+    },
+    {
+      "id": "42929656",
+      "title": "Mechanical Thrombectomy 24 to 72 Hours after Large-Vessel Ischemic Stroke",
+      "journal": "N Engl J Med",
+      "date": "2026-10-23",
+      "authors": "Yang P et al.",
+      "pmid": "42929656",
+      "doi": "10.1056/nejmoa2609362",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42929656/"
+    },
+    {
+      "id": "42689324",
+      "title": "Cilostazol Treatment for Intracerebral Hemorrhage: Targeting Dural Lymphatics",
+      "journal": "Stroke",
+      "date": "2026-09-03",
+      "authors": "Lan CK et al.",
+      "pmid": "42689324",
+      "doi": "10.1161/strokeaha.126.055192",
+      "openAccess": true,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42689324/"
+    },
+    {
+      "id": "42689322",
+      "title": "Ticagrelor-Aspirin With Thrombolysis by Infarct Patterns in Moderate Ischemic Stroke: TAPIS Subgroup Analysis",
+      "journal": "Stroke",
+      "date": "2026-09-03",
+      "authors": "Zi X et al.",
+      "pmid": "42689322",
+      "doi": "10.1161/strokeaha.126.057001",
+      "openAccess": false,
+      "topic": "ivt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42689322/"
+    },
+    {
+      "id": "42671865",
+      "title": "Tirofiban for Branch Atheromatous Disease-Related Stroke: The STRATEGY Randomized Clinical Trial",
+      "journal": "JAMA Neurol",
+      "date": "2026-10-01",
+      "authors": "Wang Y et al.",
+      "pmid": "42671865",
+      "doi": "10.1001/jamaneurol.2026.2855",
+      "openAccess": true,
+      "topic": "other",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42671865/"
+    },
+    {
+      "id": "42644244",
+      "title": "Body Weight in Relation to the Effectiveness of Intravenous Alteplase in Acute Ischemic Stroke: The ENCHANTED Trial",
+      "journal": "Stroke",
+      "date": "2026-08-26",
+      "authors": "Ge Y et al.",
+      "pmid": "42644244",
+      "doi": "10.1161/strokeaha.125.053569",
+      "openAccess": false,
+      "topic": "ivt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42644244/"
+    },
+    {
+      "id": "42634945",
+      "title": "Evidence Update for Minimally Invasive Surgical Evacuation of Supratentorial Spontaneous Intracerebral Hemorrhage: A Science Advisory From the American Heart Association",
+      "journal": "Stroke",
+      "date": "2026-08-24",
+      "authors": "Wolfe SQ et al.",
+      "pmid": "42634945",
+      "doi": "10.1161/str.0000000000000529",
+      "openAccess": false,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42634945/"
+    },
+    {
+      "id": "42605684",
+      "title": "Thrombus Perviousness Is Associated With Differential Treatment Outcomes Following IVT and EVT in MeVO Stroke",
+      "journal": "Stroke",
+      "date": "2026-08-17",
+      "authors": "Zhang M et al.",
+      "pmid": "42605684",
+      "doi": "10.1161/strokeaha.126.055948",
+      "openAccess": true,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42605684/"
+    },
+    {
+      "id": "42558067",
+      "title": "Colchicine for the Prevention of Vascular Events After an Acute Intracerebral Hemorrhage: A Placebo-Controlled Trial",
+      "journal": "Stroke",
+      "date": "2026-08-06",
+      "authors": "Katsanos AH et al.",
+      "pmid": "42558067",
+      "doi": "10.1161/strokeaha.126.055934",
+      "openAccess": true,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42558067/"
+    },
+    {
+      "id": "42586098",
+      "title": "Intensive blood pressure lowering after spontaneous intracerebral haemorrhage for secondary stroke prevention (RECAP-ICH): a systematic review and individual participant data meta-analysis",
+      "journal": "Lancet Neurol",
+      "date": "2026-09-01",
+      "authors": "Wang X et al.",
+      "pmid": "42586098",
+      "doi": "10.1016/s1474-4422(26)00244-9",
+      "openAccess": false,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42586098/"
+    },
+    {
+      "id": "42535264",
+      "title": "Response to Request for Modification of the 2026 AHA/ASA Acute Ischemic Stroke Guidelines: Endovascular Thrombectomy Imaging Selection in the 6- to 24-Hour Window",
+      "journal": "Stroke",
+      "date": "2026-07-31",
+      "authors": "Gonzalez NR et al.",
+      "pmid": "42535264",
+      "doi": "10.1161/strokeaha.126.056726",
+      "openAccess": true,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42535264/"
+    },
+    {
+      "id": "42529818",
+      "title": "Optimizing Acute Ischemic Stroke Systems of Care: Current State and Future Directions",
+      "journal": "Stroke",
+      "date": "2026-07-30",
+      "authors": "Royan R et al.",
+      "pmid": "42529818",
+      "doi": "10.1161/strokeaha.126.052584",
+      "openAccess": true,
+      "topic": "other",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42529818/"
+    },
+    {
+      "id": "42495732",
+      "title": "Acute Kidney Injury After Intensive Blood Pressure Lowering Following Successful Endovascular Thrombectomy",
+      "journal": "Stroke",
+      "date": "2026-07-24",
+      "authors": "Jung JW et al.",
+      "pmid": "42495732",
+      "doi": "10.1161/strokeaha.126.056127",
+      "openAccess": false,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42495732/"
+    }
+  ],
   "trialsToWatch": [
+    {
+      "nctId": "NCT07389460",
+      "acronym": "",
+      "title": "Intravenous rhPro-UK Before Stroke Thrombectomy in the Extended Time Window (BRIDGE-PUK EXTEND)",
+      "status": "RECRUITING",
+      "enrollment": 820,
+      "primaryCompletion": "2027-12-31",
+      "lastUpdated": "2026-12-02",
+      "interventions": [
+        "Intravenous rhPro-UK",
+        "Intravenous placebo",
+        "Endovascular thrombectomy"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT07389460"
+    },
     {
       "nctId": "NCT07302854",
       "acronym": "MeVO-TNK Ⅱ",
@@ -19,6 +276,21 @@
       "url": "https://clinicaltrials.gov/study/NCT07302854"
     },
     {
+      "nctId": "NCT06666764",
+      "acronym": "AN-O2",
+      "title": "Normobaric Oxygen in AIS Transferred for EVT",
+      "status": "RECRUITING",
+      "enrollment": 1500,
+      "primaryCompletion": "2027-10",
+      "lastUpdated": "2026-11-30",
+      "interventions": [
+        "NBO",
+        "Control"
+      ],
+      "topic": "other",
+      "url": "https://clinicaltrials.gov/study/NCT06666764"
+    },
+    {
       "nctId": "NCT07717216",
       "acronym": "",
       "title": "Normobaric Hyperoxia With Extended-Window Endovascular Therapy for Acute Ischemic Stroke (OPENS-EXTEND)",
@@ -33,21 +305,6 @@
       ],
       "topic": "evt",
       "url": "https://clinicaltrials.gov/study/NCT07717216"
-    },
-    {
-      "nctId": "NCT06666764",
-      "acronym": "AN-O2",
-      "title": "Normobaric Oxygen in AIS Transferred for EVT",
-      "status": "RECRUITING",
-      "enrollment": 1500,
-      "primaryCompletion": "2027-10",
-      "lastUpdated": "2026-11-30",
-      "interventions": [
-        "NBO",
-        "Control"
-      ],
-      "topic": "other",
-      "url": "https://clinicaltrials.gov/study/NCT06666764"
     },
     {
       "nctId": "NCT07606807",
@@ -94,22 +351,6 @@
       "url": "https://clinicaltrials.gov/study/NCT07361302"
     },
     {
-      "nctId": "NCT07540416",
-      "acronym": "TRUST-MISMATCH",
-      "title": "Tenecteplase for Late-Window Stroke Guided by DWI-FLAIR Mismatch",
-      "status": "RECRUITING",
-      "enrollment": 564,
-      "primaryCompletion": "2028-02-29",
-      "lastUpdated": "2026-11-24",
-      "interventions": [
-        "TNK-tPA",
-        "Aspirin",
-        "Placebo"
-      ],
-      "topic": "ivt",
-      "url": "https://clinicaltrials.gov/study/NCT07540416"
-    },
-    {
       "nctId": "NCT07748039",
       "acronym": "TRACE- BRIDGE",
       "title": "Tenecteplase or Reteplase as Bridging Thrombolysis Before Thrombectomy in Acute Ischemic Cerebrovascular Events",
@@ -124,6 +365,22 @@
       ],
       "topic": "evt",
       "url": "https://clinicaltrials.gov/study/NCT07748039"
+    },
+    {
+      "nctId": "NCT07540416",
+      "acronym": "TRUST-MISMATCH",
+      "title": "Tenecteplase for Late-Window Stroke Guided by DWI-FLAIR Mismatch",
+      "status": "RECRUITING",
+      "enrollment": 564,
+      "primaryCompletion": "2028-02-29",
+      "lastUpdated": "2026-11-24",
+      "interventions": [
+        "TNK-tPA",
+        "Aspirin",
+        "Placebo"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07540416"
     },
     {
       "nctId": "NCT05686070",
@@ -187,21 +444,6 @@
       "url": "https://clinicaltrials.gov/study/NCT06352632"
     },
     {
-      "nctId": "NCT07227246",
-      "acronym": "FASTEST Part 2",
-      "title": "Recombinant Factor VIIa (rFVIIa) for Hemorrhagic Stroke Trial - Part 2",
-      "status": "RECRUITING",
-      "enrollment": 350,
-      "primaryCompletion": "2029-01",
-      "lastUpdated": "2026-11-09",
-      "interventions": [
-        "Recombinant Factor VIIa",
-        "Biological/Vaccine: Placebo"
-      ],
-      "topic": "ich",
-      "url": "https://clinicaltrials.gov/study/NCT07227246"
-    },
-    {
       "nctId": "NCT07727395",
       "acronym": "NEWLINE",
       "title": "INtra-arterial AltEplase folloWing successfuL reperfusIoN After mEchanical Thrombectomy",
@@ -233,7 +475,5 @@
       "url": "https://clinicaltrials.gov/study/NCT06559241"
     }
   ],
-  "errors": [
-    "Europe PMC error: The read operation timed out"
-  ]
+  "errors": []
 }

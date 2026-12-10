@@ -31,7 +31,8 @@ A crisp, focused clinical reference and interactive decision-helper guide coveri
 This repository includes `.github/workflows/refresh-literature.yml` and `scripts/fetch_latest_trials.py`:
 - Runs automatically every **Monday at 06:00 UTC** (or on demand via **GitHub → Actions → Refresh Stroke Literature Feed → Run workflow**).
 - Fetches the latest stroke RCTs from Europe PMC and Phase III trials from ClinicalTrials.gov v2 (Python stdlib only), updates `latest-feed.json`, and commits it so GitHub Pages republishes automatically.
-- Curated clinical rules (`JMO Quick Start`, `Pager Simulator`, `Bedside Matcher`) stay protected in `trials-data.js` until an attending reviews and promotes a new trial.
+- Curated clinical rules (`JMO Quick Start`, `Pager Simulator`, `Bedside Matcher`) stay protected in `trials-data.js` and `decision-logic.js` until an attending reviews and promotes a new trial.
+- Triage and Matcher rules live in `decision-logic.js`. After changing them, run `node tests/decision-logic.test.js`, which checks every answer combination.
 
 ## Running or Sharing with Residents
 

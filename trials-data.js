@@ -13,7 +13,8 @@ window.STROKE_DATA = {
     bpRules: [
       { scenario: "Pre-CT / Ambulance", target: "DO NOT drop BP aggressively", note: "Treat only if > 220/120 mmHg or acute aortic/cardiac emergency—dropping BP before CT harms ischemic stroke." },
       { scenario: "Ischemic — Getting IV Lytics", target: "< 185 / 110 mmHg", note: "Must be < 185/110 BEFORE bolus (IV labetalol or nicardipine), then maintain < 180/105 for 24h." },
-      { scenario: "Ischemic — No Lytics / Pre-EVT", target: "Permissive up to 220 / 120", note: "Allows collateral arteries to perfuse threatened brain tissue until recanalization." },
+      { scenario: "Ischemic — Thrombectomy (EVT) Planned / Done", target: "≤ 185 / 110 before • ≤ 180 / 105 after", note: "Keep ≤ 185/110 before EVT, then ≤ 180/105 during and for 24h after. Avoid driving SBP below 140 after successful reperfusion (AHA/ASA 2026)." },
+      { scenario: "Ischemic — No Lytics & No EVT", target: "Permissive up to 220 / 120", note: "Allows collateral arteries to perfuse threatened brain tissue." },
       { scenario: "Hemorrhage (ICH) on CT", target: "SBP 130 – 140 mmHg (< 1 hr)", note: "Lower smoothly within 1 hour (avoid plunging < 130) + fix fever ≤ 37.5°C, glucose, & reverse anticoagulants!" }
     ],
     indications: [
@@ -23,7 +24,7 @@ window.STROKE_DATA = {
         title: "IV Tenecteplase (0.25 mg/kg IV bolus, max 25 mg) or Alteplase",
         who: "Disabling acute ischemic stroke + NO bleed on CT + LKW < 4.5 hours (or 4.5–24h with salvageable tissue on CT perfusion/MRI when EVT isn't immediately planned or non-LVO).",
         avoid: "Do NOT give if: ICH on CT, active internal bleed < 21d, stroke/head trauma < 3m, recent brain/spine surgery, BP > 185/110 despite IV meds, platelets < 100k, INR > 1.7, or DOAC taken < 48h (unless cleared by protocol/reversal).",
-        jmoTip: "Truly NON-disabling minor stroke (NIHSS 0–5)? Skip lytics -> load Dual Antiplatelet Therapy (DAPT) and watch closely!"
+        jmoTip: "Truly NON-disabling minor stroke (NIHSS 0–5)? Skip lytics -> load Dual Antiplatelet Therapy (DAPT) and watch closely. If CTA shows a large vessel occlusion, call Stroke Senior & Neuro-IR first!"
       },
       {
         badge: "Thrombectomy (EVT)",
@@ -458,7 +459,7 @@ window.STROKE_DATA = {
         higherIsBetter: true
       },
       pearl: "Stopped early for efficacy alongside SELECT2—cementing Class I Level A guideline status for large-core thrombectomy worldwide.",
-      pitfall: "Higher symptomatic (6.1% vs 2.7%) and any ICH (49.1% vs 17.3%) plus more decompressive hemicraniectomies—tight post-EVT BP and neuro-ICU edema watch are mandatory.",
+      pitfall: "Higher symptomatic (6.1% vs 2.7%) and any ICH (49.1% vs 17.3%) plus more decompressive hemicraniectomies—post-EVT BP ≤180/105 (without driving SBP below 140) and neuro-ICU edema watch are mandatory.",
       socraticPrompt: "After a successful TICI 3 thrombectomy in an ASPECTS 3 patient, why do you avoid permissive hypertension up to 180–220 mmHg?"
     },
     {
@@ -847,7 +848,7 @@ window.STROKE_DATA = {
             {
               label: "Skip EVT, lower SBP aggressively to <130 mmHg immediately, and book prophylactic hemicraniectomy now.",
               correct: false,
-              feedback: "Dropping SBP <130 before recanalization collapses collateral perfusion to surviving islands of tissue (INTERACT4 lesson!). Reperfuse first, then manage BP tightly post-EVT."
+              feedback: "Dropping SBP <130 before recanalization collapses collateral perfusion to surviving islands of tissue (INTERACT4 lesson!). Keep BP ≤185/110 before EVT, then ≤180/105 for 24h after, without driving SBP below 140."
             }
           ],
           linkedTrials: ["laste", "tension", "select2", "angel-aspect"]

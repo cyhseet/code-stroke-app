@@ -1,6 +1,10 @@
 // CodeStroke: Hyperacute Stroke Trials Resident Learning Engine
 (function () {
   const DATA = window.STROKE_DATA;
+  const LOGIC = window.STROKE_LOGIC;
+
+  // Every answer starts blank so no advice shows before the user enters a patient.
+  const blankTriage = () => ({ glucoseOk: null, ctResult: null, disabling: null, window: null, lvo: null, lyticContra: null });
 
   function safeGet(key, fallback) {
     try {
@@ -30,14 +34,7 @@
     spBp: { phase: "clinic", vascular: "standard", postLytics: "no" },
     // JMO Essentials
     jmoChecks: {},
-    jmoTriage: {
-      glucoseOk: "yes",    // yes | low
-      ctResult: "no-bleed", // no-bleed | bleed | pending
-      disabling: "yes",    // yes | minor
-      window: "early",     // early (<4.5h) | late (4.5-24h) | over (>24h)
-      lvo: "yes",          // yes | no
-      lyticContra: "no"    // no | yes
-    },
+    jmoTriage: blankTriage(),
     // Simulator
     caseIdx: 0,
     stageIdx: 0,
@@ -51,6 +48,7 @@
       severity: "disabling", // disabling | minor
       core: "small", // small | large | ultralarge
       evtAccess: "yes", // yes | no
+      lyticContra: null, // null (not checked) | no | yes
       ichLoc: "lobar", // lobar | deep
       ichWindow: "hyperacute", // ultra | hyperacute | early
       ichOac: "none" // none | fxa
@@ -385,173 +383,6 @@
     return `<div>${cfg.svg}<div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">${cfg.caption}</div></div>`;
   }
 
-  // Bedside Matcher Logic Engine
-  function evaluateMatcher() {
-    const m = state.matcher;
-    const recs = [];
-    const trialIds = new Set();
-
-    if (m.pathway === "ems") {
-      recs.push({
-        tone: "neg",
-        title: "HOLD Aggressive Ambulance BP Lowering (Wait for CT!)",
-        detail: "In undifferentiated suspected stroke without Mobile Stroke Unit CT, lowering SBP to 130–140 mmHg HARMS acute ischemic stroke (OR 1.30) while helping ICH (OR 0.75). Treat prehospital BP only if extreme (e.g., >220/120 mmHg or systemic emergency)."
-      });
-      trialIds.add("interact4");
-      return { recs, trialIds: Array.from(trialIds) };
-    }
-
-    if (m.pathway === "ich") {
-      recs.push({
-        tone: "pos",
-        title: "Activate <1-Hour Hyperacute ICH Care Bundle Immediately",
-        detail: "Target SBP 130–140 mmHg within 60 min (avoid <130), strict glucose control, temperature ≤37.5°C, and urgent anticoagulation reversal (INTERACT3: cOR 0.86, NNT ≈ 35)."
-      });
-      trialIds.add("interact3");
-      if (m.ichWindow === "ultra") trialIds.add("interact4");
-
-      if (m.ichLoc === "lobar") {
-        recs.push({
-          tone: "pos",
-          title: "Urgent Neurosurgery Consult for <24h Minimally Invasive Evacuation (MIPS)",
-          detail: "For 30–80 mL supratentorial LOBAR ICH, ENRICH proved trans-sulcal MIPS within 24h significantly improves 180-day functional outcomes (+0.127 UW-mRS in lobar)."
-        });
-        trialIds.add("enrich");
-      } else {
-        recs.push({
-          tone: "neu",
-          title: "Avoid Routine Evacuation for Deep Basal Ganglia / Thalamic ICH",
-          detail: "ENRICH stopped anterior basal ganglia enrollment early for futility; focus on the INTERACT3 medical bundle and EVD if obstructive hydrocephalus develops."
-        });
-        trialIds.add("enrich");
-      }
-
-      if (m.ichOac === "fxa") {
-        recs.push({
-          tone: "neu",
-          title: "Factor Xa Reversal Nuance: Hemostasis vs Thrombotic Rebound",
-          detail: "ANNEXA-I showed Andexanet alfa beat usual care/4F-PCC on 12h hemostatic efficacy (67.0% vs 53.1%) when <15h from last dose, BUT doubled thrombotic events (10.3% vs 5.6%) with no 30d mRS gain. Weigh baseline thrombotic history."
-        });
-        trialIds.add("annexa-i");
-      }
-      return { recs, trialIds: Array.from(trialIds) };
-    }
-
-    // AIS Pathway
-    if (m.severity === "minor") {
-      recs.push({
-        tone: "neg",
-        title: "Avoid Routine IV Tenecteplase & EVT in Truly Non-Disabling Minor Stroke (NIHSS 0–5)",
-        detail: "Even WITH a visible intracranial occlusion on CTA, TEMPO-2 proved routine IV TNK failed to improve recovery (72% vs 75%) and raised sICH (2.0% vs 0.4%) & mortality. Load DAPT + monitor Q1h for any clinical worsening."
-      });
-      trialIds.add("tempo-2");
-      trialIds.add("oceanic-stroke");
-      return { recs, trialIds: Array.from(trialIds) };
-    }
-
-    // Disabling AIS — IV Thrombolysis check
-    if (m.lkw <= 4.5) {
-      if ((m.vessel === "lvo" || m.vessel === "basilar") && m.evtAccess === "yes") {
-        recs.push({
-          tone: "pos",
-          title: "Bridge with IV Tenecteplase (0.25 mg/kg) -> Do NOT Skip for Direct EVT!",
-          detail: "BRIDGE-TNK (NEJM 2025) proved IV TNK + EVT significantly increased 90d mRS 0–2 over Direct EVT alone (52.9% vs 44.1%, p=0.04) without delaying puncture."
-        });
-        trialIds.add("bridge-tnk");
-      } else {
-        recs.push({
-          tone: "pos",
-          title: "Standard <4.5h IV Tenecteplase (0.25 mg/kg single bolus)",
-          detail: "First-line medical reperfusion for disabling ischemic stroke within 4.5 hours (especially critical in MeVO where distal EVT is unhelpful)."
-        });
-      }
-    } else {
-      // 4.5 to 24h IVT
-      if (m.vessel === "lvo" && m.evtAccess === "no") {
-        recs.push({
-          tone: "pos",
-          title: "Extended-Window (4.5–24h) CTP-Guided IV Tenecteplase Recommended!",
-          detail: "Without timely EVT access, TRACE-III proved IV TNK (with favorable perfusion mismatch) boosts 90d mRS 0–1 from 24.2% to 33.0% (RR 1.37)."
-        });
-        trialIds.add("trace-3");
-      } else if (m.vessel === "lvo" && m.evtAccess === "yes") {
-        recs.push({
-          tone: "neu",
-          title: "Prioritize Direct Rapid EVT; Routine 4.5–24h Bridging TNK Neutral (TIMELESS & TNK-PLUS)",
-          detail: "Both TIMELESS (acOR 1.13) and TNK-PLUS (JAMA 2026: mRS 0–2 44.2% vs 43.2%, p=0.89; sICH 5.1% vs 2.6%) showed routine late IV TNK before immediate EVT does not add functional gain. Reserve late TNK for spokes without rapid EVT (TRACE-III)."
-        });
-        trialIds.add("tnk-plus");
-        trialIds.add("timeless");
-        trialIds.add("trace-3");
-      } else if (m.vessel === "basilar") {
-        recs.push({
-          tone: "neu",
-          title: "Late Basilar Occlusion (4.5–24h): Prioritize Rapid EVT Over Routine Bridging TNK (ATTENTION LATE)",
-          detail: "ATTENTION LATE (JAMA 2026) showed pre-EVT IV TNK in 4.5–24h moderate-to-severe basilar occlusion (NIHSS ≥10) did not improve 90d mRS 0–2 (30.3% vs 30.5%; mortality 40% vs 43%). Focus on rapid mechanical thrombectomy!"
-        });
-        trialIds.add("attention-late");
-      } else if (m.vessel === "nonlvo" || m.vessel === "mevo") {
-        recs.push({
-          tone: "pos",
-          title: "Consider CTP-Guided Late-Window IV Tenecteplase (OPTION 2026)",
-          detail: "For 4.5–24h non-LVO / MeVO stroke with salvageable penumbra on CTP, OPTION (JAMA 2026) showed IV TNK raised 90d mRS 0–1 (43.6% vs 34.2%, p=0.007; sICH 2.8% vs 0%)."
-        });
-        trialIds.add("option");
-      }
-    }
-
-    // Disabling AIS — Thrombectomy check
-    if (m.vessel === "mevo" || m.vessel === "nonlvo") {
-      recs.push({
-        tone: "neg",
-        title: "Avoid Routine Mechanical Thrombectomy for Medium/Distal Occlusions",
-        detail: "ESCAPE-MeVO, DISTAL, and DISCOUNT (2025) unanimously showed NO disability benefit from routine MeVO/DVO thrombectomy, with higher sICH and higher 90d mortality (13.3% vs 8.4% in ESCAPE-MeVO)."
-      });
-      trialIds.add("escape-mevo");
-      trialIds.add("distal");
-      trialIds.add("discount");
-    } else if (m.vessel === "lvo" || m.vessel === "basilar") {
-      if (m.core === "small") {
-        recs.push({
-          tone: "pos",
-          title: "Proceed Urgently to Mechanical Thrombectomy + Consider Post-EVT Micro-Reperfusion",
-          detail: "Class I indication. If presenting 4.5–24h (no prior IVT) and achieving eTICI ≥2b50, ANGEL-TNK & CHOICE-2 (2026) show adjunct intra-arterial thrombolysis clears capillary no-reflow (+14–15% mRS 0–1)."
-        });
-        trialIds.add("angel-tnk");
-        trialIds.add("choice-2");
-      } else if (m.core === "large") {
-        recs.push({
-          tone: "pos",
-          title: "Large Core (ASPECTS 3–5) Is Class I EVT Eligible! (No CTP Needed <12h)",
-          detail: "SELECT2, ANGEL-ASPECT, and TENSION proved large-core EVT doubles/triples independence and reduces mortality. Per TENSION, routine NCCT ASPECTS 3–5 suffices within 12h without waiting for CTP."
-        });
-        trialIds.add("select2");
-        trialIds.add("angel-aspect");
-        trialIds.add("tension");
-        trialIds.add("tesla");
-      } else if (m.core === "ultralarge") {
-        if (m.lkw <= 6.5) {
-          recs.push({
-            tone: "pos",
-            title: "Early Window (<6.5h) ASPECTS 0–2 Still Benefits from EVT! (LASTE)",
-            detail: "In LASTE (56% ASPECTS 0–2, <6.5h), EVT cut 90-day mortality from 55.5% to 36.1% and nearly tripled mRS 0–3 ambulation (33.5% vs 12.2%)."
-          });
-          trialIds.add("laste");
-        } else {
-          recs.push({
-            tone: "neu",
-            title: "Caution in Late (>6.5h) ASPECTS 0–2: Individualize by Clinical-Core / Flap",
-            detail: "LASTE enrolled <6.5h; TESLA (NCCT ASPECTS 2–5 <24h) showed attenuated 90d gain in frank hypodense cores though 1-year recovery favored EVT. Avoid EVT in pan-hemispheric frank dark demarcated necrosis."
-          });
-          trialIds.add("laste");
-          trialIds.add("tesla");
-        }
-      }
-    }
-
-    return { recs, trialIds: Array.from(trialIds) };
-  }
-
   function renderSimulator() {
     const c = DATA.cases[state.caseIdx];
     const stg = c.stages[state.stageIdx];
@@ -632,10 +463,40 @@
     `;
   }
 
+  function matcherWindowLabel(lkw) {
+    return lkw <= 4.5 ? "<4.5h Standard Window" : lkw <= 6.5 ? "4.5–6.5h Early-Extended" : lkw <= 12 ? "6.5–12h Mid-Extended" : "12–24h Late Window";
+  }
+
+  function renderMatcherResults() {
+    const { recs, trialIds } = LOGIC.evaluateMatcher(state.matcher);
+    return `
+      <h3 style="margin:0 0 10px;font-size:16px;">⚡ Real-Time Evidence Synthesis</h3>
+      ${recs.map(r => {
+        const bg = r.tone === "pos" ? "var(--success-soft)" : r.tone === "neu" ? "var(--warning-soft)" : "var(--danger-soft)";
+        const col = r.tone === "pos" ? "var(--success)" : r.tone === "neu" ? "var(--warning)" : "var(--danger)";
+        return `<div style="padding:12px 14px;border-radius:10px;background:${bg};border-left:4px solid ${col};margin-bottom:10px;">
+          <div style="font-weight:700;color:${col};margin-bottom:3px;">${r.title}</div>
+          <div style="font-size:12.8px;">${r.detail}</div>
+        </div>`;
+      }).join("")}
+
+      <div style="margin-top:14px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;">Matched Landmark Trials (Click to Inspect Data)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${trialIds.map(id => {
+            const t = DATA.trials.find(x => x.id === id);
+            if (!t) return "";
+            return `<button class="btn" data-action="open-modal" data-tid="${t.id}">
+              <strong>${t.name}</strong> <span style="color:var(--text-muted);">(${t.journal})</span>
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
   function renderMatcher() {
     const m = state.matcher;
-    const { recs, trialIds } = evaluateMatcher();
-    const winBadge = m.lkw <= 4.5 ? "<4.5h Standard Window" : m.lkw <= 6.5 ? "4.5–6.5h Early-Extended" : m.lkw <= 12 ? "6.5–12h Mid-Extended" : "12–24h Late Window";
 
     return `
       <div class="grid-2">
@@ -655,10 +516,10 @@
           ${m.pathway === "ais" ? `
             <div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;background:var(--surface-alt);">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <label style="font-size:12px;font-weight:700;">2. Time from Last Known Well: <span style="color:var(--primary);">${m.lkw} hrs</span></label>
-                <span class="badge badge-info">${winBadge}</span>
+                <label style="font-size:12px;font-weight:700;">2. Time from Last Known Well: <span id="lkw-value" style="color:var(--primary);">${m.lkw} hrs</span></label>
+                <span class="badge badge-info" id="lkw-badge">${matcherWindowLabel(m.lkw)}</span>
               </div>
-              <input type="range" min="0.5" max="24" step="0.5" value="${m.lkw}" id="lkw-slider" style="width:100%;accent-color:var(--primary);" />
+              <input type="range" min="0.5" max="24" step="0.5" value="${m.lkw}" id="lkw-slider" aria-label="Hours from last known well" style="width:100%;accent-color:var(--primary);" />
             </div>
 
             <div style="margin-bottom:12px;">
@@ -695,6 +556,15 @@
                 <button class="chip ${m.evtAccess === "no" ? "active" : ""}" data-action="set-matcher" data-key="evtAccess" data-val="no">Spoke Without Timely EVT Access</button>
               </div>
             </div>
+
+            <div style="margin-top:12px;">
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">7. Anticoagulants, Bleeding &amp; Lytic Exclusions</label>
+              <div class="chip-group">
+                <button class="chip ${m.lyticContra === "no" ? "active" : ""}" data-action="set-matcher" data-key="lyticContra" data-val="no">Checked: No Exclusion</button>
+                <button class="chip ${m.lyticContra === "yes" ? "active" : ""}" data-action="set-matcher" data-key="lyticContra" data-val="yes">Exclusion Present</button>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:5px;">${LOGIC.LYTIC_EXCLUSIONS}.</div>
+            </div>
           ` : m.pathway === "ich" ? `
             <div style="margin-bottom:12px;">
               <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">2. Hematoma Location (30–80 mL)</label>
@@ -725,29 +595,8 @@
           `}
         </div>
 
-        <div class="card">
-          <h3 style="margin:0 0 10px;font-size:16px;">⚡ Real-Time Evidence Synthesis</h3>
-          ${recs.map(r => {
-            const bg = r.tone === "pos" ? "var(--success-soft)" : r.tone === "neu" ? "var(--warning-soft)" : "var(--danger-soft)";
-            const col = r.tone === "pos" ? "var(--success)" : r.tone === "neu" ? "var(--warning)" : "var(--danger)";
-            return `<div style="padding:12px 14px;border-radius:10px;background:${bg};border-left:4px solid ${col};margin-bottom:10px;">
-              <div style="font-weight:700;color:${col};margin-bottom:3px;">${r.title}</div>
-              <div style="font-size:12.8px;">${r.detail}</div>
-            </div>`;
-          }).join("")}
-
-          <div style="margin-top:14px;">
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;">Matched Landmark Trials (Click to Inspect Data)</div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              ${trialIds.map(id => {
-                const t = DATA.trials.find(x => x.id === id);
-                if (!t) return "";
-                return `<button class="btn" data-action="open-modal" data-tid="${t.id}">
-                  <strong>${t.name}</strong> <span style="color:var(--text-muted);">(${t.journal})</span>
-                </button>`;
-              }).join("")}
-            </div>
-          </div>
+        <div class="card" id="matcher-results">
+          ${renderMatcherResults()}
         </div>
       </div>
     `;
@@ -1025,99 +874,13 @@
     `;
   }
 
-  function evaluateJmoTriage() {
-    const t = state.jmoTriage;
-    if (t.glucoseOk === "low") {
-      return {
-        tone: "danger",
-        headline: "STOP — Treat Hypoglycemia Immediately (< 3.0 mmol/L / 55 mg/dL)!",
-        action: "Give IV dextrose (e.g., 50 mL D50% or 100–200 mL D10%) right now and re-examine! Hypoglycemia is the #1 reversible stroke mimic."
-      };
-    }
-    if (t.ctResult === "pending") {
-      return {
-        tone: "warning",
-        headline: "Priority #1: Complete Non-Contrast CT + CTA Head & Neck STAT",
-        action: "Do NOT drop BP aggressively before CT (unless > 220/120). Confirm exact LKW, medication list (DOAC/warfarin), and keep NPO."
-      };
-    }
-    if (t.ctResult === "bleed") {
-      return {
-        tone: "danger",
-        headline: "ACUTE BRAIN BLEED (ICH) — Start 1-Hour Bundle & Call Neurosurgery!",
-        action: "Hold ALL lytics/antiplatelets. Target SBP 130–140 mmHg within 1 hour (avoid < 130), reverse Warfarin/DOAC STAT, control fever & glucose, and call Neurosurgery urgently (especially for 30–80 mL lobar or cerebellar bleeds)."
-      };
-    }
-    if (t.disabling === "minor") {
-      return {
-        tone: "warning",
-        headline: "Non-Disabling Minor Stroke — Avoid Routine IV Lytics; Load DAPT",
-        action: "Double-check gait, hand dexterity, vision, and speech to confirm truly non-disabling. Give Dual Antiplatelet Therapy (Aspirin + Clopidogrel) and monitor Q1h neuro obs; escalate immediately if symptoms worsen."
-      };
-    }
-    if (t.window === "over") {
-      return {
-        tone: "warning",
-        headline: "Outside 24h Reperfusion Window — Acute Stroke Unit Bundle",
-        action: "Not a routine lytic/EVT candidate. Keep NPO until swallow screen passes, start antiplatelet + high-intensity statin + DVT prophylaxis, and discuss unusual fluctuating/basilar cases with Stroke Senior."
-      };
-    }
-
-    const canLyse = t.lyticContra === "no";
-    if (t.window === "early" && t.lvo === "yes") {
-      return canLyse
-        ? {
-            tone: "success",
-            headline: "DUAL REPERFUSION: Call Stroke Senior for IV Tenecteplase + Activate Neuro-IR for EVT!",
-            action: "Ensure BP < 185/110 mmHg, push IV TNK (0.25 mg/kg bolus, max 25 mg), and move straight to Mechanical Thrombectomy—do NOT skip IV lytics and do NOT wait to see if TNK works!"
-          }
-        : {
-            tone: "success",
-            headline: "HOLD IV Lytics (Contraindication) — Activate Neuro-IR for Direct Mechanical Thrombectomy!",
-            action: "Even when IV thrombolysis is contraindicated (e.g., recent DOAC/INR > 1.7/recent surgery), proximal LVO within 24h is STILL a Class I indication for urgent clot retrieval!"
-          };
-    }
-    if (t.window === "early" && t.lvo === "no") {
-      return canLyse
-        ? {
-            tone: "success",
-            headline: "IV Thrombolysis Candidate — Call Stroke Senior for IV Tenecteplase (< 4.5h)",
-            action: "Confirm BP < 185/110 mmHg, verify no hidden bleeding/DOAC exclusions, push IV TNK (0.25 mg/kg), then keep BP < 180/105 for 24h and hold antiplatelets for 24h until repeat CT."
-          }
-        : {
-            tone: "warning",
-            headline: "No LVO & Lytic Contraindication — Medical Stroke Unit Care",
-            action: "Hold IV lytics, maintain permissive hypertension (up to 220/120), start Aspirin once bleed ruled out (or discuss anticoagulation reversal/timing with Stroke Senior), keep NPO until swallow screen."
-          };
-    }
-    // Late window 4.5 - 24h
-    if (t.lvo === "yes") {
-      return {
-        tone: "success",
-        headline: "Late-Window LVO (4.5–24h) — Activate Stroke Senior & Neuro-IR for EVT!",
-        action: "Proximal LVO remains EVT-eligible up to 24h (even with large core!). Obtain CT Perfusion if available; if EVT is unavailable/delayed at a spoke and CTP shows salvageable penumbra, discuss late-window IV TNK."
-      };
-    }
-    return canLyse
-      ? {
-          tone: "warning",
-          headline: "Late-Window Non-LVO (4.5–24h) — Obtain CT Perfusion & Call Stroke Senior",
-          action: "Check CT Perfusion for salvageable penumbra: selected disabling non-LVO strokes with clear CTP mismatch may still qualify for extended-window IV Tenecteplase; otherwise start Aspirin + Stroke Unit care."
-        }
-      : {
-          tone: "warning",
-          headline: "Late-Window Non-LVO w/ Lytic Contraindication — Acute Stroke Unit Care",
-          action: "Permissive hypertension up to 220/120, Aspirin (once bleed excluded), NPO until bedside swallow screen, IPC stockings, and neuro observations."
-        };
-  }
-
   function renderJMO() {
     const jmo = DATA.jmoEssentials;
     const doneCount = jmo.abcChecklist.filter(item => state.jmoChecks[item.id]).length;
     const t = state.jmoTriage;
-    const verdict = evaluateJmoTriage();
-    const verdictBg = verdict.tone === "success" ? "var(--success-soft)" : verdict.tone === "warning" ? "var(--warning-soft)" : "var(--danger-soft)";
-    const verdictCol = verdict.tone === "success" ? "var(--success)" : verdict.tone === "warning" ? "var(--warning)" : "var(--danger)";
+    const verdict = LOGIC.evaluateJmoTriage(t);
+    const verdictBg = verdict.tone === "success" ? "var(--success-soft)" : verdict.tone === "warning" ? "var(--warning-soft)" : verdict.tone === "info" ? "var(--primary-soft)" : "var(--danger-soft)";
+    const verdictCol = verdict.tone === "success" ? "var(--success)" : verdict.tone === "warning" ? "var(--warning)" : verdict.tone === "info" ? "var(--primary)" : "var(--danger)";
 
     return `
       <div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
@@ -1165,7 +928,10 @@
         <!-- Right: 10-Second JMO Quick Triage Tool + SBAR -->
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="card">
-            <h3 style="margin:0 0 4px;font-size:15.5px;">⚡ 10-Second JMO Triage Check ("Who Do I Call?")</h3>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <h3 style="margin:0 0 4px;font-size:15.5px;">⚡ 10-Second JMO Triage Check ("Who Do I Call?")</h3>
+              ${Object.values(t).some(Boolean) ? `<button class="btn" style="padding:3px 8px;font-size:11.5px;flex-shrink:0;" data-action="reset-jmo-triage">New Patient</button>` : ""}
+            </div>
             <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">Tap the patient's bedside findings for an instant plain-English action plan.</p>
 
             <div style="display:grid;gap:9px;margin-bottom:12px;">
@@ -1191,7 +957,7 @@
                     <button class="chip ${t.disabling === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="disabling" data-val="yes">Disabling Deficit</button>
                     <button class="chip ${t.disabling === "minor" ? "active" : ""}" data-action="set-jmo-triage" data-key="disabling" data-val="minor">Minor Non-Disabling (NIHSS 0–5)</button>
                   </div>
-                  ${t.disabling === "yes" ? `
+                  ${t.disabling ? `
                     <div class="chip-group">
                       <button class="chip ${t.window === "early" ? "active" : ""}" data-action="set-jmo-triage" data-key="window" data-val="early">LKW &lt; 4.5 hrs</button>
                       <button class="chip ${t.window === "late" ? "active" : ""}" data-action="set-jmo-triage" data-key="window" data-val="late">LKW 4.5 – 24 hrs / Wake-up</button>
@@ -1199,7 +965,7 @@
                     </div>
                   ` : ""}
                 </div>
-                ${t.disabling === "yes" && t.window !== "over" ? `
+                ${t.disabling && t.window && !(t.disabling === "yes" && t.window === "over") ? `
                   <div>
                     <div style="font-size:11.5px;font-weight:700;margin-bottom:4px;">4. CTA Large Vessel Occlusion (ICA / M1 / Basilar) &amp; Lytic Safety</div>
                     <div class="chip-group" style="margin-bottom:6px;">
@@ -1207,9 +973,10 @@
                       <button class="chip ${t.lvo === "no" ? "active" : ""}" data-action="set-jmo-triage" data-key="lvo" data-val="no">No Proximal LVO</button>
                     </div>
                     <div class="chip-group">
-                      <button class="chip ${t.lyticContra === "no" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="no">No Major Lytic Exclusion</button>
-                      <button class="chip ${t.lyticContra === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="yes">DOAC &lt;48h / INR &gt;1.7 / Major Bleed</button>
+                      <button class="chip ${t.lyticContra === "no" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="no">Checked: No Exclusion</button>
+                      <button class="chip ${t.lyticContra === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="yes">Exclusion Present</button>
                     </div>
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:5px;">Exclusions: ${LOGIC.LYTIC_EXCLUSIONS}.</div>
                   </div>
                 ` : ""}
               ` : ""}
@@ -1824,8 +1591,8 @@
     if (b.phase === "ward") {
       if (b.postLytics === "yes") {
         tone = "neg";
-        title = "First 24h Post-IV Thrombolysis: Keep Strictly < 180 / 105 mmHg";
-        detail = "Use IV titratable agents (labetalol / nicardipine) for the first 24 hours post-lytics. After 24h repeat CT excludes hemorrhage and neuro exam is stable, gradually reintroduce oral home antihypertensives.";
+        title = "First 24h After IV Thrombolysis or Thrombectomy: Keep ≤ 180 / 105 mmHg";
+        detail = "Use IV titratable agents (labetalol / nicardipine) for the first 24 hours. After successful thrombectomy, also avoid driving SBP below 140 mmHg (AHA/ASA 2026). After 24h repeat CT excludes hemorrhage and neuro exam is stable, gradually reintroduce oral home antihypertensives.";
         pills = ["sp-progress"];
       } else if (b.vascular === "icad" || b.vascular === "bilat") {
         tone = "neu";
@@ -1835,7 +1602,7 @@
       } else {
         tone = "neu";
         title = "Acute Ward Transition (24–72h): Permissive Initially -> Restart Home Meds Smoothly at 24–72h";
-        detail = "Do not drop BP abruptly during the first 24–48 hours (permissive up to 220/120 if no lytics). Once neurologically stable (typically 24–72h post-onset), safely restart home antihypertensives or initiate low-dose oral therapy (avoiding >15% drop in 24h).";
+        detail = "Do not drop BP abruptly during the first 24–48 hours (permissive up to 220/120 if no lytics or thrombectomy). Once neurologically stable (typically 24–72h post-onset), safely restart home antihypertensives or initiate low-dose oral therapy (avoiding >15% drop in 24h).";
         pills = ["sp-progress", "sp-sps3"];
       }
     } else {
@@ -1882,10 +1649,10 @@
             </div>
             ${b.phase === "ward" ? `
               <div>
-                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. Within 24h of IV Thrombolysis?</div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. Within 24h of IV Thrombolysis or Thrombectomy?</div>
                 <div class="chip-group">
-                  <button class="chip ${b.postLytics === "no" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="postLytics" data-val="no">No (or &gt;24h Post-Lytics)</button>
-                  <button class="chip ${b.postLytics === "yes" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="postLytics" data-val="yes">Yes (&lt;24h Post-Lytics)</button>
+                  <button class="chip ${b.postLytics === "no" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="postLytics" data-val="no">No (or &gt;24h After)</button>
+                  <button class="chip ${b.postLytics === "yes" ? "active" : ""}" data-action="set-sp" data-group="spBp" data-key="postLytics" data-val="yes">Yes (&lt;24h After)</button>
                 </div>
               </div>
             ` : ""}
@@ -1925,7 +1692,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
           <div style="padding:11px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
             <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">First 24 Hours</div>
-            <div style="font-size:15px;font-weight:800;color:var(--primary);margin:3px 0;">&lt;180/105 (Lytics) • &lt;220/120 (No Lytics)</div>
+            <div style="font-size:15px;font-weight:800;color:var(--primary);margin:3px 0;">≤180/105 (Lytics or EVT) • ≤220/120 (Neither)</div>
             <div style="font-size:12px;color:var(--text-muted);">Protect penumbral collaterals; avoid abrupt drops.</div>
           </div>
           <div style="padding:11px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
@@ -2042,8 +1809,11 @@
     const lkwSlider = document.getElementById("lkw-slider");
     if (lkwSlider) {
       lkwSlider.addEventListener("input", e => {
+        // Refresh only the output: re-rendering the slider itself would end the drag.
         state.matcher.lkw = parseFloat(e.target.value);
-        render();
+        document.getElementById("lkw-value").textContent = `${state.matcher.lkw} hrs`;
+        document.getElementById("lkw-badge").textContent = matcherWindowLabel(state.matcher.lkw);
+        document.getElementById("matcher-results").innerHTML = renderMatcherResults();
       });
     }
     const trialSearch = document.getElementById("trial-search");
@@ -2110,6 +1880,9 @@
       render();
     } else if (act === "set-jmo-triage") {
       state.jmoTriage[target.dataset.key] = target.dataset.val;
+      render();
+    } else if (act === "reset-jmo-triage") {
+      state.jmoTriage = blankTriage();
       render();
     } else if (act === "jump-tab") {
       state.tab = target.dataset.tab;

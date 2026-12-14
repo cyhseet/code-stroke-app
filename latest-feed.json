@@ -1,7 +1,43 @@
 {
-  "updatedAt": "2026-12-07T07:18:48Z",
+  "updatedAt": "2026-12-14T07:58:53Z",
   "source": "GitHub Actions Weekly Sync (Europe PMC + ClinicalTrials.gov v2)",
   "papers": [
+    {
+      "id": "43170720",
+      "title": "Intra-Arterial Cooled Saline During Endovascular Thrombectomy for Acute Ischemic Stroke: A Randomized Clinical Trial",
+      "journal": "JAMA",
+      "date": "2026-12-11",
+      "authors": "Huang ZX et al.",
+      "pmid": "43170720",
+      "doi": "10.1001/jama.2026.23982",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43170720/"
+    },
+    {
+      "id": "43170719",
+      "title": "Selective Intra-Arterial Cooling With Endovascular Thrombectomy for Acute Ischemic Stroke: The FOCUS Randomized Clinical Trial",
+      "journal": "JAMA",
+      "date": "2026-12-11",
+      "authors": "Che R et al.",
+      "pmid": "43170719",
+      "doi": "10.1001/jama.2026.23967",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43170719/"
+    },
+    {
+      "id": "43018963",
+      "title": "Treatment of Acute Ischemic Stroke: A Review",
+      "journal": "JAMA",
+      "date": "2026-12-01",
+      "authors": "Albers GW et al.",
+      "pmid": "43018963",
+      "doi": "10.1001/jama.2026.19482",
+      "openAccess": false,
+      "topic": "other",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43018963/"
+    },
     {
       "id": "42922436",
       "title": "Sleep-Disordered Breathing Is Associated With Adverse Short- and Long-Term Outcomes in Acute Ischemic Stroke and TIA: A Retrospective Cohort Study From the Bern Sleep-Stroke Registry",
@@ -73,18 +109,6 @@
       "openAccess": false,
       "topic": "ich",
       "url": "https://pubmed.ncbi.nlm.nih.gov/43023572/"
-    },
-    {
-      "id": "43018963",
-      "title": "Treatment of Acute Ischemic Stroke: A Review",
-      "journal": "JAMA",
-      "date": "2026-11-12",
-      "authors": "Albers GW et al.",
-      "pmid": "43018963",
-      "doi": "10.1001/jama.2026.19482",
-      "openAccess": false,
-      "topic": "other",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/43018963/"
     },
     {
       "id": "42929671",
@@ -217,33 +241,24 @@
       "openAccess": true,
       "topic": "evt",
       "url": "https://pubmed.ncbi.nlm.nih.gov/42535264/"
-    },
-    {
-      "id": "42529818",
-      "title": "Optimizing Acute Ischemic Stroke Systems of Care: Current State and Future Directions",
-      "journal": "Stroke",
-      "date": "2026-07-30",
-      "authors": "Royan R et al.",
-      "pmid": "42529818",
-      "doi": "10.1161/strokeaha.126.052584",
-      "openAccess": true,
-      "topic": "other",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/42529818/"
-    },
-    {
-      "id": "42495732",
-      "title": "Acute Kidney Injury After Intensive Blood Pressure Lowering Following Successful Endovascular Thrombectomy",
-      "journal": "Stroke",
-      "date": "2026-07-24",
-      "authors": "Jung JW et al.",
-      "pmid": "42495732",
-      "doi": "10.1161/strokeaha.126.056127",
-      "openAccess": false,
-      "topic": "ich",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/42495732/"
     }
   ],
   "trialsToWatch": [
+    {
+      "nctId": "NCT07361302",
+      "acronym": "TENACITY",
+      "title": "A Study to Test if Tenecteplase Helps People to Recover From an Acute Stroke When Given More Than 4.5 Hours After the Person Was Last Seen Well",
+      "status": "RECRUITING",
+      "enrollment": 1325,
+      "primaryCompletion": "2027-10-02",
+      "lastUpdated": "2026-12-09",
+      "interventions": [
+        "Tenecteplase",
+        "Standard of care treatment"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07361302"
+    },
     {
       "nctId": "NCT07389460",
       "acronym": "",
@@ -274,6 +289,21 @@
       ],
       "topic": "ivt",
       "url": "https://clinicaltrials.gov/study/NCT07302854"
+    },
+    {
+      "nctId": "NCT07606807",
+      "acronym": "SIMPLIFIED",
+      "title": "rhTNK-tPA for Acute Ischemic Stroke Under Simplified Imaging in the Extended Time Window",
+      "status": "RECRUITING",
+      "enrollment": 750,
+      "primaryCompletion": "2028-12-01",
+      "lastUpdated": "2026-11-30",
+      "interventions": [
+        "Tenecteplase (rhTNK-tPA) (0.25 mg/kg, to maximum of 25mg)",
+        "Standard medical treatment"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07606807"
     },
     {
       "nctId": "NCT06666764",
@@ -307,21 +337,6 @@
       "url": "https://clinicaltrials.gov/study/NCT07717216"
     },
     {
-      "nctId": "NCT07606807",
-      "acronym": "SIMPLIFIED",
-      "title": "rhTNK-tPA for Acute Ischemic Stroke Under Simplified Imaging in the Extended Time Window",
-      "status": "RECRUITING",
-      "enrollment": 750,
-      "primaryCompletion": "2028-12-01",
-      "lastUpdated": "2026-11-30",
-      "interventions": [
-        "Tenecteplase (rhTNK-tPA) (0.25 mg/kg, to maximum of 25mg)",
-        "Standard medical treatment"
-      ],
-      "topic": "ivt",
-      "url": "https://clinicaltrials.gov/study/NCT07606807"
-    },
-    {
       "nctId": "NCT06949228",
       "acronym": "ALLY II TNK",
       "title": "Adjunctive Intra-arterial Tenecteplase Following Mechanical Thrombectomy (ALLY) II Trial",
@@ -334,37 +349,6 @@
       ],
       "topic": "evt",
       "url": "https://clinicaltrials.gov/study/NCT06949228"
-    },
-    {
-      "nctId": "NCT07361302",
-      "acronym": "TENACITY",
-      "title": "A Study to Test if Tenecteplase Helps People to Recover From an Acute Stroke When Given More Than 4.5 Hours After the Person Was Last Seen Well",
-      "status": "RECRUITING",
-      "enrollment": 1325,
-      "primaryCompletion": "2027-10-02",
-      "lastUpdated": "2026-11-25",
-      "interventions": [
-        "Tenecteplase",
-        "Standard of care treatment"
-      ],
-      "topic": "ivt",
-      "url": "https://clinicaltrials.gov/study/NCT07361302"
-    },
-    {
-      "nctId": "NCT07748039",
-      "acronym": "TRACE- BRIDGE",
-      "title": "Tenecteplase or Reteplase as Bridging Thrombolysis Before Thrombectomy in Acute Ischemic Cerebrovascular Events",
-      "status": "RECRUITING",
-      "enrollment": 1440,
-      "primaryCompletion": "2029-03-01",
-      "lastUpdated": "2026-11-24",
-      "interventions": [
-        "rhTNK-tPA (0.25mg/kg)",
-        "Reteplase 10 Units (U) plus a second dose of reteplase 10 U",
-        "No thrombolysis (thrombectomy alone)"
-      ],
-      "topic": "evt",
-      "url": "https://clinicaltrials.gov/study/NCT07748039"
     },
     {
       "nctId": "NCT07540416",
@@ -381,6 +365,22 @@
       ],
       "topic": "ivt",
       "url": "https://clinicaltrials.gov/study/NCT07540416"
+    },
+    {
+      "nctId": "NCT07748039",
+      "acronym": "TRACE- BRIDGE",
+      "title": "Tenecteplase or Reteplase as Bridging Thrombolysis Before Thrombectomy in Acute Ischemic Cerebrovascular Events",
+      "status": "RECRUITING",
+      "enrollment": 1440,
+      "primaryCompletion": "2029-03-01",
+      "lastUpdated": "2026-11-24",
+      "interventions": [
+        "rhTNK-tPA (0.25mg/kg)",
+        "Reteplase 10 Units (U) plus a second dose of reteplase 10 U",
+        "No thrombolysis (thrombectomy alone)"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT07748039"
     },
     {
       "nctId": "NCT05686070",
@@ -444,19 +444,19 @@
       "url": "https://clinicaltrials.gov/study/NCT06352632"
     },
     {
-      "nctId": "NCT07727395",
-      "acronym": "NEWLINE",
-      "title": "INtra-arterial AltEplase folloWing successfuL reperfusIoN After mEchanical Thrombectomy",
+      "nctId": "NCT07227246",
+      "acronym": "FASTEST Part 2",
+      "title": "Recombinant Factor VIIa (rFVIIa) for Hemorrhagic Stroke Trial - Part 2",
       "status": "RECRUITING",
-      "enrollment": 416,
-      "primaryCompletion": "2028-12-31",
+      "enrollment": 350,
+      "primaryCompletion": "2029-01",
       "lastUpdated": "2026-11-09",
       "interventions": [
-        "Alteplase",
-        "Endovascular thrombectomy"
+        "Recombinant Factor VIIa",
+        "Biological/Vaccine: Placebo"
       ],
-      "topic": "evt",
-      "url": "https://clinicaltrials.gov/study/NCT07727395"
+      "topic": "ich",
+      "url": "https://clinicaltrials.gov/study/NCT07227246"
     },
     {
       "nctId": "NCT06559241",

@@ -1,7 +1,31 @@
 {
-  "updatedAt": "2026-12-14T07:58:53Z",
+  "updatedAt": "2026-12-21T07:01:42Z",
   "source": "GitHub Actions Weekly Sync (Europe PMC + ClinicalTrials.gov v2)",
   "papers": [
+    {
+      "id": "43196199",
+      "title": "Real-World Trends in Intracerebral Hemorrhage Evacuation After the ENRICH Trial",
+      "journal": "Stroke",
+      "date": "2026-12-16",
+      "authors": "Feghali J et al.",
+      "pmid": "43196199",
+      "doi": "10.1161/strokeaha.126.056886",
+      "openAccess": false,
+      "topic": "ich",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43196199/"
+    },
+    {
+      "id": "43190359",
+      "title": "Endovascular Treatment for Mild Ischemic Stroke With a Target Occlusion",
+      "journal": "Stroke",
+      "date": "2026-12-15",
+      "authors": "Rodriguez-Calienes A et al.",
+      "pmid": "43190359",
+      "doi": "10.1161/strokeaha.126.052344",
+      "openAccess": false,
+      "topic": "evt",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43190359/"
+    },
     {
       "id": "43170720",
       "title": "Intra-Arterial Cooled Saline During Endovascular Thrombectomy for Acute Ischemic Stroke: A Randomized Clinical Trial",
@@ -217,33 +241,39 @@
       "openAccess": true,
       "topic": "ich",
       "url": "https://pubmed.ncbi.nlm.nih.gov/42558067/"
-    },
-    {
-      "id": "42586098",
-      "title": "Intensive blood pressure lowering after spontaneous intracerebral haemorrhage for secondary stroke prevention (RECAP-ICH): a systematic review and individual participant data meta-analysis",
-      "journal": "Lancet Neurol",
-      "date": "2026-09-01",
-      "authors": "Wang X et al.",
-      "pmid": "42586098",
-      "doi": "10.1016/s1474-4422(26)00244-9",
-      "openAccess": false,
-      "topic": "ich",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/42586098/"
-    },
-    {
-      "id": "42535264",
-      "title": "Response to Request for Modification of the 2026 AHA/ASA Acute Ischemic Stroke Guidelines: Endovascular Thrombectomy Imaging Selection in the 6- to 24-Hour Window",
-      "journal": "Stroke",
-      "date": "2026-07-31",
-      "authors": "Gonzalez NR et al.",
-      "pmid": "42535264",
-      "doi": "10.1161/strokeaha.126.056726",
-      "openAccess": true,
-      "topic": "evt",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/42535264/"
     }
   ],
   "trialsToWatch": [
+    {
+      "nctId": "NCT07727395",
+      "acronym": "NEWLINE",
+      "title": "INtra-arterial AltEplase folloWing successfuL reperfusIoN After mEchanical Thrombectomy",
+      "status": "RECRUITING",
+      "enrollment": 416,
+      "primaryCompletion": "2028-12-31",
+      "lastUpdated": "2026-12-15",
+      "interventions": [
+        "Alteplase",
+        "Endovascular thrombectomy"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT07727395"
+    },
+    {
+      "nctId": "NCT04256096",
+      "acronym": "RESILIENTExt",
+      "title": "Randomization of Endovascular Treatment in Acute Ischemic Stroke in the Extended Time Window",
+      "status": "COMPLETED",
+      "enrollment": 376,
+      "primaryCompletion": "2024-08-31",
+      "lastUpdated": "2026-12-14",
+      "interventions": [
+        "Mechanical Thrombectomy",
+        "Best Medical Treatment"
+      ],
+      "topic": "evt",
+      "url": "https://clinicaltrials.gov/study/NCT04256096"
+    },
     {
       "nctId": "NCT07361302",
       "acronym": "TENACITY",
@@ -291,21 +321,6 @@
       "url": "https://clinicaltrials.gov/study/NCT07302854"
     },
     {
-      "nctId": "NCT07606807",
-      "acronym": "SIMPLIFIED",
-      "title": "rhTNK-tPA for Acute Ischemic Stroke Under Simplified Imaging in the Extended Time Window",
-      "status": "RECRUITING",
-      "enrollment": 750,
-      "primaryCompletion": "2028-12-01",
-      "lastUpdated": "2026-11-30",
-      "interventions": [
-        "Tenecteplase (rhTNK-tPA) (0.25 mg/kg, to maximum of 25mg)",
-        "Standard medical treatment"
-      ],
-      "topic": "ivt",
-      "url": "https://clinicaltrials.gov/study/NCT07606807"
-    },
-    {
       "nctId": "NCT06666764",
       "acronym": "AN-O2",
       "title": "Normobaric Oxygen in AIS Transferred for EVT",
@@ -335,6 +350,21 @@
       ],
       "topic": "evt",
       "url": "https://clinicaltrials.gov/study/NCT07717216"
+    },
+    {
+      "nctId": "NCT07606807",
+      "acronym": "SIMPLIFIED",
+      "title": "rhTNK-tPA for Acute Ischemic Stroke Under Simplified Imaging in the Extended Time Window",
+      "status": "RECRUITING",
+      "enrollment": 750,
+      "primaryCompletion": "2028-12-01",
+      "lastUpdated": "2026-11-30",
+      "interventions": [
+        "Tenecteplase (rhTNK-tPA) (0.25 mg/kg, to maximum of 25mg)",
+        "Standard medical treatment"
+      ],
+      "topic": "ivt",
+      "url": "https://clinicaltrials.gov/study/NCT07606807"
     },
     {
       "nctId": "NCT06949228",
@@ -442,37 +472,6 @@
       ],
       "topic": "ivt",
       "url": "https://clinicaltrials.gov/study/NCT06352632"
-    },
-    {
-      "nctId": "NCT07227246",
-      "acronym": "FASTEST Part 2",
-      "title": "Recombinant Factor VIIa (rFVIIa) for Hemorrhagic Stroke Trial - Part 2",
-      "status": "RECRUITING",
-      "enrollment": 350,
-      "primaryCompletion": "2029-01",
-      "lastUpdated": "2026-11-09",
-      "interventions": [
-        "Recombinant Factor VIIa",
-        "Biological/Vaccine: Placebo"
-      ],
-      "topic": "ich",
-      "url": "https://clinicaltrials.gov/study/NCT07227246"
-    },
-    {
-      "nctId": "NCT06559241",
-      "acronym": "RECAST-MT",
-      "title": "Remote Ischemic Conditioning for Acute Ischemic Stroke Treated With Mechanical Thrombectomy（RECAST-MT）",
-      "status": "RECRUITING",
-      "enrollment": 2105,
-      "primaryCompletion": "2026-11",
-      "lastUpdated": "2026-11-09",
-      "interventions": [
-        "14-day remote ischemic conditioning",
-        "30-day remote ischemic conditioning",
-        "Endovascular thrombectomy"
-      ],
-      "topic": "evt",
-      "url": "https://clinicaltrials.gov/study/NCT06559241"
     }
   ],
   "errors": []

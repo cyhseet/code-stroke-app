@@ -28,7 +28,7 @@
     attendingMode: false,
     dark: safeGet("cs_dark", "0") === "1",
     // Secondary Prevention interactive helpers
-    spDapt: { postLytics: "no", etiology: "noncardio", severity: "minor", onset: "lt24", cyp: "no" },
+    spDapt: { postLytics: null, safety: null, etiology: null, severity: null, onset: null, cyp: null },
     spAfib: { size: "moderate", ht: "none", valve: "nvaf" },
     spCarotid: { symptom: "symptomatic", stenosis: "70-99", profile: "standard" },
     spBp: { phase: "clinic", vascular: "standard", postLytics: "no" },
@@ -44,14 +44,14 @@
     matcher: {
       pathway: "ais", // ais | ich | ems
       lkw: 3.5,
-      vessel: "lvo", // lvo | mevo | nonlvo | basilar
+      vessel: "lvo", // lvo | m2dom | mevo | nonlvo | basilar
       severity: "disabling", // disabling | minor
       core: "small", // small | large | ultralarge
       evtAccess: "yes", // yes | no
       lyticContra: null, // null (not checked) | no | yes
-      ichLoc: "lobar", // lobar | deep
+      ichLoc: null, // null (not chosen) | lobar | deep | cerebellar
       ichWindow: "hyperacute", // ultra | hyperacute | early
-      ichOac: "none" // none | fxa
+      ichOac: null // null (not checked) | none | warfarin | dabigatran | fxa
     },
     // Explorer
     search: "",
@@ -267,6 +267,20 @@
     return Math.round(100 / diff);
   }
 
+  // Trials that did not report a figure show "not reported" instead of a false 0%.
+  function sichText(m) {
+    if (m.sichNote) return m.sichNote;
+    return m.sichInt == null || m.sichCtrl == null ? "sICH: not reported" : `sICH: <strong>${m.sichInt}%</strong> vs ${m.sichCtrl}%`;
+  }
+
+  function mortText(m) {
+    return `${m.mortLabel || "Mortality"}: <strong>${m.mortInt}%</strong> vs ${m.mortCtrl}%`;
+  }
+
+  function primaryText(m) {
+    return m.intVal == null ? "" : `${m.intVal}% vs ${m.ctrlVal}%`;
+  }
+
   function verdictBadge(verdict, label) {
     const cls = verdict === "positive" ? "badge-pos" : verdict === "neutral" ? "badge-neu" : "badge-neg";
     return `<span class="badge ${cls}">${label}</span>`;
@@ -328,7 +342,7 @@
           <circle cx="222" cy="80" r="3.5" fill="#ef4444"/><circle cx="212" cy="115" r="3.5" fill="#ef4444"/>
           <text x="32" y="62" fill="#7dd3fc" font-size="10" font-weight="700">Open M1 Trunk</text>
           <text x="172" y="28" fill="#fca5a5" font-size="10" font-weight="700">Capillary Microthrombi</text>
-          <text x="32" y="142" fill="#cbd5e1" font-size="10">Target of Bridging TNK + Post-EVT IA Lysis</text>
+          <text x="32" y="142" fill="#cbd5e1" font-size="10">Post-EVT IA Lytic: Mixed Evidence</text>
         </svg>`
       },
       "minor-clot": {
@@ -535,7 +549,8 @@
               <div class="chip-group">
                 <button class="chip ${m.vessel === "lvo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="lvo">Proximal LVO (ICA / M1)</button>
                 <button class="chip ${m.vessel === "basilar" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="basilar">Basilar Artery LVO</button>
-                <button class="chip ${m.vessel === "mevo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="mevo">Medium/Distal (M2/M3/A2/P2)</button>
+                <button class="chip ${m.vessel === "m2dom" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="m2dom">Dominant Proximal M2</button>
+                <button class="chip ${m.vessel === "mevo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="mevo">Medium/Distal (Non-/Co-dominant M2, M3, A2, P2)</button>
                 <button class="chip ${m.vessel === "nonlvo" ? "active" : ""}" data-action="set-matcher" data-key="vessel" data-val="nonlvo">Non-LVO w/ CTP Penumbra</button>
               </div>
             </div>
@@ -567,10 +582,11 @@
             </div>
           ` : m.pathway === "ich" ? `
             <div style="margin-bottom:12px;">
-              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">2. Hematoma Location (30–80 mL)</label>
+              <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">2. Hematoma Location</label>
               <div class="chip-group">
                 <button class="chip ${m.ichLoc === "lobar" ? "active" : ""}" data-action="set-matcher" data-key="ichLoc" data-val="lobar">Supratentorial LOBAR</button>
                 <button class="chip ${m.ichLoc === "deep" ? "active" : ""}" data-action="set-matcher" data-key="ichLoc" data-val="deep">Deep Basal Ganglia / Thalamus</button>
+                <button class="chip ${m.ichLoc === "cerebellar" ? "active" : ""}" data-action="set-matcher" data-key="ichLoc" data-val="cerebellar">Cerebellar</button>
               </div>
             </div>
             <div style="margin-bottom:12px;">
@@ -584,8 +600,10 @@
             <div>
               <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">4. Anticoagulation Status</label>
               <div class="chip-group">
-                <button class="chip ${m.ichOac === "none" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="none">Spontaneous (No OAC)</button>
-                <button class="chip ${m.ichOac === "fxa" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="fxa">Oral Factor Xa Inhibitor (&lt;15h)</button>
+                <button class="chip ${m.ichOac === "none" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="none">Checked: No Anticoagulant</button>
+                <button class="chip ${m.ichOac === "warfarin" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="warfarin">Warfarin</button>
+                <button class="chip ${m.ichOac === "dabigatran" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="dabigatran">Dabigatran</button>
+                <button class="chip ${m.ichOac === "fxa" ? "active" : ""}" data-action="set-matcher" data-key="ichOac" data-val="fxa">Factor Xa Inhibitor (Apixaban / Rivaroxaban / Edoxaban)</button>
               </div>
             </div>
           ` : `
@@ -604,7 +622,8 @@
 
   function renderTrialCard(t) {
     const isCompared = state.compareIds.includes(t.id);
-    const nnt = calcNNT(t.metrics.intVal, t.metrics.ctrlVal);
+    const hasRates = t.metrics.intVal != null;
+    const nnt = hasRates ? calcNNT(t.metrics.intVal, t.metrics.ctrlVal) : null;
     const diff = (t.metrics.intVal - t.metrics.ctrlVal).toFixed(1);
     const sign = diff > 0 ? "+" : "";
 
@@ -624,22 +643,22 @@
           <div style="padding:10px 12px;border-radius:9px;background:var(--surface-alt);margin-bottom:10px;">
             <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;">
               <span>${t.metrics.primaryLabel}</span>
-              <span>${sign}${diff}% ${nnt && t.verdict === "positive" ? `(NNT ≈ ${nnt})` : ""}</span>
+              ${hasRates ? `<span>${sign}${diff}% ${nnt && t.verdict === "positive" ? `(NNT ≈ ${nnt})` : ""}</span>` : ""}
             </div>
-            <div class="bar-row">
+            ${hasRates ? `<div class="bar-row">
               <div class="bar-label"><span>Intervention</span><strong>${t.metrics.intVal}%</strong></div>
               <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, t.metrics.intVal)}%;background:var(--primary);"></div></div>
             </div>
             <div class="bar-row">
               <div class="bar-label"><span>Control</span><strong>${t.metrics.ctrlVal}%</strong></div>
               <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, t.metrics.ctrlVal)}%;background:var(--text-muted);"></div></div>
-            </div>
+            </div>` : ""}
             <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
               ${t.metrics.effectStat}
             </div>
-            <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);">
-              <span>sICH: <strong>${t.metrics.sichInt}%</strong> vs ${t.metrics.sichCtrl}%</span>
-              <span>Mortality: <strong>${t.metrics.mortInt}%</strong> vs ${t.metrics.mortCtrl}%</span>
+            <div style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);">
+              <span>${sichText(t.metrics)}</span>
+              <span>${mortText(t.metrics)}</span>
             </div>
           </div>
         </div>
@@ -692,8 +711,8 @@
                 </thead>
                 <tbody>
                   <tr><td><strong>Window & Cohort</strong></td>${comparedTrials.map(ct => `<td><strong>${ct.window}</strong> — ${ct.pico.p}</td>`).join("")}</tr>
-                  <tr><td><strong>Primary Outcome</strong></td>${comparedTrials.map(ct => `<td><strong>${ct.metrics.intVal}% vs ${ct.metrics.ctrlVal}%</strong><br><span style="font-size:11.5px;color:var(--text-muted);">${ct.metrics.effectStat}</span></td>`).join("")}</tr>
-                  <tr><td><strong>Safety (sICH / Death)</strong></td>${comparedTrials.map(ct => `<td>sICH: ${ct.metrics.sichInt}% vs ${ct.metrics.sichCtrl}%<br>Death: ${ct.metrics.mortInt}% vs ${ct.metrics.mortCtrl}%</td>`).join("")}</tr>
+                  <tr><td><strong>Primary Outcome</strong></td>${comparedTrials.map(ct => `<td><strong>${primaryText(ct.metrics)}</strong><br><span style="font-size:11.5px;color:var(--text-muted);">${ct.metrics.effectStat}</span></td>`).join("")}</tr>
+                  <tr><td><strong>Safety (sICH / Death)</strong></td>${comparedTrials.map(ct => `<td>${sichText(ct.metrics)}<br>${mortText(ct.metrics)}</td>`).join("")}</tr>
                   <tr><td><strong>Key Pearl</strong></td>${comparedTrials.map(ct => `<td style="font-size:12px;">${ct.pearl}</td>`).join("")}</tr>
                 </tbody>
               </table>
@@ -972,6 +991,7 @@
                       <button class="chip ${t.lvo === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="lvo" data-val="yes">Proximal LVO Present</button>
                       <button class="chip ${t.lvo === "no" ? "active" : ""}" data-action="set-jmo-triage" data-key="lvo" data-val="no">No Proximal LVO</button>
                     </div>
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">Dominant proximal M2 occlusion? Call Stroke Senior &amp; Neuro-IR: EVT may be reasonable within 6h.</div>
                     <div class="chip-group">
                       <button class="chip ${t.lyticContra === "no" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="no">Checked: No Exclusion</button>
                       <button class="chip ${t.lyticContra === "yes" ? "active" : ""}" data-action="set-jmo-triage" data-key="lyticContra" data-val="yes">Exclusion Present</button>
@@ -1176,52 +1196,10 @@
 
   function renderSecondaryDAPT() {
     const d = state.spDapt;
-    let tone = "pos", title = "", detail = "", pills = ["sp-chance-point", "sp-inspires", "sp-thales"];
+    const { tone, title, detail, pills } = LOGIC.evaluateDapt(d);
 
-    if (d.postLytics === "yes") {
-      tone = "neg";
-      title = "HOLD ALL Antiplatelets for 24 Hours Post-IV Thrombolysis!";
-      detail = "Never give aspirin, clopidogrel, or ticagrelor within 24 hours of IV Tenecteplase or Alteplase. Obtain repeat 24h CT head first to exclude hemorrhagic transformation before starting SAPT or DAPT.";
-      pills = ["sp-chance-point"];
-    } else if (d.etiology === "afib") {
-      tone = "neu";
-      title = "Cardioembolic AFib -> Transition to Oral Anticoagulation (NOT DAPT!)";
-      detail = "Give single-agent Aspirin briefly ONLY until DOAC starts (typically ≤4 days per CATALYST/ELAN/OPTIMAS), then STOP Aspirin once anticoagulated unless there is a recent coronary stent or ACS.";
-      pills = ["sp-catalyst", "sp-optimas", "sp-elan"];
-    } else if (d.etiology === "icad") {
-      tone = "pos";
-      title = "90-Day DAPT (Aspirin + Clopidogrel) + Intensive Medical Therapy (SAMMPRIS)";
-      detail = "For symptomatic severe (70–99%) intracranial atherosclerosis (ICAD): load Clopidogrel 300 mg then 75 mg daily + Aspirin 81–325 mg daily for 90 DAYS (not 21 days!), alongside SBP <140 mmHg and high-intensity statin. Step down to SAPT after day 90. Avoid upfront intracranial stenting.";
-      pills = ["sp-sammpris", "sp-inspires"];
-    } else if (d.severity === "modsev") {
-      tone = "neu";
-      title = "Single Antiplatelet Therapy (SAPT) — Avoid Routine DAPT";
-      detail = "Moderate-to-severe strokes (NIHSS >5 without 70–99% ICAD) carry higher hemorrhagic transformation risk and were excluded from CHANCE/POINT/THALES. Start SAPT (Aspirin 160–325 mg load then 81–100 mg daily, OR Clopidogrel 75 mg daily).";
-      pills = ["sp-chance-point", "oceanic-stroke"];
-    } else if (d.onset === "gt72") {
-      tone = "neu";
-      title = "Presented >72 Hours After Onset -> Start SAPT (Unless Severe 70–99% ICAD)";
-      detail = "Short-term DAPT benefit is heavily front-loaded in the first 24–72 hours (CHANCE/POINT <24h; INSPIRES ≤72h). Past 72h for non-ICAD minor stroke/TIA, treat with SAPT + risk-factor optimization (statin, BP, lifestyle).";
-      pills = ["sp-inspires", "sp-chance-point"];
-    } else if (d.cyp === "yes") {
-      tone = "pos";
-      title = "21-Day DAPT with Ticagrelor + Aspirin (CHANCE-2) — or 30-Day DAPT (THALES)";
-      detail = "For known CYP2C19 loss-of-function or recurrent stroke on clopidogrel: load Ticagrelor 180 mg then 90 mg BID + Aspirin 75–100 mg daily for 21 DAYS per CHANCE-2 (NIHSS ≤3 or TIA ABCD² ≥4; stop Aspirin at Day 21 and continue Ticagrelor monotherapy through Day 90). For broader non-genotyped NIHSS ≤5 or high-risk TIA (ABCD² ≥6 or ≥50% stenosis, <24h), THALES used 30 days of DAPT before stepping down to SAPT. Watch for dyspnea & bleeding.";
-      pills = ["sp-thales", "sp-chance-point"];
-    } else if (d.onset === "24to72") {
-      tone = "pos";
-      title = "21-Day DAPT Within 72h Window (INSPIRES Criteria — Presumed Atherosclerotic)";
-      detail = "Load Clopidogrel 300 mg then 75 mg daily + Aspirin 75–100 mg daily for 21 days (then continue SAPT). INSPIRES (NEJM 2023) proved benefit out to 72 hours specifically for mild atherosclerotic AIS (NIHSS ≤5) or high-risk TIA (ABCD² ≥4).";
-      pills = ["sp-inspires", "sp-chance-point"];
-    } else {
-      tone = "pos";
-      title = "21-Day DAPT: Aspirin + Clopidogrel (CHANCE & POINT — Class I)";
-      detail = "Load Clopidogrel 300–600 mg then 75 mg daily + Aspirin 160–325 mg load then 75–100 mg daily for EXACTLY 21 DAYS, then step down to SAPT (Clopidogrel or Aspirin alone). Document the exact stop date on the discharge summary!";
-      pills = ["sp-chance-point", "sp-thales", "sp-inspires"];
-    }
-
-    const bg = tone === "pos" ? "var(--success-soft)" : tone === "neu" ? "var(--warning-soft)" : "var(--danger-soft)";
-    const col = tone === "pos" ? "var(--success)" : tone === "neu" ? "var(--warning)" : "var(--danger)";
+    const bg = { pos: "var(--success-soft)", neu: "var(--warning-soft)", neg: "var(--danger-soft)", info: "var(--primary-soft)" }[tone];
+    const col = { pos: "var(--success)", neu: "var(--warning)", neg: "var(--danger)", info: "var(--primary)" }[tone];
 
     return `
       <div class="grid-2" style="margin-bottom:16px;">
@@ -1239,7 +1217,16 @@
             </div>
             ${d.postLytics === "no" ? `
               <div>
-                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. Suspected Stroke Mechanism</div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">2. On an Anticoagulant, or Active / Recent Bleeding?</div>
+                <div class="chip-group">
+                  <button class="chip ${d.safety === "clear" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="safety" data-val="clear">Checked: Neither</button>
+                  <button class="chip ${d.safety === "flag" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="safety" data-val="flag">Yes / Unsure</button>
+                </div>
+              </div>
+            ` : ""}
+            ${d.postLytics === "no" && d.safety === "clear" ? `
+              <div>
+                <div style="font-size:12px;font-weight:700;margin-bottom:5px;">3. Suspected Stroke Mechanism</div>
                 <div class="chip-group">
                   <button class="chip ${d.etiology === "noncardio" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="etiology" data-val="noncardio">Non-Cardioembolic (Athero / Lacunar / Cryptogenic)</button>
                   <button class="chip ${d.etiology === "icad" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="etiology" data-val="icad">Symptomatic 70–99% Intracranial Stenosis (ICAD)</button>
@@ -1248,7 +1235,7 @@
               </div>
               ${d.etiology === "noncardio" ? `
                 <div>
-                  <div style="font-size:12px;font-weight:700;margin-bottom:5px;">3. Deficit Severity</div>
+                  <div style="font-size:12px;font-weight:700;margin-bottom:5px;">4. Deficit Severity</div>
                   <div class="chip-group">
                     <button class="chip ${d.severity === "minor" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="severity" data-val="minor">Minor AIS (NIHSS ≤3–5) or High-Risk TIA (ABCD² ≥4)</button>
                     <button class="chip ${d.severity === "modsev" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="severity" data-val="modsev">Moderate–Severe AIS (NIHSS &gt;5)</button>
@@ -1256,16 +1243,16 @@
                 </div>
                 ${d.severity === "minor" ? `
                   <div>
-                    <div style="font-size:12px;font-weight:700;margin-bottom:5px;">4. Time Since Symptom Onset</div>
+                    <div style="font-size:12px;font-weight:700;margin-bottom:5px;">5. Time Since Symptom Onset</div>
                     <div class="chip-group">
                       <button class="chip ${d.onset === "lt24" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="onset" data-val="lt24">&lt; 24 Hours</button>
                       <button class="chip ${d.onset === "24to72" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="onset" data-val="24to72">24 – 72 Hours (Atherosclerotic)</button>
                       <button class="chip ${d.onset === "gt72" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="onset" data-val="gt72">&gt; 72 Hours</button>
                     </div>
                   </div>
-                  ${d.onset !== "gt72" ? `
+                  ${d.onset && d.onset !== "gt72" ? `
                     <div>
-                      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">5. CYP2C19 Loss-of-Function or Stroke While Already on Clopidogrel?</div>
+                      <div style="font-size:12px;font-weight:700;margin-bottom:5px;">6. CYP2C19 Loss-of-Function or Stroke While Already on Clopidogrel?</div>
                       <div class="chip-group">
                         <button class="chip ${d.cyp === "no" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="cyp" data-val="no">No / Unknown (Standard)</button>
                         <button class="chip ${d.cyp === "yes" ? "active" : ""}" data-action="set-sp" data-group="spDapt" data-key="cyp" data-val="yes">Yes (CYP2C19 LOF / Clopidogrel Failure)</button>
@@ -1284,7 +1271,7 @@
             <div style="font-weight:800;font-size:14px;color:${col};margin-bottom:4px;">${title}</div>
             <div style="font-size:13px;line-height:1.5;">${detail}</div>
           </div>
-          ${spEvidencePills(pills)}
+          ${pills.length ? spEvidencePills(pills) : ""}
 
           <div style="margin-top:14px;padding:11px 13px;border-radius:9px;background:var(--surface-alt);font-size:12.5px;">
             <strong>🩺 Clinic &amp; Discharge Pitfalls to Avoid:</strong>
@@ -1741,7 +1728,8 @@
           <div style="margin-bottom:5px;"><strong>Population (P):</strong> ${t.pico.p}</div>
           <div style="margin-bottom:5px;"><strong>Intervention (I):</strong> ${t.pico.i}</div>
           <div style="margin-bottom:5px;"><strong>Comparator (C):</strong> ${t.pico.c}</div>
-          <div><strong>Primary Outcome (O):</strong> ${t.pico.o} -> <strong>${t.metrics.intVal}% vs ${t.metrics.ctrlVal}%</strong> (${t.metrics.effectStat})</div>
+          <div><strong>Primary Outcome (O):</strong> ${t.pico.o} -> <strong>${primaryText(t.metrics)}</strong> (${t.metrics.effectStat})</div>
+          ${t.metrics.mortInt != null ? `<div style="margin-top:5px;"><strong>Safety:</strong> ${sichText(t.metrics)} • ${mortText(t.metrics)}</div>` : ""}
         </div>
 
         <div style="padding:11px 13px;border-radius:9px;background:var(--success-soft);margin-bottom:10px;font-size:13px;">

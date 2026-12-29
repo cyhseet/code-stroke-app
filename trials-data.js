@@ -1731,19 +1731,19 @@ window.STROKE_DATA = {
         year: 2025,
         journal: "NEJM 2025/2026",
         verdict: "positive",
-        verdictLabel: "Paradigm Shift • Asymptomatic ≥70%",
+        verdictLabel: "Stenting Positive • Endarterectomy Neutral",
         n: 2480,
         window: "Asymptomatic ≥70% Carotid Stenosis",
-        headline: "Against modern Intensive Medical Management (IMM), CAS + IMM significantly lowered 4-year stroke/death (2.8% vs 6.0%), whereas CEA + IMM did NOT reach statistical significance (3.7% vs 5.3%).",
+        headline: "Against modern Intensive Medical Management (IMM), CAS + IMM significantly lowered 4-year stroke/death (2.8% vs 6.0%), with more early strokes. CEA + IMM did not reach statistical significance (3.7% vs 5.3%).",
         pico: {
           p: "Two parallel observer-blinded RCTs across 155 centers enrolling asymptomatic severe (≥70%) carotid stenosis receiving protocolized Intensive Medical Management (IMM).",
           i: "Trial 1: CAS + IMM. Trial 2: CEA + IMM.",
           c: "Intensive Medical Management (IMM) alone (high-intensity statin, tight BP, antiplatelet, lifestyle coaching).",
           o: "4-year composite of periprocedural stroke/death or ipsilateral ischemic stroke."
         },
-        metrics: { intVal: 2.8, ctrlVal: 6.0, effectStat: "CAS Trial: 2.8% vs 6.0% (p = 0.02, positive!) • CEA Trial: 3.7% vs 5.3% (not statistically significant)" },
+        metrics: { intVal: 2.8, ctrlVal: 6.0, effectStat: "CAS trial: 2.8% vs 6.0% (p = 0.02) • CEA trial: 3.7% vs 5.3% (p = 0.24) • Day 0–44: CAS 7 strokes + 1 death vs 0; CEA 9 vs 3 strokes" },
         pearl: "Reshapes asymptomatic carotid clinic referrals! First, modern IMM alone cuts stroke risk dramatically (~1.3–1.5%/yr). Second, when revascularization IS pursued in asymptomatic ≥70% stenosis at high-volume centers, CAS demonstrated a clear 4-year advantage whereas routine open CEA no longer showed automatic superiority over IMM.",
-        pitfall: "Requires highly experienced low-complication operators (<3%) and >3–5 yr life expectancy; NEVER skip Intensive Medical Management!",
+        pitfall: "The benefit of stenting comes later, but its strokes come early (7 strokes and 1 death by day 44, vs none on IMM alone). Tell patients both. Requires highly experienced low-complication operators (<3%) and >3–5 yr life expectancy; NEVER skip Intensive Medical Management!",
         socraticPrompt: "How does CREST-2 change your clinic conversation with an asymptomatic 74-year-old who has an incidental 75% ICA stenosis?"
       },
       {
@@ -1752,18 +1752,18 @@ window.STROKE_DATA = {
         year: 2025,
         journal: "Lancet Neurol 2025",
         verdict: "neutral",
-        verdictLabel: "Neutral • OMT Wins in Low/Mod Risk",
+        verdictLabel: "Neutral • No Benefit Shown at 2 Years",
         n: 429,
         window: "Asymptomatic / Low-Risk ≥50% Stenosis",
-        headline: "Immediate carotid revascularization added NO clinical benefit over Optimized Medical Therapy (OMT) alone in low-to-intermediate stroke risk carotid stenosis (≥50%).",
+        headline: "Over the first 2 years, adding carotid revascularization to Optimized Medical Therapy (OMT) showed no benefit in low-to-intermediate risk stenosis (≥50%).",
         pico: {
           p: "Asymptomatic or low-to-intermediate-risk symptomatic carotid stenosis ≥50% (predicted 5-year stroke risk <20% on Carotid Artery Risk [CAR] score).",
           i: "Immediate CEA or CAS + Optimized Medical Therapy.",
           c: "Optimized Medical Therapy alone.",
-          o: "2-year and 5-year composite of periprocedural death, stroke, MI, or new silent MRI infarct."
+          o: "2-year hierarchical outcome: periprocedural death, fatal stroke or fatal MI; then non-fatal stroke; non-fatal MI; new silent infarct on imaging."
         },
-        metrics: { intVal: 10.0, ctrlVal: 10.3, effectStat: "No benefit from upfront revascularization over modern OMT alone" },
-        pearl: "Validates individualized risk stratification: patients with stable, low-risk plaque do remarkably well on modern OMT (statin, BP, antiplatelet) without procedural risk.",
+        metrics: { intVal: null, ctrlVal: null, effectStat: "Win ratio 1.01 (95% CI 0.60–1.70), p = 0.97" },
+        pearl: "Supports modern OMT alone (statin, BP, antiplatelet) for patients with a low or intermediate predicted stroke risk. With 429 patients and a wide confidence interval, it does not prove the two strategies are equal.",
         pitfall: "Does NOT apply to high-risk recent symptomatic 70–99% stenosis, which still needs urgent <14d revascularization.",
         socraticPrompt: "Which plaque and clinical features make an asymptomatic carotid stenosis 'high risk' vs. 'low risk'?"
       },

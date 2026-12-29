@@ -1,4 +1,4 @@
-// CodeStroke: decision rules for the JMO Triage Check, the Bedside Matcher and the DAPT helper.
+// CodeStroke: decision rules for the JMO Triage Check, the Bedside Matcher and the ward & clinic helpers.
 // Pure functions with no DOM access, so every answer combination can be tested
 // (see tests/decision-logic.test.js). An unanswered question is null, and a
 // treatment is never recommended while an answer it depends on is missing.
@@ -140,6 +140,11 @@
     };
     const done = () => ({ recs, trialIds: Array.from(trialIds) });
 
+    if (!m.pathway) {
+      add("ask", "info", "Start With Question 1", "Choose the pathway, then answer each question. No treatment advice appears until the questions that affect it are answered.");
+      return done();
+    }
+
     if (m.pathway === "ems") {
       add("bp", "neg", "HOLD Aggressive Ambulance BP Lowering (Wait for CT!)",
         "In undifferentiated suspected stroke without Mobile Stroke Unit CT, lowering SBP to 130–140 mmHg HARMS acute ischemic stroke (OR 1.30) while helping ICH (OR 0.75). Treat prehospital BP only if extreme (e.g., >220/120 mmHg or systemic emergency).",
@@ -185,7 +190,17 @@
       return done();
     }
 
-    // AIS pathway
+    // AIS pathway. Question 7 (lytic exclusions) is handled below, so an unanswered check never delays EVT advice.
+    const missing = [
+      [m.lkw == null, "2. Time from last known well"], [!m.severity, "3. Deficit severity"], [!m.vessel, "4. CTA occlusion"],
+      [!m.core, "5. ASPECTS"], [!m.evtAccess, "6. Thrombectomy access"]
+    ].filter(x => x[0]).map(x => x[1]);
+    if (missing.length) {
+      add("ask", "info", "Answer the Remaining Questions for Advice",
+        `Still needed: ${missing.join("; ")}. Do not wait for this tool: if you suspect a large vessel occlusion, call Stroke Senior now.`);
+      return done();
+    }
+
     const proximal = m.vessel === "lvo" || m.vessel === "basilar";
     const m2 = m.vessel === "m2dom"; // dominant proximal M2: EVT is a specialist decision, never ruled out
     const evtHere = m.evtAccess === "yes";
@@ -327,11 +342,181 @@
     return done();
   }
 
+  const ask = (title, detail) => ({ kind: "ask", tone: "info", title, detail, pills: [] });
+  const FIRST = "Answer each question in turn. No advice appears until the questions that affect it are answered.";
+
+  // Ward AFib helper. Hemorrhage and safety are checked before any drug, for every valve type.
+  function evaluateAfib(a) {
+    if (!a.valve) return ask("Start With Question 1", FIRST);
+    if (!a.ht) return ask("Next: Hemorrhage on the Latest CT / MRI", "Repeat imaging first if the patient had IV lytics, thrombectomy, a major infarct or any clinical worsening.");
+    if (a.ht === "ph") {
+      return {
+        kind: "hold", tone: "neg",
+        title: "HOLD Anticoagulation — Parenchymal Hematoma (PH1 / PH2) Present!",
+        detail: a.valve === "mech"
+          ? "Do not start or restart warfarin by default. A mechanical valve also carries a high clot risk without anticoagulation, so call Stroke Senior and Cardiology today to agree how long to hold it. Repeat CT to confirm the hematoma is stable before restarting."
+          : "Patients with frank parenchymal hematoma (mass effect or confluent clot inside infarct) were excluded from early-DOAC trials. Repeat CT in 5–7 days to confirm hematoma stability/resolution before re-evaluating anticoagulation (typically ≥10–14 days, individualized).",
+        pills: a.valve === "mech" ? [] : ["sp-elan", "sp-optimas"]
+      };
+    }
+    if (!a.safety) return ask("Next: Bleeding, Kidney Function & Current Anticoagulant", "Check for active bleeding, calculate CrCl (Cockcroft-Gault), and confirm whether the patient already takes warfarin or a DOAC.");
+    if (a.safety === "flag") {
+      return {
+        kind: "discuss", tone: "neg",
+        title: "Do NOT Start or Restart Yet — Agree the Plan With Stroke Senior",
+        detail: "Active bleeding needs treatment first. With CrCl <30 mL/min or dialysis, drug choice and dose need individual advice. If the stroke happened on an anticoagulant, check adherence, dose and INR, and look for another cause before changing drug."
+          + (a.valve === "mech" ? " Involve Cardiology: a mechanical valve needs warfarin, never a DOAC." : ""),
+        pills: []
+      };
+    }
+    if (a.valve === "mech") {
+      return {
+        kind: "warfarin", tone: "neu",
+        title: "DOACs Contraindicated -> Use Warfarin (Target INR 2.0–3.0 or Valve-Specific)",
+        detail: "Mechanical heart valves and moderate-to-severe rheumatic mitral stenosis require Warfarin (never DOACs). Agree the start date with Cardiology and Stroke Senior, taking infarct size into account.",
+        pills: []
+      };
+    }
+    if (!a.size) return ask("Next: Infarct Size", "Use the ELAN categories on CT or MRI. Timing depends on infarct size.");
+
+    let tone = "pos", title = "", detail = "", pills = [];
+    if (a.size === "major") {
+      tone = "neu";
+      title = "Major Infarct (>1 Arterial Territory / Large MCA / Brainstem): Repeat CT -> Start DOAC Around Day 4–7";
+      detail = "Per ELAN (Day 6–7 for major stroke) and OPTIMAS/CATALYST (broad safety ≤4 days when no PH): obtain repeat CT at Day 3–6 to confirm no parenchymal hematoma (PH1/2), then start DOAC (rather than waiting 12–14 days!). Petechial HI1/HI2 alone does not usually require prolonged delay.";
+      pills = ["sp-catalyst", "sp-elan", "sp-optimas"];
+    } else if (a.size === "moderate") {
+      tone = "pos";
+      title = "Moderate Infarct (Cortical Branch / Subcortical >1.5 cm): Start DOAC Within 2–4 Days!";
+      detail = "Supported by ELAN (<48h), OPTIMAS (≤4 days), and CATALYST (N=5,441: early ≤4d cut 30-day stroke 2.1% vs 3.0% with identical 0.4% sICH!). Ensure blood pressure is controlled and no PH1/PH2 on repeat imaging (especially if post-thrombolysis).";
+      pills = ["sp-catalyst", "sp-optimas", "sp-elan"];
+    } else {
+      tone = "pos";
+      title = "Minor Infarct (≤1.5 cm) or TIA: Start DOAC Immediately / Within 24–48 Hours!";
+      detail = "ELAN, OPTIMAS, and CATALYST all show excellent safety (sICH ~0.2–0.4%) for starting a DOAC within 24–48 hours in TIA or minor infarcts (once 24h post-lytic CT is clear, if lytics were given).";
+      pills = ["sp-catalyst", "sp-elan", "sp-optimas"];
+    }
+    return { kind: "doac", tone, title, detail, pills };
+  }
+
+  // Clinic carotid helper. Early surgery is suggested only after disability, infarct size and hemorrhage are checked.
+  function evaluateCarotid(c) {
+    if (!c.symptom) return ask("Start With Question 1", FIRST);
+    if (!c.stenosis) return ask("Next: Degree of Stenosis", "Use NASCET criteria on CTA, MRA or duplex.");
+
+    let tone = "pos", title = "", detail = "", pills = ["sp-nascet", "sp-crest2", "sp-ecst2"];
+    const result = kind => ({ kind, tone, title, detail, pills });
+
+    if (c.stenosis === "lt50" || c.stenosis === "occ") {
+      tone = "neu";
+      title = "Intensive Medical Management (IMM) ONLY — Do NOT Revascularize";
+      detail = "Neither <50% carotid stenosis nor chronic/near-total occlusion benefits from CEA or CAS (NASCET/ECST). Treat aggressively with high-intensity statin (LDL <1.8 mmol/L [70 mg/dL] or <1.4), BP <130/80, antiplatelet therapy, and smoking cessation.";
+      pills = ["sp-nascet", "sp-ecst2"];
+      return result("medical");
+    }
+
+    if (c.symptom === "symptomatic") {
+      if (!c.stability) return ask("Next: Is Early Surgery Safe?", "Check disability, infarct size, conscious level and any hemorrhage on the latest imaging.");
+      if (c.stability === "flag") {
+        return {
+          kind: "defer", tone: "neg",
+          title: "Do NOT Rush Revascularization — Discuss Timing With Stroke Senior & Vascular Surgery",
+          detail: "The 2021 SVS guideline recommends against revascularization after a disabling stroke (mRS ≥3), an infarct >30% of the ipsilateral MCA territory, or altered consciousness, because of the risk of postoperative hemorrhage. Hemorrhagic transformation also needs senior review. Continue statin and risk-factor control, agree antiplatelet timing if there is hemorrhage, and reassess for CEA/CAS if recovery is satisfactory.",
+          pills: []
+        };
+      }
+      if (!c.profile) return ask("Next: Age & Surgical Profile", "This decides between endarterectomy and stenting.");
+      if (c.stenosis === "70-99") {
+        if (c.profile === "highsurg") {
+          tone = "pos";
+          title = "Urgent Carotid Artery Stenting (CAS / TCAR) Within 14 Days + IMM";
+          detail = "Symptomatic 70–99% stenosis has a massive benefit from early revascularization (NNT ≈ 6 within 14d!). Because of high surgical risk (prior neck radiation, prior CEA/restenosis, high C2+ bifurcation, contralateral laryngeal palsy, or severe cardiac/pulmonary disease), CAS (or TCAR) is favored over CEA.";
+        } else {
+          tone = "pos";
+          title = "Urgent Carotid Endarterectomy (CEA) Within 14 Days + IMM (Class I)";
+          detail = `Symptomatic 70–99% stenosis demands urgent revascularization ideally within 48h–14 days once stable (benefit drops sharply after 2 weeks!). ${c.profile === "age70" ? "In age ≥70 or calcified/tortuous aortic arch, CEA has significantly lower periprocedural stroke risk than transfemoral CAS (CREST/ICSS)." : "CEA is first-line (CAS is an acceptable alternative in younger patients <70 with favorable anatomy at high-volume centers with <6% risk)."}`;
+        }
+        pills = ["sp-nascet"];
+      } else {
+        // Symptomatic 50-69%
+        tone = "neu";
+        title = `Selective Early Revascularization (${c.profile === "highsurg" ? "CAS" : "CEA"} Within 14 Days) + Mandatory IMM`;
+        detail = "Symptomatic 50–69% stenosis offers modest benefit (NNT ≈ 15–20), highest in men, hemispheric stroke (vs isolated ocular TIA), ulcerated plaque, and when performed within 14 days at a center with <6% perioperative stroke/death risk. For low-risk features (CAR score <20% per ECST-2), IMM alone is reasonable.";
+        pills = ["sp-nascet", "sp-ecst2"];
+      }
+      return result("revasc");
+    }
+
+    // Asymptomatic
+    if (c.stenosis === "50-69") {
+      tone = "neu";
+      title = "Intensive Medical Management (IMM) Alone — Surveillance Duplex";
+      detail = "Asymptomatic 50–69% stenosis does NOT warrant routine CEA or CAS. Optimize high-intensity statin, BP <130/80, antiplatelet, smoking cessation, and monitor annually for progression to ≥70% or high-risk plaque features.";
+      pills = ["sp-ecst2", "sp-crest2"];
+    } else {
+      // Asymptomatic 70-99% -> CREST-2!
+      tone = "neu";
+      title = "Mandatory Intensive Medical Management (IMM) First; Discuss Selective Stenting (CREST-2)";
+      detail = "Start ALL patients on full IMM. In CREST-2, adding CAS lowered 4-year stroke/death (2.8% vs 6.0%, p=0.02), but the risk came early: by day 44 the stenting group had 7 strokes and 1 death, against none on IMM alone. Adding CEA showed no significant benefit (3.7% vs 5.3%, p=0.24), with 9 vs 3 early strokes. Consider multidisciplinary referral only if operator risk is <3% and life expectancy is >3–5 yrs. ECST-2 supports IMM alone in low-to-intermediate risk plaque.";
+      pills = ["sp-crest2", "sp-ecst2"];
+    }
+    return result("asymptomatic");
+  }
+
+  // Post-stroke blood pressure helper.
+  function evaluateBp(b) {
+    if (!b.phase) return ask("Start With Question 1", FIRST);
+    if (b.phase === "ward" && !b.postLytics) return ask("Next: Thrombolysis or Thrombectomy in the Last 24 Hours?", "The BP limit is much lower after either treatment (≤180/105) than without them.");
+    if (!b.vascular && !(b.phase === "ward" && b.postLytics === "yes")) return ask("Next: Vascular / Stroke Subtype", "Critical stenosis changes the target, because a fast BP drop can extend the stroke.");
+
+    let tone = "pos", title = "", detail = "", pills = ["sp-sps3", "sp-progress"];
+    if (b.phase === "ward") {
+      if (b.postLytics === "yes") {
+        tone = "neg";
+        title = "First 24h After IV Thrombolysis or Thrombectomy: Keep ≤ 180 / 105 mmHg";
+        detail = "Use IV titratable agents (labetalol / nicardipine) for the first 24 hours. After successful thrombectomy, also avoid driving SBP below 140 mmHg (AHA/ASA 2026). After 24h repeat CT excludes hemorrhage and neuro exam is stable, gradually reintroduce oral home antihypertensives.";
+        pills = ["sp-progress"];
+      } else if (b.vascular === "icad" || b.vascular === "bilat") {
+        tone = "neu";
+        title = "Acute Ward (First 72h) + Critical Flow-Limiting Stenosis: Avoid Rapid BP Drops!";
+        detail = "Hold aggressive antihypertensive restarts while deficits fluctuate or during hemodynamic watershed ischemia (permissive up to 220/120 in first 24–48h). Reintroduce oral therapy cautiously only once supine/standing exam is stable, targeting <140/90 mmHg initially.";
+        pills = ["sp-sammpris"];
+      } else {
+        tone = "neu";
+        title = "Acute Ward (First 72h): Permissive Initially -> Restart Home Meds Smoothly at 24–72h";
+        detail = "Do not drop BP abruptly during the first 24–48 hours (permissive up to 220/120 if no lytics or thrombectomy). Once neurologically stable (typically 24–72h post-onset), safely restart home antihypertensives or initiate low-dose oral therapy (avoiding >15% drop in 24h).";
+        pills = ["sp-progress", "sp-sps3"];
+      }
+    } else {
+      // Outpatient / Discharge Clinic (>=72h)
+      if (b.vascular === "icad") {
+        tone = "neu";
+        title = "Outpatient Target for Symptomatic 70–99% ICAD: < 140 / 90 mmHg Initially (SAMMPRIS)";
+        detail = "In severe flow-limiting intracranial stenosis, target SBP <140 mmHg initially (paired with 90-day DAPT and high-intensity statin) to avoid hypoperfusion strokes; carefully consider lower targets only if asymptomatic/well-collateralized on follow-up.";
+        pills = ["sp-sammpris"];
+      } else if (b.vascular === "bilat") {
+        tone = "neu";
+        title = "Unrevascularized Critical Bilateral Carotid / Watershed: Individualize (< 140 / 90 Until Revascularized)";
+        detail = "Avoid aggressive lowering below 130 mmHg if severe bilateral carotid stenosis or orthostatic borderzone symptoms are present; once revascularized, transition toward <130/80 mmHg (watch for post-CEA/CAS hyperperfusion syndrome!).";
+        pills = ["sp-nascet", "sp-sammpris"];
+      } else if (b.vascular === "lacunar") {
+        tone = "pos";
+        title = "Outpatient Target Post-Lacunar Stroke: SBP < 130 mmHg (< 130 / 80 mmHg) — SPS3!";
+        detail = "In MRI-confirmed lacunar stroke (SPS3), targeting SBP <130 mmHg slashed intracerebral hemorrhage by 63% (HR 0.37, p=0.03) with a strong trend toward lower all-stroke recurrence. Titrate gradually in clinic using thiazide-like diuretic, ACEi/ARB, or amlodipine.";
+        pills = ["sp-sps3", "sp-progress"];
+      } else {
+        tone = "pos";
+        title = "Standard Long-Term Outpatient Target Post-AIS: < 130 / 80 mmHg (AHA/ASA Class I)";
+        detail = "Supported by PROGRESS, RESPECT, SPS3, and SPRINT: lowering BP to <130/80 mmHg reduces recurrent stroke by ~22–43% (even in patients with 'borderline' baseline BP!). Start/titrate after 72h once neurologically stable.";
+        pills = ["sp-progress", "sp-sps3"];
+      }
+    }
+    return { kind: "target", tone, title, detail, pills };
+  }
+
   // Ward & clinic DAPT helper. No regimen appears until every question that affects it is answered.
   // kind "dapt" marks advice to give dual antiplatelets.
   function evaluateDapt(d) {
-    const ask = (title, detail) => ({ kind: "ask", tone: "info", title, detail, pills: [] });
-
     if (!d.postLytics) return ask("Start With Question 1", "Answer each question in turn. No antiplatelet advice appears until the safety questions are answered.");
     if (d.postLytics === "yes") {
       return {
@@ -418,5 +603,5 @@
     };
   }
 
-  root.STROKE_LOGIC = { evaluateJmoTriage, evaluateMatcher, evaluateDapt, LYTIC_EXCLUSIONS };
+  root.STROKE_LOGIC = { evaluateJmoTriage, evaluateMatcher, evaluateDapt, evaluateAfib, evaluateCarotid, evaluateBp, LYTIC_EXCLUSIONS };
 })(typeof window !== "undefined" ? window : globalThis);

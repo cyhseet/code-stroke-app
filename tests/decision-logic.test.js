@@ -1,4 +1,4 @@
-// Checks safety rules across every triage, Matcher and DAPT helper answer combination,
+// Checks safety rules across every triage, Matcher and ward & clinic helper answer combination,
 // and checks the trial data, cases and quiz for errors that have happened before.
 // Run from the repository root: node tests/decision-logic.test.js
 globalThis.window = globalThis;
@@ -6,7 +6,7 @@ if (typeof require !== "undefined") {
   require("../trials-data.js");
   require("../decision-logic.js");
 }
-const { evaluateJmoTriage, evaluateMatcher, evaluateDapt } = globalThis.STROKE_LOGIC;
+const { evaluateJmoTriage, evaluateMatcher, evaluateDapt, evaluateAfib, evaluateCarotid, evaluateBp } = globalThis.STROKE_LOGIC;
 const DATA = globalThis.STROKE_DATA;
 
 let checks = 0;
@@ -124,6 +124,47 @@ for (const d of dapt) {
 const blankDapt = { postLytics: null, safety: null, etiology: null, severity: null, onset: null, cyp: null };
 check(evaluateDapt(blankDapt).kind === "ask", "Blank DAPT helper gives no regimen", blankDapt);
 
+// --- Matcher asks first ---
+const fullAis = { pathway: "ais", lkw: 3, vessel: "lvo", severity: "disabling", core: "small", evtAccess: "yes", lyticContra: "no" };
+check(evaluateMatcher({ pathway: null }).recs.every(x => x.kind === "ask"), "Blank Matcher gives no advice", {});
+for (const key of ["lkw", "vessel", "severity", "core", "evtAccess"]) {
+  const { recs, trialIds } = evaluateMatcher({ ...fullAis, [key]: null });
+  check(recs.length === 1 && recs[0].kind === "ask" && !trialIds.length, "Matcher gives no treatment advice while an answer is missing", { missing: key });
+  check(/call Stroke Senior now/.test(recs[0].detail), "Incomplete Matcher still says to call for a suspected LVO", { missing: key });
+}
+check(evaluateMatcher({ ...fullAis, lyticContra: null }).recs.some(x => x.kind === "evt-go"), "An unanswered lytic check never delays EVT advice", {});
+
+// --- AFib helper ---
+const afib = combos({ valve: [null, "nvaf", "mech"], ht: [null, "none", "hi", "ph"], safety: [null, "clear", "flag"], size: [null, "minor", "moderate", "major"] });
+for (const a of afib) {
+  const x = evaluateAfib(a);
+  check(x.title && x.detail && !/undefined|null/.test(x.title + x.detail), "AFib helper always returns complete text", a);
+  if (a.valve && a.ht === "ph") check(x.kind === "hold", "Parenchymal hematoma always holds anticoagulation, whatever the valve", a);
+  if (x.kind === "doac") check(a.valve === "nvaf" && ["none", "hi"].includes(a.ht) && a.safety === "clear" && a.size, "DOAC advice needs valve, hemorrhage, safety and size answers", a);
+  if (x.kind === "warfarin") check(a.valve === "mech" && ["none", "hi"].includes(a.ht) && a.safety === "clear", "Warfarin advice needs hemorrhage and safety answers", a);
+}
+
+// --- Carotid helper ---
+const carotid = combos({ symptom: [null, "symptomatic", "asymptomatic"], stenosis: [null, "lt50", "50-69", "70-99", "occ"], stability: [null, "clear", "flag"], profile: [null, "standard", "age70", "highsurg"] });
+for (const c of carotid) {
+  const x = evaluateCarotid(c);
+  check(x.title && x.detail && !/undefined|null/.test(x.title + x.detail), "Carotid helper always returns complete text", c);
+  if (x.kind === "revasc") check(c.symptom === "symptomatic" && c.stability === "clear" && c.profile, "Early revascularization needs disability, infarct size and hemorrhage checked", c);
+  if (/Within 14 Days/.test(x.title)) check(x.kind === "revasc", "The 14-day target appears only in cleared revascularization advice", c);
+  if (/2\.8% vs 6\.0%/.test(x.detail)) check(/7 strokes and 1 death/.test(x.detail), "CREST-2 benefit is never shown without its early risk", c);
+}
+
+// --- Blood pressure helper ---
+const bp = combos({ phase: [null, "ward", "clinic"], postLytics: [null, "no", "yes"], vascular: [null, "standard", "lacunar", "icad", "bilat"] });
+for (const b of bp) {
+  const x = evaluateBp(b);
+  check(x.title && x.detail && !/undefined|null/.test(x.title + x.detail), "BP helper always returns complete text", b);
+  if (/130 ?\/ ?80/.test(x.title)) check(b.phase === "clinic" && b.vascular, "The <130/80 target is for clinic patients only", b);
+  if (b.phase === "ward" && b.postLytics === "yes") check(/180 \/ 105/.test(x.title), "The post-reperfusion limit always shows", b);
+  if (x.kind === "target") check(b.phase === "clinic" || b.postLytics, "BP target needs a timing answer", b);
+}
+for (const [f, blank] of [[evaluateAfib, afib[0]], [evaluateCarotid, carotid[0]], [evaluateBp, bp[0]]]) check(f(blank).kind === "ask", "Blank helper gives no advice", blank);
+
 // --- Trial data, cases and quiz ---
 const allTrials = [...DATA.trials, ...DATA.secondaryPrevention.trials];
 const ids = new Set(allTrials.map(t => t.id));
@@ -143,6 +184,7 @@ for (const c of DATA.cases) {
   });
 }
 for (const m of [...matcher, ...ich]) check(evaluateMatcher(m).trialIds.every(id => ids.has(id)), "Matcher trials exist", m);
+for (const [f, list] of [[evaluateAfib, afib], [evaluateCarotid, carotid], [evaluateBp, bp]]) for (const x of list) check(f(x).pills.every(id => ids.has(id)), "Helper trials exist", x);
 for (const d of dapt) check(evaluateDapt(d).pills.every(id => ids.has(id)), "DAPT helper trials exist", d);
 for (const q of DATA.quizQuestions) check(q.answer >= 0 && q.answer < q.choices.length, "Quiz answer exists", { q: q.q });
 const case1 = DATA.cases.find(c => c.id === "case-1").stages[0].options.find(o => o.correct);
@@ -158,4 +200,4 @@ if (failures.length) {
   });
   throw new Error("Decision logic checks failed");
 }
-log(`OK: ${checks} checks across ${triage.length} triage, ${matcher.length} stroke Matcher, ${ich.length} ICH and ${dapt.length} DAPT combinations, plus trial data.`);
+log(`OK: ${checks} checks across ${triage.length} triage, ${matcher.length} stroke Matcher, ${ich.length} ICH, ${dapt.length} DAPT, ${afib.length} AFib, ${carotid.length} carotid and ${bp.length} BP combinations, plus trial data.`);

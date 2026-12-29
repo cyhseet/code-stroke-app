@@ -1,0 +1,14 @@
+{
+  "name": "CodeStroke",
+  "short_name": "CodeStroke",
+  "description": "Hyperacute stroke triage, trial evidence and secondary prevention for residents. Educational use.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

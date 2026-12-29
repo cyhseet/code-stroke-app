@@ -6,7 +6,7 @@ if (typeof require !== "undefined") {
   require("../trials-data.js");
   require("../decision-logic.js");
 }
-const { evaluateJmoTriage, evaluateMatcher, evaluateDapt, evaluateAfib, evaluateCarotid, evaluateBp } = globalThis.STROKE_LOGIC;
+const { evaluateJmoTriage, evaluateMatcher, evaluateTnkDose, evaluateDapt, evaluateAfib, evaluateCarotid, evaluateBp } = globalThis.STROKE_LOGIC;
 const DATA = globalThis.STROKE_DATA;
 
 let checks = 0;
@@ -124,6 +124,21 @@ for (const d of dapt) {
 const blankDapt = { postLytics: null, safety: null, etiology: null, severity: null, onset: null, cyp: null };
 check(evaluateDapt(blankDapt).kind === "ask", "Blank DAPT helper gives no regimen", blankDapt);
 
+// --- Tenecteplase dose ---
+const LABEL_BANDS = [[59.9, 15, 3], [60, 17.5, 3.5], [69.9, 17.5, 3.5], [70, 20, 4], [79.9, 20, 4], [80, 22.5, 4.5], [89.9, 22.5, 4.5], [90, 25, 5], [150, 25, 5]];
+for (const t of triage) {
+  const x = evaluateTnkDose(t, 72);
+  const cleared = t.glucoseOk === "yes" && t.ctResult === "no-bleed" && t.disabling === "yes" && ["early", "late"].includes(t.window) && t.lvo && t.lyticContra === "no";
+  check((x.kind === "dose") === !!cleared, "A tenecteplase dose shows only after a cleared triage", t);
+  if (x.kind === "dose" && t.window === "late") check(/only if Stroke Senior approves/.test(x.detail), "Late-window dose needs senior approval", t);
+}
+const cleared = { glucoseOk: "yes", ctResult: "no-bleed", disabling: "yes", window: "early", lvo: "yes", lyticContra: "no" };
+for (const [kg, mg, ml] of LABEL_BANDS) {
+  const x = evaluateTnkDose(cleared, kg);
+  check(x.mg === mg && x.ml === ml && x.ml * 5 === x.mg && x.mg <= 25, "Dose matches the product label band", { kg });
+}
+for (const kg of [null, NaN, 0, 5, 700]) check(evaluateTnkDose(cleared, kg).kind === "ask", "No dose for a missing or impossible weight", { kg });
+
 // --- Matcher asks first ---
 const fullAis = { pathway: "ais", lkw: 3, vessel: "lvo", severity: "disabling", core: "small", evtAccess: "yes", lyticContra: "no" };
 check(evaluateMatcher({ pathway: null }).recs.every(x => x.kind === "ask"), "Blank Matcher gives no advice", {});
@@ -175,6 +190,14 @@ for (const t of DATA.trials) {
   check(DATA.categories.some(c => c.id === t.category), "Every trial belongs to a listed category", { id: t.id });
   check(!(m.sichInt === 0 && m.sichCtrl === 0), "0% vs 0% sICH is a placeholder: use null when not reported", { id: t.id });
   check((m.intVal == null) === (m.ctrlVal == null) && (m.sichInt == null) === (m.sichCtrl == null), "Both arms are reported or neither", { id: t.id });
+}
+for (const t of allTrials) check(Array.isArray(t.refs) && t.refs.length && t.refs.every(x => x.label && /^10\.\d{4,}\//.test(x.doi)), "Every trial links to its paper", { id: t.id });
+if (typeof require !== "undefined") {
+  const fs = require("fs"), path = require("path");
+  const read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  const version = read("sw.js").match(/const VERSION = "([^"]+)"/)[1];
+  const used = [...read("index.html").matchAll(/\?v=([^"]+)"/g)].map(m => m[1]);
+  check(used.length === 4 && used.every(v => v === version), "sw.js and index.html use the same version", { version, used });
 }
 for (const p of DATA.presets) check(p.trialIds.every(id => ids.has(id)), "Preset trials exist", { id: p.id });
 for (const c of DATA.cases) {

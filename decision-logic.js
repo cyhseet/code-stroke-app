@@ -131,6 +131,37 @@
 
   // Each rec: { kind, tone, title, detail }. kind "tnk-give" marks advice to give
   // IV tenecteplase; it must only appear when m.lyticContra === "no".
+  // Weight bands from the Metalyse 25 mg product label for acute ischaemic stroke (5 mg/mL once reconstituted).
+  const TNK_BANDS = [
+    { below: 60, band: "under 60 kg", mg: 15, ml: 3 },
+    { below: 70, band: "60 to under 70 kg", mg: 17.5, ml: 3.5 },
+    { below: 80, band: "70 to under 80 kg", mg: 20, ml: 4 },
+    { below: 90, band: "80 to under 90 kg", mg: 22.5, ml: 4.5 },
+    { below: Infinity, band: "90 kg or more", mg: 25, ml: 5 }
+  ];
+
+  // A dose appears only when the triage answers make the patient a possible lytic candidate.
+  function evaluateTnkDose(t, weight) {
+    const stop = (tone, title, detail) => ({ kind: "none", tone, title, detail });
+    if (t.glucoseOk === "low" || t.ctResult === "bleed" || t.lyticContra === "yes" || t.disabling === "minor" || t.window === "over") {
+      return stop("neg", "No Tenecteplase Dose for These Answers", "The triage answers do not support routine IV tenecteplase. Follow the triage plan and call Stroke Senior.");
+    }
+    if (t.glucoseOk !== "yes" || t.ctResult !== "no-bleed" || t.disabling !== "yes" || !t.window || !t.lvo || t.lyticContra !== "no") {
+      return stop("info", "Finish the Triage Check First", "The dose appears once glucose, CT, deficit, time, CTA and exclusions are answered.");
+    }
+    if (weight == null || Number.isNaN(weight)) return { kind: "ask", tone: "info", title: "Enter the Weight in kg", detail: "Use a measured weight if you can. If it is estimated, say so when you call." };
+    if (weight < 30 || weight > 250) return { kind: "ask", tone: "neu", title: "Check the Weight", detail: "Enter an adult weight between 30 and 250 kg." };
+    const b = TNK_BANDS.find(x => weight < x.below);
+    const late = t.window === "late";
+    return {
+      kind: "dose", tone: late || weight <= 50 ? "neu" : "pos", mg: b.mg, ml: b.ml, band: b.band,
+      title: `${b.mg} mg = ${b.ml} mL`,
+      detail: `Single IV bolus over 5–10 seconds (weight band: ${b.band}; 5 mg/mL).`
+        + (late ? " Beyond 4.5h, give only if Stroke Senior approves after perfusion imaging. The product label covers treatment within 4.5h only." : " Confirm with Stroke Senior before giving.")
+        + (weight <= 50 ? " Data are limited at 50 kg or less, so discuss the dose with a senior." : "")
+    };
+  }
+
   function evaluateMatcher(m) {
     const recs = [];
     const trialIds = new Set();
@@ -223,7 +254,7 @@
           "TEMPO-2 found no recovery benefit from IV TNK (72% vs 75%) even with a visible intracranial occlusion, and more sICH (2.0% vs 0.4%) & mortality.", ["tempo-2"]);
       } else {
         add("tnk-avoid", "neg", "Avoid Routine IV Tenecteplase & EVT in Truly Non-Disabling Minor Stroke (NIHSS 0–5)",
-          "Even WITH a visible intracranial occlusion on CTA, TEMPO-2 proved routine IV TNK failed to improve recovery (72% vs 75%) and raised sICH (2.0% vs 0.4%) & mortality. Monitor Q1h for any clinical worsening.",
+          "Even WITH a visible intracranial occlusion on CTA, TEMPO-2 found routine IV TNK did not improve recovery (72% vs 75%) and raised sICH (2.0% vs 0.4%) & mortality. Monitor Q1h for any clinical worsening.",
           ["tempo-2", "oceanic-stroke"]);
       }
       if (m.lyticContra === "no") {
@@ -248,7 +279,7 @@
           "First-line reperfusion for disabling ischemic stroke within 4.5 hours. Give it while Neuro-IR reviews the M2 occlusion.", []];
       } else if (proximal && evtHere) {
         tnk = ["Bridge with IV Tenecteplase -> Do NOT Skip for Direct EVT!",
-          "BRIDGE-TNK (NEJM 2025) proved IV TNK + EVT significantly increased 90d mRS 0–2 over Direct EVT alone (52.9% vs 44.1%, p=0.04) without delaying puncture.", ["bridge-tnk"]];
+          "BRIDGE-TNK (NEJM 2025) found IV TNK + EVT increased 90d mRS 0–2 over Direct EVT alone (52.9% vs 44.1%, p=0.04) without delaying puncture.", ["bridge-tnk"]];
       } else {
         tnk = ["Standard <4.5h IV Tenecteplase",
           "First-line medical reperfusion for disabling ischemic stroke within 4.5 hours (especially critical in MeVO where distal EVT is unhelpful).", []];
@@ -275,7 +306,7 @@
         "Late-window trials selected patients with salvageable tissue. TRACE-III required a core <70 mL, mismatch ratio ≥1.8 and mismatch volume ≥15 mL.", ["trace-3"]);
     } else if (m.vessel === "lvo" || m2) {
       tnk = ["Extended-Window (4.5–24h) CTP-Guided IV Tenecteplase",
-        "Only if CTP confirms core <70 mL, mismatch ratio ≥1.8 and mismatch volume ≥15 mL. Without timely EVT access, TRACE-III proved IV TNK boosts 90d mRS 0–1 from 24.2% to 33.0% (RR 1.37). Does not replace transfer if EVT can be reached in time.", ["trace-3"]];
+        "Only if CTP confirms core <70 mL, mismatch ratio ≥1.8 and mismatch volume ≥15 mL. Without timely EVT access, TRACE-III found IV TNK raised 90d mRS 0–1 from 24.2% to 33.0% (RR 1.37). Does not replace transfer if EVT can be reached in time.", ["trace-3"]];
     } else {
       tnk = ["Consider CTP-Guided Late-Window IV Tenecteplase (OPTION 2026)",
         "For 4.5–24h non-LVO / MeVO stroke with salvageable penumbra on CTP, OPTION (JAMA 2026) showed IV TNK raised 90d mRS 0–1 (43.6% vs 34.2%, p=0.02; sICH 2.8% vs 0%).", ["option"]];
@@ -328,7 +359,7 @@
       }
     } else if (m.core === "large") {
       evt("pos", "Large Core (ASPECTS 3–5) Is Class I EVT Eligible! (No CTP Needed <12h)",
-        "SELECT2, ANGEL-ASPECT, and TENSION proved large-core (ASPECTS 3–5) EVT improves functional outcome. Per TENSION, routine NCCT ASPECTS 3–5 suffices within 12h without waiting for CTP.",
+        "SELECT2, ANGEL-ASPECT, and TENSION showed that large-core (ASPECTS 3–5) EVT improves functional outcome. Per TENSION, routine NCCT ASPECTS 3–5 suffices within 12h without waiting for CTP.",
         ["select2", "angel-aspect", "tension", "tesla"]);
     } else if (m.lkw <= 6.5) {
       evt("pos", "Early Window (<6.5h) ASPECTS 0–2 Still Benefits from EVT! (LASTE)",
@@ -430,7 +461,7 @@
         if (c.profile === "highsurg") {
           tone = "pos";
           title = "Urgent Carotid Artery Stenting (CAS / TCAR) Within 14 Days + IMM";
-          detail = "Symptomatic 70–99% stenosis has a massive benefit from early revascularization (NNT ≈ 6 within 14d!). Because of high surgical risk (prior neck radiation, prior CEA/restenosis, high C2+ bifurcation, contralateral laryngeal palsy, or severe cardiac/pulmonary disease), CAS (or TCAR) is favored over CEA.";
+          detail = "Symptomatic 70–99% stenosis benefits strongly from early revascularization (NNT ≈ 6). Because of high surgical risk (prior neck radiation, prior CEA/restenosis, high C2+ bifurcation, contralateral laryngeal palsy, or severe cardiac/pulmonary disease), CAS (or TCAR) is favored over CEA.";
         } else {
           tone = "pos";
           title = "Urgent Carotid Endarterectomy (CEA) Within 14 Days + IMM (Class I)";
@@ -502,7 +533,7 @@
       } else if (b.vascular === "lacunar") {
         tone = "pos";
         title = "Outpatient Target Post-Lacunar Stroke: SBP < 130 mmHg (< 130 / 80 mmHg) — SPS3!";
-        detail = "In MRI-confirmed lacunar stroke (SPS3), targeting SBP <130 mmHg slashed intracerebral hemorrhage by 63% (HR 0.37, p=0.03) with a strong trend toward lower all-stroke recurrence. Titrate gradually in clinic using thiazide-like diuretic, ACEi/ARB, or amlodipine.";
+        detail = "In MRI-confirmed lacunar stroke (SPS3), targeting SBP <130 mmHg reduced intracerebral hemorrhage by 63% (HR 0.37, p=0.03). The reduction in all stroke was not significant (HR 0.81, p=0.08). Titrate gradually in clinic using thiazide-like diuretic, ACEi/ARB, or amlodipine.";
         pills = ["sp-sps3", "sp-progress"];
       } else {
         tone = "pos";
@@ -603,5 +634,5 @@
     };
   }
 
-  root.STROKE_LOGIC = { evaluateJmoTriage, evaluateMatcher, evaluateDapt, evaluateAfib, evaluateCarotid, evaluateBp, LYTIC_EXCLUSIONS };
+  root.STROKE_LOGIC = { evaluateJmoTriage, evaluateMatcher, evaluateTnkDose, evaluateDapt, evaluateAfib, evaluateCarotid, evaluateBp, LYTIC_EXCLUSIONS };
 })(typeof window !== "undefined" ? window : globalThis);

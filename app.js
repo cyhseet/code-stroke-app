@@ -55,6 +55,8 @@
     caseIdx: 0,
     stageIdx: 0,
     selectedOpt: null,
+    tnkWeight: "",
+    choiceOrder: {},
     solvedCases: JSON.parse(safeGet("cs_solved_cases", "{}")),
     // Matcher
     matcher: blankMatcher(),
@@ -315,6 +317,29 @@
     return m.intVal == null ? "" : `${m.intVal}% vs ${m.ctrlVal}%`;
   }
 
+  // Shuffles answer choices once per question, so the position never gives the answer away.
+  function choiceOrder(key, count) {
+    if (!state.choiceOrder[key]) {
+      const order = Array.from({ length: count }, (_, i) => i);
+      for (let i = count - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      state.choiceOrder[key] = order;
+    }
+    return state.choiceOrder[key];
+  }
+
+  function clearChoiceOrder(prefix) {
+    Object.keys(state.choiceOrder).filter(k => k.startsWith(prefix)).forEach(k => delete state.choiceOrder[k]);
+  }
+
+  function sourceLinks(t) {
+    return (t.refs || []).map(x =>
+      `<a href="https://doi.org/${encodeURI(x.doi)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;">${x.label === "Paper" ? "Read the paper" : x.label} ↗</a>`
+    ).join(" • ");
+  }
+
   function toneColors(tone) {
     return {
       pos: { bg: "var(--success-soft)", col: "var(--success)" },
@@ -486,14 +511,15 @@
         <div class="card">
           <div style="font-weight:700;font-size:14.5px;margin-bottom:12px;">${stg.prompt}</div>
           <div>
-            ${stg.options.map((opt, idx) => {
+            ${choiceOrder(`case:${c.id}:${state.stageIdx}`, stg.options.length).map((idx, pos) => {
+              const opt = stg.options[idx];
               let cls = "";
               if (state.selectedOpt !== null) {
                 if (opt.correct) cls = "correct";
                 else if (idx === state.selectedOpt) cls = "wrong";
               }
               return `<button class="option-btn ${cls}" ${state.selectedOpt !== null ? "disabled" : ""} data-action="answer-case" data-idx="${idx}">
-                <strong>${String.fromCharCode(65 + idx)}.</strong> ${opt.label}
+                <strong>${String.fromCharCode(65 + pos)}.</strong> ${opt.label}
               </button>`;
             }).join("")}
           </div>
@@ -718,6 +744,7 @@
               <span>${sichText(t.metrics)}</span>
               <span>${mortText(t.metrics)}</span>
             </div>
+            <div style="font-size:11.5px;margin-top:6px;">${sourceLinks(t)}</div>
           </div>
         </div>
 
@@ -827,14 +854,15 @@
             <span style="font-size:12px;color:var(--text-muted);">Question ${state.quizIdx + 1} of ${DATA.quizQuestions.length}</span>
           </div>
           <h3 style="margin:0 0 14px;font-size:16px;">${qObj.q}</h3>
-          ${qObj.choices.map((ch, idx) => {
+          ${choiceOrder(`quiz:${state.quizIdx}`, qObj.choices.length).map((idx, pos) => {
+            const ch = qObj.choices[idx];
             let cls = "";
             if (chosen !== undefined) {
               if (idx === qObj.answer) cls = "correct";
               else if (idx === chosen) cls = "wrong";
             }
             return `<button class="option-btn ${cls}" ${chosen !== undefined ? "disabled" : ""} data-action="answer-quiz" data-idx="${idx}">
-              <strong>${String.fromCharCode(65 + idx)}.</strong> ${ch}
+              <strong>${String.fromCharCode(65 + pos)}.</strong> ${ch}
             </button>`;
           }).join("")}
 
@@ -951,6 +979,23 @@
     `;
   }
 
+  function renderTnkDose() {
+    const raw = state.tnkWeight.trim().replace(",", ".");
+    const d = LOGIC.evaluateTnkDose(state.jmoTriage, /^\d+(\.\d+)?$/.test(raw) ? parseFloat(raw) : raw ? 0 : null);
+    const { bg, col } = toneColors(d.tone);
+    return `
+      <div role="status" style="padding:12px 14px;border-radius:10px;background:${bg};border-left:4px solid ${col};">
+        <div style="font-weight:800;font-size:${d.kind === "dose" ? "22px" : "14px"};color:${col};">${d.title}</div>
+        <div style="font-size:12.8px;margin-top:3px;">${d.detail}</div>
+      </div>
+      ${d.kind === "dose" ? `<ul style="margin:8px 0 0 18px;padding:0;font-size:12.5px;line-height:1.55;">
+        <li>BP must be &lt; 185/110 before the bolus.</li>
+        <li>This is the stroke dose. The heart attack dose is about double.</li>
+        <li>Flush the line with 0.9% saline before and after. Do not mix with dextrose.</li>
+        <li>Have a second person check the weight, dose and volume.</li>
+      </ul>` : ""}`;
+  }
+
   function renderJMO() {
     const jmo = DATA.jmoEssentials;
     const doneCount = jmo.abcChecklist.filter(item => state.jmoChecks[item.id]).length;
@@ -960,54 +1005,13 @@
     const verdictCol = verdict.tone === "success" ? "var(--success)" : verdict.tone === "warning" ? "var(--warning)" : verdict.tone === "info" ? "var(--primary)" : "var(--danger)";
 
     return `
-      <div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-          <div>
-            <h2 style="margin:0;font-size:17.5px;">🩺 Junior Medical Officer (JMO) Code Stroke Survival Guide</h2>
-            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-muted);">Zero trial jargon—just the first-15-minute ABCs, blood pressure rules, brief therapy indications, and what to say when calling your Stroke Senior.</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn no-print" onclick="window.print()">🖨️ Print JMO Pocket Sheet</button>
-            <button class="btn btn-primary" data-action="jump-tab" data-tab="simulator">Ready for Cases? → Pager Sim</button>
-          </div>
-        </div>
-      </div>
-
       <div class="grid-2" style="margin-bottom:16px;">
-        <!-- Left: Interactive ABC Checklist -->
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;font-size:15.5px;">⏱️ First 15 Minutes: Interactive ABCDE Checklist</h3>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="badge ${doneCount === jmo.abcChecklist.length ? "badge-pos" : "badge-info"}">${doneCount} / ${jmo.abcChecklist.length} Done</span>
-              ${doneCount > 0 ? `<button class="btn" style="padding:3px 8px;font-size:11.5px;" data-action="reset-jmo-abc">Reset</button>` : ""}
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${jmo.abcChecklist.map(item => {
-              const checked = !!state.jmoChecks[item.id];
-              return `
-                <button data-action="toggle-jmo-abc" data-id="${item.id}" style="text-align:left;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid ${checked ? "var(--success)" : "var(--border)"};background:${checked ? "var(--success-soft)" : "var(--surface-alt)"};color:var(--text);font-family:inherit;">
-                  <span style="flex-shrink:0;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;background:${checked ? "var(--success)" : "var(--primary)"};color:#fff;">
-                    ${checked ? "✓" : item.letter}
-                  </span>
-                  <div style="font-size:12.5px;line-height:1.45;">
-                    <strong style="font-size:13px;">${item.title}</strong><br/>
-                    <span style="color:var(--text-muted);">${item.detail}</span>
-                  </div>
-                </button>
-              `;
-            }).join("")}
-          </div>
-        </div>
-
-        <!-- Right: 10-Second JMO Quick Triage Tool + SBAR -->
+        <!-- Triage, dose and call script come first: they are what a resident needs in a hurry -->
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <h3 style="margin:0 0 4px;font-size:15.5px;">⚡ 10-Second JMO Triage Check ("Who Do I Call?")</h3>
-              ${Object.values(t).some(Boolean) ? `<button class="btn" style="padding:3px 8px;font-size:11.5px;flex-shrink:0;" data-action="reset-jmo-triage">New Patient</button>` : ""}
+              ${Object.values(t).some(Boolean) || state.tnkWeight ? `<button class="btn" style="padding:3px 8px;font-size:11.5px;flex-shrink:0;" data-action="reset-jmo-triage">New Patient</button>` : ""}
             </div>
             <p style="margin:0 0 10px;font-size:12px;color:var(--text-muted);">Tap the patient's bedside findings for an instant plain-English action plan.</p>
 
@@ -1067,15 +1071,65 @@
           </div>
 
           <div class="card">
+            <h3 style="margin:0 0 4px;font-size:15.5px;">💉 Tenecteplase Dose (Ischemic Stroke)</h3>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <label for="tnk-weight" style="font-size:12.5px;font-weight:700;">Weight</label>
+              <input id="tnk-weight" type="text" inputmode="decimal" autocomplete="off" value="${escHtml(state.tnkWeight)}" style="width:90px;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:16px;" />
+              <span style="font-size:12.5px;">kg</span>
+            </div>
+            <div id="tnk-dose">${renderTnkDose()}</div>
+          </div>
+
+          <div class="card">
             <h3 style="margin:0 0 8px;font-size:14.5px;">📞 2 AM SBAR Script: Calling Your Stroke Senior / Registrar</h3>
             <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;">
               ${jmo.sbarScript.map(line => `<div style="padding:7px 10px;border-radius:8px;background:var(--surface-alt);">${line}</div>`).join("")}
             </div>
           </div>
         </div>
+
+        <!-- Checklist -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:15.5px;">⏱️ First 15 Minutes: Interactive ABCDE Checklist</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge ${doneCount === jmo.abcChecklist.length ? "badge-pos" : "badge-info"}">${doneCount} / ${jmo.abcChecklist.length} Done</span>
+              ${doneCount > 0 ? `<button class="btn" style="padding:3px 8px;font-size:11.5px;" data-action="reset-jmo-abc">Reset</button>` : ""}
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${jmo.abcChecklist.map(item => {
+              const checked = !!state.jmoChecks[item.id];
+              return `
+                <button data-action="toggle-jmo-abc" data-id="${item.id}" style="text-align:left;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid ${checked ? "var(--success)" : "var(--border)"};background:${checked ? "var(--success-soft)" : "var(--surface-alt)"};color:var(--text);font-family:inherit;">
+                  <span style="flex-shrink:0;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:13px;background:${checked ? "var(--success)" : "var(--primary)"};color:#fff;">
+                    ${checked ? "✓" : item.letter}
+                  </span>
+                  <div style="font-size:12.5px;line-height:1.45;">
+                    <strong style="font-size:13px;">${item.title}</strong><br/>
+                    <span style="color:var(--text-muted);">${item.detail}</span>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
       </div>
 
-      <!-- Blood Pressure Quick Strip -->
+      <div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2 style="margin:0;font-size:17.5px;">🩺 Junior Medical Officer (JMO) Code Stroke Survival Guide</h2>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-muted);">Zero trial jargon—just the first-15-minute ABCs, blood pressure rules, brief therapy indications, and what to say when calling your Stroke Senior.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn no-print" onclick="window.print()">🖨️ Print JMO Pocket Sheet</button>
+            <button class="btn btn-primary" data-action="jump-tab" data-tab="simulator">Ready for Cases? → Pager Sim</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card" style="margin-bottom:16px;">
         <h3 style="margin:0 0 10px;font-size:15.5px;">🩸 Blood Pressure Targets Cheat-Strip (Most Common JMO Pitfall!)</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
@@ -1701,6 +1755,7 @@
         <div style="padding:11px 13px;border-radius:9px;background:var(--warning-soft);margin-bottom:10px;font-size:13px;">
           <strong>⚠️ Clinical Caveat / Pitfall:</strong> ${t.pitfall}
         </div>
+        <div style="font-size:13px;margin-bottom:10px;"><strong>Source:</strong> ${sourceLinks(t)}</div>
         <div class="attending-callout">
           <strong>👩‍⚕️ Socratic Rounds Question:</strong> ${t.socraticPrompt}
         </div>
@@ -1721,7 +1776,8 @@
 
     const attBtn = document.getElementById("btn-attending");
     attBtn.className = "btn " + (state.attendingMode ? "btn-active-attending" : "");
-    attBtn.textContent = state.attendingMode ? "👩‍⚕️ Attending Prompts: ON" : "👩‍⚕️ Attending Mode";
+    attBtn.innerHTML = `👩‍⚕️<span class="btn-label">${state.attendingMode ? "Attending Prompts: ON" : "Attending Mode"}</span>`;
+    attBtn.setAttribute("aria-pressed", String(state.attendingMode));
 
     document.querySelectorAll(".track-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.track === state.track);
@@ -1770,6 +1826,13 @@
       lkwSlider.addEventListener("input", updateLkw);
       lkwSlider.addEventListener("click", updateLkw); // a tap on the resting position fires no "input"
     }
+    const tnkWeight = document.getElementById("tnk-weight");
+    if (tnkWeight) {
+      tnkWeight.addEventListener("input", e => {
+        state.tnkWeight = e.target.value;
+        document.getElementById("tnk-dose").innerHTML = renderTnkDose();
+      });
+    }
     const trialSearch = document.getElementById("trial-search");
     if (trialSearch) {
       trialSearch.addEventListener("input", e => {
@@ -1805,10 +1868,12 @@
       if (target.dataset.spTab) {
         state.spTab = target.dataset.spTab;
         render();
+        window.scrollTo(0, 0);
         return;
       }
       state.tab = target.dataset.tab;
       render();
+      window.scrollTo(0, 0);
       if (state.tab === "feed" && !state.feedLoading) refreshLiveFeed(false);
       return;
     }
@@ -1840,6 +1905,7 @@
       render();
     } else if (act === "reset-jmo-triage") {
       state.jmoTriage = blankTriage();
+      state.tnkWeight = "";
       render();
     } else if (act === "jump-tab") {
       state.tab = target.dataset.tab;
@@ -1945,6 +2011,7 @@
       render();
     } else if (act === "reset-quiz") {
       state.quizAnswers = {};
+      clearChoiceOrder("quiz:");
       state.quizIdx = 0;
       render();
     }
@@ -1983,4 +2050,13 @@
   });
 
   render();
+  // Offline use: keep a saved copy of the app, and say so when it is being used.
+  const offlineNote = document.getElementById("offline-note");
+  const showOnlineState = () => { offlineNote.hidden = navigator.onLine; };
+  window.addEventListener("online", showOnlineState);
+  window.addEventListener("offline", showOnlineState);
+  showOnlineState();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 })();

@@ -9,7 +9,9 @@ and writes latest-feed.json at the repository root.
 from datetime import datetime, timezone
 import json
 import pathlib
+import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -18,15 +20,25 @@ OUT_FILE = ROOT / "latest-feed.json"
 USER_AGENT = "CodeStrokeTrialsLab/1.0 (Medical Education Auto-Refresh)"
 
 
-def fetch_json(url: str, timeout: int = 25) -> dict:
+def fetch_json(url: str, timeout: int = 45, attempts: int = 4) -> dict:
+    """Fetch JSON, retrying because Europe PMC sometimes times out."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            if attempt == attempts:
+                raise
+            print(f"Attempt {attempt} failed ({exc}); retrying", file=sys.stderr)
+            time.sleep(15 * attempt)
+    raise RuntimeError("unreachable")
 
 
 def classify_topic(text: str) -> str:
     low = (text or "").lower()
-    if any(k in low for k in ["hemorrhage", "haemorrhage", "ich", "hematoma", "haematoma", "andexanet", "factor viia", "blood pressure", "parafascicular"]):
+    # Match "ich" as a whole word only, so "which" is not read as intracerebral hemorrhage.
+    if re.search(r"hemorrhage|haemorrhage|\bich\b|hematoma|haematoma|andexanet|factor viia|blood pressure|parafascicular", low):
         return "ich"
     if any(k in low for k in ["thrombectomy", "endovascular", "mevo", "distal", "large core", "aspects", "basilar", "stent retriever"]):
         return "evt"
@@ -129,32 +141,50 @@ def fetch_clinical_trials() -> list:
     return items
 
 
-def main() -> int:
+def load_previous() -> dict:
+    try:
+        return json.loads(OUT_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def build_payload(previous: dict, sources: dict, now: str) -> dict:
+    """Refresh each list on its own. If a source fails or returns nothing, keep its last good list and date."""
     payload = {
-        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updatedAt": now,
         "source": "GitHub Actions Weekly Sync (Europe PMC + ClinicalTrials.gov v2)",
-        "papers": [],
-        "trialsToWatch": [],
         "errors": [],
     }
+    for key, (label, fetch) in sources.items():
+        date_key = f"{key}UpdatedAt"
+        try:
+            items = fetch()
+            if not items:
+                raise ValueError("no results returned")
+            payload[key], payload[date_key] = items, now
+        except Exception as exc:
+            payload["errors"].append(f"{label} error: {exc}")
+            payload[key] = previous.get(key) or []
+            payload[date_key] = previous.get(date_key) or previous.get("updatedAt") or ""
+    return payload
 
-    try:
-        payload["papers"] = fetch_europe_pmc()
-    except Exception as exc:
-        payload["errors"].append(f"Europe PMC error: {exc}")
 
-    try:
-        payload["trialsToWatch"] = fetch_clinical_trials()
-    except Exception as exc:
-        payload["errors"].append(f"ClinicalTrials.gov error: {exc}")
+def main() -> int:
+    sources = {
+        "papers": ("Europe PMC", fetch_europe_pmc),
+        "trialsToWatch": ("ClinicalTrials.gov", fetch_clinical_trials),
+    }
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    payload = build_payload(load_previous(), sources, now)
 
-    # Preserve existing feed if both endpoints failed transiently
-    if not payload["papers"] and not payload["trialsToWatch"] and OUT_FILE.exists():
+    if len(payload["errors"]) == len(sources) and OUT_FILE.exists():
         print("Both APIs failed; keeping previous latest-feed.json", file=sys.stderr)
         return 1
 
     OUT_FILE.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {len(payload['papers'])} papers and {len(payload['trialsToWatch'])} trials to {OUT_FILE}")
+    for error in payload["errors"]:
+        print(f"::warning::{error}. Kept the last good list.")
     return 0
 
 

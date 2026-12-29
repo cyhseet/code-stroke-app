@@ -114,14 +114,33 @@
     }
   }
 
+  // Take each list from whichever copy is newer, and never swap a filled list for an empty one.
+  function mergeFeed(current, snap) {
+    if (!current) return snap;
+    const out = { ...current };
+    for (const key of ["papers", "trialsToWatch"]) {
+      const dateKey = `${key}UpdatedAt`;
+      const snapDate = snap[dateKey] || snap.updatedAt || "";
+      const have = Array.isArray(current[key]) && current[key].length > 0;
+      if (Array.isArray(snap[key]) && snap[key].length && (!have || snapDate > (current[dateKey] || current.updatedAt || ""))) {
+        out[key] = snap[key];
+        out[dateKey] = snapDate;
+        out.source = snap.source;
+      }
+    }
+    if ((snap.updatedAt || "") > (current.updatedAt || "")) {
+      out.updatedAt = snap.updatedAt;
+      out.liveSynced = false;
+    }
+    return out;
+  }
+
   async function loadSnapshotFeed() {
     try {
       const snap = await fetchWithTimeout("latest-feed.json?t=" + Date.now(), 6000);
       if (snap && (Array.isArray(snap.papers) || Array.isArray(snap.trialsToWatch))) {
-        if (!state.feedData || (snap.updatedAt && (!state.feedData.updatedAt || snap.updatedAt > state.feedData.updatedAt))) {
-          state.feedData = snap;
-          safeSet("cs_live_feed_v1", JSON.stringify(snap));
-        }
+        state.feedData = mergeFeed(state.feedData, snap);
+        safeSet("cs_live_feed_v1", JSON.stringify(state.feedData));
       }
     } catch (_) {
       // Opening directly via file:// blocks relative fetch; live API call below still works when online.
@@ -178,6 +197,10 @@
 
     let papers = (state.feedData && state.feedData.papers) || [];
     let trialsToWatch = (state.feedData && state.feedData.trialsToWatch) || [];
+    const now = new Date().toISOString();
+    const fd = state.feedData || {};
+    let papersUpdatedAt = fd.papersUpdatedAt || fd.updatedAt || "";
+    let trialsToWatchUpdatedAt = fd.trialsToWatchUpdatedAt || fd.updatedAt || "";
     let liveOk = 0;
 
     if (epmcRes.status === "fulfilled" && epmcRes.value && epmcRes.value.resultList && Array.isArray(epmcRes.value.resultList.result)) {
@@ -206,6 +229,7 @@
       }
       if (parsed.length > 0) {
         papers = parsed.slice(0, 20);
+        papersUpdatedAt = now;
         liveOk += 1;
       }
     }
@@ -235,20 +259,25 @@
       }).filter(x => x.nctId);
       if (parsedTrials.length > 0) {
         trialsToWatch = parsedTrials;
+        trialsToWatchUpdatedAt = now;
         liveOk += 1;
       }
     }
 
     if (liveOk > 0) {
       state.feedData = {
-        updatedAt: new Date().toISOString(),
+        updatedAt: now,
         source: "Live Browser Sync (Europe PMC + ClinicalTrials.gov v2)",
-        liveSynced: true,
+        liveSynced: liveOk === 2,
         papers,
-        trialsToWatch
+        papersUpdatedAt,
+        trialsToWatch,
+        trialsToWatchUpdatedAt
       };
       safeSet("cs_live_feed_v1", JSON.stringify(state.feedData));
-      state.feedStatus = `Live sync succeeded (${papers.length} papers, ${trialsToWatch.length} Phase III trials).`;
+      state.feedStatus = liveOk === 2
+        ? `Live sync succeeded (${papers.length} papers, ${trialsToWatch.length} Phase III trials).`
+        : `Only the ${papersUpdatedAt === now ? "papers" : "trials"} could be refreshed; the other list is the last saved copy.`;
     } else if (state.feedData) {
       state.feedStatus = "Live API unreachable (offline or hospital firewall) — showing latest cached/weekly snapshot.";
     } else {
@@ -1099,7 +1128,8 @@
       const cls = tp === "ivt" ? "badge-pos" : tp === "evt" ? "badge-info" : tp === "ich" ? "badge-neg" : "badge-neu";
       return `<span class="badge ${cls}">${topicLabels[tp] || "Stroke"}</span>`;
     };
-    const updatedLabel = fd && fd.updatedAt ? new Date(fd.updatedAt).toLocaleString() : "Not synced yet";
+    const listDate = fd && (fd[state.feedView === "papers" ? "papersUpdatedAt" : "trialsToWatchUpdatedAt"] || fd.updatedAt);
+    const updatedLabel = listDate ? new Date(listDate).toLocaleString() : "Not synced yet";
 
     return `
       <div class="card" style="margin-bottom:16px;border-left:4px solid var(--warning);">
@@ -1120,7 +1150,7 @@
         </div>
 
         <div style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);">
-          <span><strong>Last Synced:</strong> ${escHtml(updatedLabel)} • ${escHtml((fd && fd.source) || "Waiting for first sync")}</span>
+          <span><strong>This List Last Updated:</strong> ${escHtml(updatedLabel)} • ${escHtml((fd && fd.source) || "Waiting for first sync")}</span>
           ${state.feedStatus ? `<span style="color:var(--primary);font-weight:600;">${escHtml(state.feedStatus)}</span>` : ""}
         </div>
       </div>

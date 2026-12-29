@@ -40,7 +40,7 @@ window.STROKE_DATA = {
         title: "Acute Intracerebral Hemorrhage — 1-Hour Bundle & Surgery",
         who: "Any acute blood on Non-Contrast CT.",
         avoid: "Never give antiplatelets or lytics! Never drop SBP abruptly below 130 mmHg.",
-        jmoTip: "1-Hour Bundle: SBP 130–140, temp ≤ 37.5°C, normal glucose (6–10 mmol/L / 110–180 mg/dL), reverse Warfarin/DOAC STAT. Call Neurosurgery early for superficial LOBAR bleeds (30–80 mL) or cerebellar bleeds (> 3 cm)."
+        jmoTip: "1-Hour Bundle: SBP 130–140, temp ≤ 37.5°C, normal glucose (6–10 mmol/L / 110–180 mg/dL), reverse Warfarin/DOAC STAT. Call Neurosurgery early for superficial LOBAR bleeds (30–80 mL) or any cerebellar bleed: urgent surgery is preferred if it is ≥ 15 mL, the patient is deteriorating, or there is brainstem compression or hydrocephalus (AHA/ASA 2026)."
       },
       {
         badge: "Ward Basics",
